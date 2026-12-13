@@ -3,6 +3,7 @@
     python3 -m unittest discover -s ci/tests
 """
 import io
+import json
 import sys
 import unittest
 from contextlib import redirect_stdout
@@ -88,6 +89,31 @@ class FinalSecurityTests(unittest.TestCase):
         self.assertTrue(
             protection.bypass_problems({"name": "r", "bypass_actors": [{"actor_id": 5}]})
         )
+
+
+class ExportedRulesetTests(unittest.TestCase):
+    """ci/rulesets/*.json cumplen lo que exige final-security."""
+
+    def setUp(self):
+        directory = Path(__file__).resolve().parents[1] / "rulesets"
+        self.rulesets = [
+            json.loads(path.read_text(encoding="utf-8")) for path in sorted(directory.glob("*.json"))
+        ]
+
+    def test_each_branch_is_fully_protected(self):
+        for branch in protection.REQUIRED_CHECKS:
+            rules = [
+                rule
+                for ruleset in self.rulesets
+                if f"refs/heads/{branch}" in ruleset["conditions"]["ref_name"]["include"]
+                for rule in ruleset["rules"]
+            ]
+            self.assertEqual(protection.rule_problems(branch, rules), [], branch)
+
+    def test_no_bypass_and_active(self):
+        for ruleset in self.rulesets:
+            self.assertEqual(ruleset["enforcement"], "active", ruleset["name"])
+            self.assertEqual(ruleset["bypass_actors"], [], ruleset["name"])
 
 
 if __name__ == "__main__":
