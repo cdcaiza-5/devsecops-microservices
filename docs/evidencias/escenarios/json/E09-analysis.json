@@ -1,0 +1,100 @@
+{
+  "tool": "VULNMINER",
+  "version": "0.2.0",
+  "generated_at": "2026-12-13T21:38:32.168352+00:00",
+  "repository": "cdcaiza-5/devsecops-microservices",
+  "commit": "d726c09288d61c4a959026d7b311d47acc2f9504",
+  "run_url": "https://github.com/cdcaiza-5/devsecops-microservices/actions/runs/49167247088",
+  "project_root": "/home/runner/work/devsecops-microservices/devsecops-microservices",
+  "project_name": "devsecops-microservices",
+  "pr": {
+    "number": "16",
+    "author": "cdcaiza-5",
+    "title": "E09: prueba unitaria rota (debe bloquearse)",
+    "source": "feature/e09-prueba-rota",
+    "target": "dev"
+  },
+  "standards": [
+    "api2023",
+    "owasp2025"
+  ],
+  "summary": {
+    "microservices": 0,
+    "files_analyzed": 0,
+    "potential_findings": 0,
+    "categories_demonstrated": {
+      "owasp_top10_2025": {},
+      "owasp_api_2023": {}
+    }
+  },
+  "result": {
+    "status": "approved",
+    "exit_code": 0,
+    "blocking_findings": 0,
+    "policy": "severity >= medium",
+    "error": null
+  },
+  "services": [],
+  "category_coverage": {
+    "owasp_top10_2025": {
+      "evaluated": [
+        "A01:2025",
+        "A02:2025",
+        "A04:2025",
+        "A05:2025",
+        "A07:2025",
+        "A08:2025"
+      ],
+      "not_evaluated": [
+        "A03:2025",
+        "A06:2025",
+        "A09:2025",
+        "A10:2025"
+      ],
+      "demonstrated": {}
+    },
+    "owasp_api_2023": {
+      "evaluated": [
+        "API10:2023",
+        "API2:2023",
+        "API7:2023",
+        "API8:2023"
+      ],
+      "not_evaluated": [
+        "API1:2023",
+        "API3:2023",
+        "API4:2023",
+        "API5:2023",
+        "API6:2023",
+        "API9:2023"
+      ],
+      "demonstrated": {}
+    }
+  },
+  "support_notice": "OWASP Top 10:2025 evaluadas (6/10): A01:2025, A02:2025, A04:2025, A05:2025, A07:2025, A08:2025 | No evaluadas: A03:2025, A06:2025, A09:2025, A10:2025. OWASP API Security 2023 evaluadas (4/10): API10:2023, API2:2023, API7:2023, API8:2023 | No evaluadas: API1:2023, API3:2023, API4:2023, API5:2023, API6:2023, API9:2023.",
+  "model_metadata": {
+    "selected_binary_model": "linear_svm",
+    "selected_binary_hyperparameters": {
+      "C": 2.0
+    },
+    "selected_owasp_model": "ovr_logistic_regression",
+    "selected_owasp_hyperparameters": {
+      "C": 4.0
+    },
+    "selected_api_model": "ovr_logistic_regression",
+    "selected_api_hyperparameters": {
+      "C": 4.0
+    },
+    "owasp_threshold": 0.45,
+    "api_threshold": 0.45,
+    "sklearn_version": "1.9.1",
+    "dataset_sha256": "e610c6e12de775eaeecb0697c42b3a664e519e48107e12d5e5f37937bd5e13b2",
+    "splits_sha256": "fdadf310bc8d2d12d0870b82bbee5c0c684e11db2c4729d1ef05cafba5f0326a",
+    "generated_at": "2026-11-30T22:30:34.908180+00:00",
+    "seed": 42,
+    "excluded_categories": {
+      "API3:2023": "Soporte público suficiente, pero F1 de validación 0.13 y de prueba 0.12: el clasificador no distingue esta categoría con evidencia suficiente. Se excluye del modelo final y se declara no evaluada; requiere datos adicionales o validación contextual."
+    }
+  },
+  "findings": []
+}
