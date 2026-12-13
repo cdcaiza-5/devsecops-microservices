@@ -6,8 +6,7 @@ minería de datos VULNMINER (OWASP Top 10:2025 y OWASP API Security Top 10),
 aplica el flujo de ramas `feature/* → dev → test → main`, bloquea las
 integraciones inseguras y notifica por Telegram.
 
-> En construcción. El reparto de tareas, los contratos entre componentes y el
-> cronograma están en [docs/PLAN_TRABAJO.md](docs/PLAN_TRABAJO.md).
+> En construcción.
 
 ## Estructura
 
@@ -18,7 +17,7 @@ integraciones inseguras y notifica por Telegram.
 | `VULNMINER/` | Modelo de minería de datos (SEMMA) y su CLI, reutilizados del laboratorio 1 |
 | `.github/workflows/` | Pipeline de PR, controles tras el merge y notificador de Telegram |
 | `ci/` | Scripts del pipeline y configuración de los rulesets |
-| `docs/` | Arquitectura, plan de trabajo, evidencias y guion de la defensa |
+| `docs/` | Arquitectura, evidencias y guion de la defensa |
 
 ## Flujo de ramas
 

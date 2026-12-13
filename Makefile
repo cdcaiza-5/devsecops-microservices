@@ -1,7 +1,6 @@
 # Contrato entre los microservicios y los workflows de GitHub Actions.
 # Los jobs del pipeline solo invocan estos objetivos. Cada objetivo debe
 # terminar con un código distinto de 0 cuando falla (fail-closed).
-# Responsables y detalles: docs/PLAN_TRABAJO.md
 
 PYTHON   ?= python3
 PYTEST   ?= $(PYTHON) -m pytest -q
