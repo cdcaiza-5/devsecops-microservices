@@ -68,9 +68,10 @@ ese código.
 - Si se cambia la rama destino de un PR, el evento `edited` vuelve a ejecutar los
   controles. Sin él, un PR aprobado hacia `dev` podría redirigirse a `main` con los
   checks ya en verde.
-- `pull_request` ejecuta la versión de los workflows y de `ci/` que trae el PR. Por
-  eso CODEOWNERS exige la aprobación del otro integrante para cambios en
-  `.github/`, `ci/`, `VULNMINER/` y `.vulnminerignore`.
+- `pull_request` ejecuta la versión de los workflows, de `ci/` y del `Makefile` que
+  trae el PR. Por eso CODEOWNERS exige la aprobación del otro integrante para esos
+  archivos y para los que deciden qué no se analiza (ver
+  [`PROTECCION_RAMAS.md`](PROTECCION_RAMAS.md)).
 
 ## Ejecución local
 

@@ -1,0 +1,16 @@
+# Archivos que definen los controles del pipeline (sección 4.2, política 9).
+# Los rulesets exigen la aprobación de un propietario, y nadie aprueba su propio
+# PR: cada cambio a estos archivos lo aprueba el otro integrante.
+
+# Workflows, CODEOWNERS y plantillas
+/.github/          @cdcaiza-5 @Sebaslv1503
+# Scripts del pipeline y rulesets exportados
+/ci/               @cdcaiza-5 @Sebaslv1503
+# Modelo de minería de datos, su CLI y su dataset
+/VULNMINER/        @cdcaiza-5 @Sebaslv1503
+# Qué no analiza VULNMINER
+/.vulnminerignore  @cdcaiza-5 @Sebaslv1503
+# Objetivos que ejecutan los jobs
+/Makefile          @cdcaiza-5 @Sebaslv1503
+# Rutas que gitleaks no revisa
+/.gitleaks.toml    @cdcaiza-5 @Sebaslv1503
