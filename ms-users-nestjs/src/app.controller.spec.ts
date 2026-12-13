@@ -18,7 +18,7 @@ describe('AppController', () => {
 
       expect(response).toMatchObject({
         status: 'ok',
-        service: 'user-service',
+        service: 'servicio-equivocado',
       });
       expect(Number.isNaN(Date.parse(response.timestamp))).toBe(false);
     });
