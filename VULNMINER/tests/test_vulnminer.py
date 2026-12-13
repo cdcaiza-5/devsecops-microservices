@@ -132,6 +132,16 @@ class VULNMINERTests(unittest.TestCase):
         self.assertEqual(indexed.loc["Rust", "validation_status"], "not validated")
         self.assertEqual(indexed.loc["TypeScript", "validation_status"], "not validated")
 
+    def test_lockfiles_do_not_emit_dependency_line_findings(self):
+        from vulnminer.scanner import evidences_for
+
+        lock_line = (
+            '"resolved": "https://registry.npmjs.org/@angular/core/-/core-19.0.0.tgz"'
+        )
+        self.assertEqual(evidences_for(lock_line, Path("package-lock.json")), [])
+        self.assertEqual(evidences_for(lock_line, Path("yarn.lock")), [])
+        self.assertTrue(evidences_for(lock_line, Path("requirements.txt")))
+
     def test_scan_only_changed_files(self):
         report = scan(
             ROOT / "examples/demo-microservices",

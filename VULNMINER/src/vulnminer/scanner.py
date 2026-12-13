@@ -41,6 +41,11 @@ CONFIG_NAMES = {
     "build.gradle", "build.gradle.kts", "go.mod", "gemfile", "composer.json",
     "cargo.toml", "package.swift", "build.sbt",
 }
+LOCKFILE_NAMES = {
+    "package-lock.json", "npm-shrinkwrap.json", "yarn.lock", "pnpm-lock.yaml",
+    "poetry.lock", "pipfile.lock", "cargo.lock", "go.sum", "gradle.lockfile",
+    "composer.lock", "gemfile.lock", "packages.lock.json",
+}
 IGNORE_NAMES = {
     ".git", ".venv", "venv", "node_modules", "__pycache__", ".pytest_cache",
     ".mypy_cache", "dist", "build", "target", "vendor", "site-packages",
@@ -322,6 +327,10 @@ def _is_localization_file(path: Path) -> bool:
     return path.suffix.lower() == ".properties" and path.name.lower().startswith("messages")
 
 
+def _is_lockfile(path: Path) -> bool:
+    return path.name.lower() in LOCKFILE_NAMES
+
+
 def evidence_for(code: str) -> tuple[int, str, int | None] | None:
     return next(iter(evidences_for(code)), None)
 
@@ -329,8 +338,10 @@ def evidence_for(code: str) -> tuple[int, str, int | None] | None:
 def evidences_for(
     code: str, path: Path | None = None
 ) -> list[tuple[int, str, int | None]]:
-    if path is not None and _is_localization_file(Path(path)):
-        return []
+    if path is not None:
+        candidate = Path(path)
+        if _is_localization_file(candidate) or _is_lockfile(candidate):
+            return []
     found = []
     for lineno, line in enumerate(code.splitlines(), 1):
         matches = [

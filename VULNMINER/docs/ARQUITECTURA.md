@@ -61,7 +61,12 @@ flowchart LR
 señales coinciden en una línea, se prioriza la más específica (por ejemplo,
 `insecure_tls` sobre `external_request`, o `hardcoded_secret` sobre
 `external_request`). Los archivos de localización `messages*.properties` se omiten
-para evitar falsos positivos léxicos.
+para evitar falsos positivos léxicos. Los lockfiles (`package-lock.json`,
+`yarn.lock`, `pnpm-lock.yaml`, `poetry.lock`, `cargo.lock`, `go.sum`, etc.) también
+se omiten en el análisis línea a línea: sin una base de vulnerabilidades de
+dependencias, cada URL `resolved` de un lockfile parecería un hallazgo CWE-829 y
+solo mapea a A03, que el modelo declara no evaluada. Los manifiestos
+(`package.json`, `pom.xml`, `requirements.txt`, etc.) sí se analizan.
 
 Cada candidato usa una ventana de ±3 líneas. Si no hay señal, se evalúa el archivo
 completo solo con un umbral alto (0,95) y el hallazgo se marca como no localizado y
