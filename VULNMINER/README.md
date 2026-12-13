@@ -55,13 +55,39 @@ Para analizar solo los archivos modificados y generar un comentario de PR:
 ```bash
 vulnminer scan . \
   --changed-only \
-  --base-ref origin/main \
+  --base-ref origin/dev \
   --format json,html,markdown \
   --output reports/pr \
+  --fail-on-severity medium \
+  --repository owner/repo \
+  --commit "$(git rev-parse HEAD)" \
+  --run-url https://github.com/owner/repo/actions/runs/1 \
   --author tu-usuario \
   --pr-number 123 \
-  --pr-title "Mi cambio"
+  --pr-title "Mi cambio" \
+  --source-branch feature/mi-cambio \
+  --target-branch dev
 ```
+
+Las opciones desde `--repository` hasta `--target-branch` solo se copian al reporte.
+El código de salida indica si el PR puede continuar:
+
+| Código | Significado | `result.status` |
+|---:|---|---|
+| 0 | Ningún hallazgo alcanza `--fail-on-severity` (por defecto `medium`) | `approved` |
+| 1 | Hay hallazgos bloqueantes | `blocked` |
+| 2 | El análisis no se completó: opción inválida, referencia Git inexistente o modelo ausente, vacío o dañado | `error` |
+
+Cada hallazgo de `analysis.json` indica si bloquea (`blocking`), y `result` resume
+`status`, `exit_code`, `blocking_findings`, `policy` y `error`. Con
+`--fail-on-severity none` nunca se bloquea. Si el análisis falla, también se escribe
+un reporte con `result.status = "error"`, el motivo y sin hallazgos. Si
+`VULNMINER_MODEL` apunta a un archivo que no existe, el análisis falla en lugar de
+buscar otro modelo.
+
+`vulnminer scan` lee `.vulnminerignore` en la raíz analizada (sintaxis de
+`.gitignore`: `#`, `!`, `dir/`, `/anclado`, `*`, `?` y `**`) y omite esas rutas en el
+análisis completo y con `--changed-only`.
 
 El Markdown (`reports/pr/analysis.md`) tiene el formato del comentario que publica
 el workflow de GitHub Actions. Consulte
