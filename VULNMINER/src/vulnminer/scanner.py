@@ -60,6 +60,8 @@ COMPOSE_NAMES = (
     "docker-compose.yml", "docker-compose.yaml", "compose.yml", "compose.yaml"
 )
 ROOT_SERVICE = "(raíz)"
+IGNORE_FILE = ".vulnminerignore"
+MODEL_KEYS = ("binary_model", "owasp_model", "owasp_classes", "api_model", "api_classes")
 SAFE_SIGNALS = {
     "sql_parameterized", "safe_text_sink", "shell_safe", "path_guard",
     "safe_crypto", "owner_check", "auth_check", "resource_limit",
@@ -187,10 +189,82 @@ def is_candidate(path: Path) -> bool:
     return path.suffix.lower() in SOURCE_EXTENSIONS or path.name.lower() in CONFIG_NAMES
 
 
+def _glob_to_regex(pattern: str) -> str:
+    parts = []
+    index = 0
+    while index < len(pattern):
+        if pattern.startswith("**/", index):
+            parts.append("(?:.*/)?")
+            index += 3
+        elif pattern.startswith("**", index):
+            parts.append(".*")
+            index += 2
+        elif pattern[index] == "*":
+            parts.append("[^/]*")
+            index += 1
+        elif pattern[index] == "?":
+            parts.append("[^/]")
+            index += 1
+        else:
+            parts.append(re.escape(pattern[index]))
+            index += 1
+    return "".join(parts)
+
+
+class IgnoreRules:
+    """Subconjunto de la sintaxis de .gitignore para excluir rutas del análisis.
+
+    Admite comentarios (#), negación (!), patrones de directorio (terminados en /),
+    patrones anclados a la raíz (con / inicial o intermedia), * , ? y **.
+    """
+
+    def __init__(self, lines: list[str] | tuple[str, ...] = ()):
+        self.rules: list[tuple[re.Pattern[str], bool, bool]] = []
+        for raw in lines:
+            line = raw.strip()
+            if not line or line.startswith("#"):
+                continue
+            negate = line.startswith("!")
+            if negate:
+                line = line[1:]
+            directory_only = line.endswith("/")
+            body = line.rstrip("/")
+            anchored = "/" in body
+            body = body.lstrip("/")
+            if not body:
+                continue
+            regex = _glob_to_regex(body)
+            if not anchored:
+                regex = "(?:.*/)?" + regex
+            self.rules.append((re.compile(regex), negate, directory_only))
+
+    @classmethod
+    def load(cls, root: Path) -> "IgnoreRules":
+        path = Path(root) / IGNORE_FILE
+        if not path.is_file():
+            return cls()
+        return cls(path.read_text(encoding="utf-8").splitlines())
+
+    def matches(self, relative: str, is_dir: bool = False) -> bool:
+        parts = [part for part in relative.split("/") if part]
+        prefixes = ["/".join(parts[: index + 1]) for index in range(len(parts))]
+        last = len(prefixes) - 1
+        ignored = False
+        for regex, negate, directory_only in self.rules:
+            for index, prefix in enumerate(prefixes):
+                if directory_only and index == last and not is_dir:
+                    continue
+                if regex.fullmatch(prefix):
+                    ignored = not negate
+                    break
+        return ignored
+
+
 def iter_files(
     root: Path,
     output: Path | None = None,
     only_files: list[Path | str] | None = None,
+    ignore: IgnoreRules | None = None,
 ):
     root = root.resolve()
     excluded = output.resolve() if output else None
@@ -212,21 +286,34 @@ def iter_files(
             try:
                 if path.stat().st_size > 1_000_000:
                     continue
-                path.relative_to(root)
+                relative = path.relative_to(root).as_posix()
             except (OSError, ValueError):
                 continue
             if excluded and (path == excluded or excluded in path.parents):
+                continue
+            if ignore and ignore.matches(relative):
                 continue
             yield path
         return
     for current, dirs, files in os.walk(root):
         current_path = Path(current)
-        dirs[:] = [d for d in dirs if d.lower() not in IGNORE_NAMES and not d.startswith(".")]
+        current_relative = current_path.relative_to(root).as_posix()
+        if current_relative == ".":
+            current_relative = ""
+        dirs[:] = [
+            d
+            for d in dirs
+            if d.lower() not in IGNORE_NAMES
+            and not d.startswith(".")
+            and not (ignore and ignore.matches(f"{current_relative}/{d}", is_dir=True))
+        ]
         if excluded and (current_path == excluded or excluded in current_path.parents):
             dirs[:] = []
             continue
         for filename in files:
             path = current_path / filename
+            if ignore and ignore.matches(f"{current_relative}/{filename}"):
+                continue
             try:
                 if is_candidate(path) and path.stat().st_size <= 1_000_000:
                     yield path
@@ -511,14 +598,21 @@ def scan(
     try:
         bundle = joblib.load(model_path)
     except Exception as exc:  # noqa: BLE001 - el mensaje debe orientar al usuario
+        detail = str(exc).strip() or f"archivo vacío o dañado ({exc.__class__.__name__})"
         raise RuntimeError(
-            f"No se pudo cargar el modelo {model_path}: {exc}. "
+            f"No se pudo cargar el modelo {model_path}: {detail}. "
             "Verifique la versión de scikit-learn o reentrene el modelo."
         ) from exc
+    missing = [key for key in MODEL_KEYS if not isinstance(bundle, dict) or key not in bundle]
+    if missing:
+        raise RuntimeError(
+            f"El modelo {model_path} no es un bundle de VULNMINER válido; "
+            f"faltan: {', '.join(missing)}."
+        )
 
     standards = standards or {"owasp2025", "api2023"}
     compose_mapping = _compose_mapping(root)
-    files = list(iter_files(root, output, only_files))
+    files = list(iter_files(root, output, only_files, IgnoreRules.load(root)))
     findings: list[dict] = []
     service_dirs: dict[str, Path] = {}
     service_files: Counter[str] = Counter()
@@ -741,6 +835,26 @@ def _category_table(report: dict) -> str:
     return _table(["Categoría", "Nombre", "Estado", "Hallazgos"], rows)
 
 
+def _result_summary(report: dict) -> tuple[str, str] | None:
+    """Estado del PR según la política de bloqueo, si el reporte la incluye."""
+    result = report.get("result")
+    if not result:
+        return None
+    status = result.get("status")
+    policy = result.get("policy") or "—"
+    if status == "error":
+        return "error", (
+            "El análisis no se completó y el PR queda bloqueado: "
+            f"{result.get('error') or 'motivo no informado'}"
+        )
+    if status == "blocked":
+        return "bloqueado", (
+            f"{result.get('blocking_findings', 0)} hallazgo(s) bloquean el PR según la "
+            f"política «{policy}»."
+        )
+    return "aprobado", f"Ningún hallazgo bloquea el PR según la política «{policy}»."
+
+
 def _service_findings(report: dict, service: str) -> list[dict]:
     return [item for item in report["findings"] if item["microservice"] == service]
 
@@ -757,6 +871,8 @@ def _finding_table(findings: list[dict]) -> str:
             f"<strong class='sev sev-{_escape(severity)}'>{_escape(severity)}</strong>"
             f"<br><small>{_escape(item['severity_basis'])}</small>"
         )
+        if item.get("blocking"):
+            severity_cell += "<br><strong>Bloquea el PR</strong>"
         evidence = f"{_escape(item['evidence']['description'])}"
         if item["evidence"].get("line_excerpt"):
             evidence += f"<pre>{_escape(item['evidence']['line_excerpt'])}</pre>"
@@ -793,7 +909,27 @@ def _finding_table(findings: list[dict]) -> str:
     )
 
 
+def _html_error_document(outcome: tuple[str, str]) -> str:
+    return "\n".join(
+        [
+            "<!doctype html><html lang='es'><head><meta charset='utf-8'>",
+            "<meta name='viewport' content='width=device-width'>",
+            "<title>VULNMINER - Reporte de análisis</title>",
+            "<style>body{font:15px system-ui,sans-serif;margin:2rem;color:#172033}"
+            ".result{padding:12px;border-left:4px solid #b91c1c;background:#fdecec}</style>",
+            "</head><body>",
+            "<h1>VULNMINER — análisis de seguridad</h1>",
+            f"<p class='result'><strong>Resultado: {_escape(outcome[0])}.</strong> "
+            f"{_escape(outcome[1])}</p>",
+            "</body></html>",
+        ]
+    )
+
+
 def _html_document(report: dict) -> str:
+    outcome = _result_summary(report)
+    if outcome and outcome[0] == "error":
+        return _html_error_document(outcome)
     services = report.get("services") or []
     finding_services = sorted({item["microservice"] for item in report["findings"]})
     service_names = [service["name"] for service in services]
@@ -837,6 +973,8 @@ th{background:#edf2f8}pre{white-space:pre-wrap;background:#f5f7fa;padding:6px;ma
 .notice{background:#fff7da;padding:12px;border-left:4px solid #d79b00}
 .sev{text-transform:uppercase}.sev-high{color:#b91c1c}.sev-medium{color:#b45309}.sev-low{color:#0f766e}
 small{color:#475569}
+.result{padding:12px;border-left:4px solid #0f766e;background:#e8f5f2}
+.result-bloqueado{border-color:#b91c1c;background:#fdecec}
 """
     body = [
         "<!doctype html><html lang='es'><head><meta charset='utf-8'>",
@@ -846,6 +984,12 @@ small{color:#475569}
         "<h1>VULNMINER — análisis de seguridad</h1>",
         f"<p>Proyecto: <strong>{_escape(report.get('project_name') or report['project_root'])}</strong> "
         f"({_escape(report['project_root'])})</p>",
+        (
+            f"<p class='result result-{_escape(outcome[0])}'><strong>Resultado: "
+            f"{_escape(outcome[0])}.</strong> {_escape(outcome[1])}</p>"
+            if outcome
+            else ""
+        ),
         "<div class='cards'>",
         f"<div class='card'><strong>{summary['microservices']}</strong>microservicios</div>",
         f"<div class='card'><strong>{summary['files_analyzed']}</strong>archivos analizados</div>",
@@ -891,6 +1035,24 @@ def _markdown_document(report: dict) -> str:
         headline += f" (#{number})"
     if title:
         headline += f" — {_markdown_escape(title)}"
+    outcome = _result_summary(report)
+    result_line = (
+        f"**Resultado: {outcome[0]}.** {_markdown_escape(_escape(outcome[1]))}"
+        if outcome
+        else ""
+    )
+    if outcome and outcome[0] == "error":
+        return "\n".join(
+            [
+                "<!-- vulnminer-pr-comment -->",
+                "# VULNMINER — análisis de seguridad del PR",
+                "",
+                headline,
+                "",
+                result_line,
+                "",
+            ]
+        )
     summary = report["summary"]
     demonstrated = summary.get("categories_demonstrated", {})
     findings = report["findings"]
@@ -900,6 +1062,7 @@ def _markdown_document(report: dict) -> str:
         "",
         headline,
         "",
+        *([result_line, ""] if result_line else []),
         "| Métrica | Valor |",
         "|---|---:|",
         f"| Microservicios | {summary['microservices']} |",
@@ -933,6 +1096,11 @@ def _markdown_document(report: dict) -> str:
                 f"- **Severidad estimada:** {_markdown_escape(finding['severity_estimate'])} — "
                 f"{_markdown_escape(finding['severity_basis'])}",
                 f"- **Estado:** {_markdown_escape(finding['status'])}",
+                *(
+                    [f"- **Bloquea el PR:** {'sí' if finding['blocking'] else 'no'}"]
+                    if "blocking" in finding
+                    else []
+                ),
                 "",
                 f"**Evidencia:** {_markdown_escape(finding['evidence']['description'])}",
             ]

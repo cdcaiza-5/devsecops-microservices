@@ -31,15 +31,16 @@ flowchart LR
 | `scripts/plots.py` | Matriz de confusión, F1 por categoría, particiones y sensibilidad al umbral. |
 | `scripts/build_report.py` | Informe técnico consolidado a partir de los artefactos. |
 | `src/vulnminer/scanner.py` | Descubrimiento, evidencia, inferencia y reportes. |
-| `src/vulnminer/cli.py` | Interfaz `vulnminer scan`. |
+| `src/vulnminer/cli.py` | Interfaz `vulnminer scan` y códigos de salida 0/1/2. |
+| `src/vulnminer/policy.py` | Política de bloqueo (`--fail-on-severity`), `result` y reporte de error. |
 | `src/vulnminer/features.py` | TF-IDF de palabras/caracteres y 24 variables numéricas. |
 | `src/vulnminer/catalog.py` | Catálogo OWASP, correspondencias CWE, remediaciones y política de exclusión. |
 
 ## Descubrimiento y microservicios
 
 1. `iter_files` recorre el proyecto y omite `.git`, entornos virtuales,
-   `node_modules`, artefactos de build, el directorio de salida y archivos de más
-   de 1 MB. En modo PR acepta `--files` o `--changed-only` y analiza únicamente los
+   `node_modules`, artefactos de build, el directorio de salida, las rutas de
+   `.vulnminerignore` y archivos de más de 1 MB. En modo PR acepta `--files` o `--changed-only` y analiza únicamente los
    archivos modificados (`git diff --diff-filter=ACMRT`).
 2. `resolve_service` busca el manifiesto de servicio más cercano
    (`package.json`, `pom.xml`, `pyproject.toml`, `requirements.txt`, `go.mod`,

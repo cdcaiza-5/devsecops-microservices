@@ -1,0 +1,24 @@
+# Rutas que VULNMINER no analiza (sintaxis de .gitignore: #, !, dir/, /anclado, *, ?, **).
+# Se carga desde la raíz que recibe `vulnminer scan`.
+
+# Pruebas: usan entradas maliciosas a propósito
+test/
+tests/
+*.spec.ts
+*.e2e-spec.ts
+*.test.mjs
+/scripts/smoke-test.sh
+
+# Datos de demostración
+/ms-users-nestjs/src/database/seed*.ts
+/product-service/app/db/seed.py
+/scripts/seed.mjs
+
+# Frontend fuera del alcance del proyecto
+/sakai-react/
+
+# Reportes de ejemplo del pipeline: citan código vulnerable
+/ci/fixtures/
+
+# Dataset, ejemplos y modelo de VULNMINER: vulnerables a propósito
+/VULNMINER/
