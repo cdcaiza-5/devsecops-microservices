@@ -1,0 +1,73 @@
+package ec.edu.espe.order.exception;
+
+import jakarta.persistence.OptimisticLockException;
+import jakarta.servlet.http.HttpServletRequest;
+import org.hibernate.StaleStateException;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.dao.DataAccessException;
+import org.springframework.dao.OptimisticLockingFailureException;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.http.converter.HttpMessageNotReadableException;
+import org.springframework.web.bind.MethodArgumentNotValidException;
+import org.springframework.web.bind.annotation.ExceptionHandler;
+import org.springframework.web.bind.annotation.RestControllerAdvice;
+import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
+
+import java.time.Instant;
+import java.util.LinkedHashMap;
+import java.util.Map;
+
+@RestControllerAdvice
+public class ApiExceptionHandler {
+
+    private static final Logger log = LoggerFactory.getLogger(ApiExceptionHandler.class);
+
+    @ExceptionHandler(BussinessException.class)
+    public ResponseEntity<ApiError> business(BussinessException exception, HttpServletRequest request) {
+        return response(exception.getStatus(), exception.getMessage(), request, Map.of());
+    }
+
+    @ExceptionHandler(MethodArgumentNotValidException.class)
+    public ResponseEntity<ApiError> validation(MethodArgumentNotValidException exception, HttpServletRequest request) {
+        Map<String, String> errors = new LinkedHashMap<>();
+        exception.getBindingResult().getFieldErrors().forEach(
+                e -> errors.putIfAbsent(e.getField(), e.getDefaultMessage()));
+        return response(HttpStatus.BAD_REQUEST, "Datos de entrada inválidos", request, errors);
+    }
+
+    @ExceptionHandler({HttpMessageNotReadableException.class, MethodArgumentTypeMismatchException.class})
+    public ResponseEntity<ApiError> malformed(Exception exception, HttpServletRequest request) {
+        return response(HttpStatus.BAD_REQUEST, "JSON, tipo de dato o UUID inválido", request, Map.of());
+    }
+
+    /** Las consultas nativas de EntityManager no pasan por la traducción de Spring: se mapean las tres. */
+    @ExceptionHandler({OptimisticLockingFailureException.class, OptimisticLockException.class,
+            StaleStateException.class})
+    public ResponseEntity<ApiError> concurrency(Exception exception,
+                                                HttpServletRequest request) {
+        return response(HttpStatus.CONFLICT, "La orden fue modificada por otra operación", request, Map.of());
+    }
+
+    /** Rechazos de constraints o triggers de order_db. El detalle queda solo en el log. */
+    @ExceptionHandler(DataAccessException.class)
+    public ResponseEntity<ApiError> database(DataAccessException exception, HttpServletRequest request) {
+        log.warn("order_db rechazó la operación en {}: {}", request.getRequestURI(),
+                exception.getMostSpecificCause().getMessage());
+        return response(HttpStatus.CONFLICT, "La base de datos rechazó la operación por una regla de integridad",
+                request, Map.of());
+    }
+
+    private ResponseEntity<ApiError> response(HttpStatus status, String message,
+                                              HttpServletRequest request, Map<String, String> errors) {
+        return ResponseEntity.status(status).body(ApiError.builder()
+                .timestamp(Instant.now())
+                .status(status.value())
+                .error(status.getReasonPhrase())
+                .message(message)
+                .path(request.getRequestURI())
+                .fieldErrors(errors)
+                .build());
+    }
+}

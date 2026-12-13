@@ -1,0 +1,26 @@
+# Reglas por defecto de gitleaks más una lista de rutas permitidas.
+# Solo se excluyen plantillas con valores de ejemplo y datos de prueba.
+title = "SecureShop gitleaks"
+
+[extend]
+useDefault = true
+
+[allowlist]
+description = "Plantillas de entorno y datos de prueba"
+paths = [
+  '''(^|/)\.env\.example$''',
+  '''(^|/)example\.env\.dist$''',
+  '''(^|/)src/test/''',
+  '''(^|/)tests?/''',
+  '''\.spec\.ts$''',
+  '''\.e2e-spec\.ts$''',
+  # Muestras vulnerables etiquetadas del dataset de VULNMINER, sus reportes y
+  # ejemplos: código de entrenamiento, no credenciales reales.
+  '''(^|/)VULNMINER/(data|reports|examples)/''',
+]
+# Ejemplos de documentación con un JWT truncado («eyJ...»): solo la cabecera
+# pública {"alg":"HS256","typ":"JWT"}, sin firma ni datos.
+regexTarget = "line"
+regexes = [
+  '''"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9\.\.\."''',
+]

@@ -1,0 +1,366 @@
+name: secureshop
+
+services:
+  users-db:
+    build:
+      context: ./docker/postgres-tls
+      args:
+        POSTGRES_VERSION: 18
+    command:
+      - postgres
+      - -c
+      - ssl=on
+      - -c
+      - ssl_cert_file=/var/lib/postgresql/tls/server.crt
+      - -c
+      - ssl_key_file=/var/lib/postgresql/tls/server.key
+      - -c
+      - ssl_ca_file=/var/lib/postgresql/tls/ca.crt
+      - -c
+      - ssl_min_protocol_version=TLSv1.2
+      - -c
+      - hba_file=/etc/secureshop/pg_hba.conf
+    environment:
+      POSTGRES_DB: users_db
+      POSTGRES_USER: users_app
+      POSTGRES_PASSWORD: ${USERS_DB_PASSWORD:?Configura USERS_DB_PASSWORD en .env}
+    volumes:
+      - users-data:/var/lib/postgresql
+      - ./credentials/public/users-db:/etc/secureshop/tls:ro
+    secrets:
+      - source: users_db_key
+        target: db_key
+        uid: "0"
+        gid: "0"
+        mode: 0400
+    healthcheck:
+      test: ["CMD-SHELL", "PGPASSWORD=\"$$POSTGRES_PASSWORD\" psql \"host=127.0.0.1 user=$$POSTGRES_USER dbname=$$POSTGRES_DB sslmode=verify-full sslrootcert=/etc/secureshop/tls/ca.crt\" -c 'SELECT 1'"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  product-db:
+    build:
+      context: ./docker/postgres-tls
+      args:
+        POSTGRES_VERSION: 16
+    command:
+      - postgres
+      - -c
+      - ssl=on
+      - -c
+      - ssl_cert_file=/var/lib/postgresql/tls/server.crt
+      - -c
+      - ssl_key_file=/var/lib/postgresql/tls/server.key
+      - -c
+      - ssl_ca_file=/var/lib/postgresql/tls/ca.crt
+      - -c
+      - ssl_min_protocol_version=TLSv1.2
+      - -c
+      - hba_file=/etc/secureshop/pg_hba.conf
+    environment:
+      POSTGRES_DB: product_db
+      POSTGRES_USER: product_bootstrap
+      POSTGRES_PASSWORD: ${PRODUCT_DB_BOOTSTRAP_PASSWORD:?Configura PRODUCT_DB_BOOTSTRAP_PASSWORD en .env}
+    volumes:
+      - product-data:/var/lib/postgresql/data
+      - ./credentials/public/product-db:/etc/secureshop/tls:ro
+    secrets:
+      - source: product_db_key
+        target: db_key
+        uid: "0"
+        gid: "0"
+        mode: 0400
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -p 5432 -d product_db"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  product-db-bootstrap:
+    build: ./product-service
+    entrypoint: ["python"]
+    command: ["-m", "app.db.bootstrap"]
+    environment:
+      DB_HOST: product-db
+      DB_PORT: 5432
+      DB_NAME: product_db
+      DB_USER: product_bootstrap
+      DB_PASSWORD: ${PRODUCT_DB_BOOTSTRAP_PASSWORD:?Configura PRODUCT_DB_BOOTSTRAP_PASSWORD en .env}
+      DB_SSLMODE: verify-full
+      DB_SSLROOTCERT: /etc/secureshop/tls/ca.crt
+      PRODUCT_DB_BOOTSTRAP_PASSWORD: ${PRODUCT_DB_BOOTSTRAP_PASSWORD:?Configura PRODUCT_DB_BOOTSTRAP_PASSWORD en .env}
+      PRODUCT_DB_RUNTIME_PASSWORD: ${PRODUCT_DB_PASSWORD:?Configura PRODUCT_DB_PASSWORD en .env}
+      PRODUCT_DB_LEGACY_USER: product_app
+      PRODUCT_DB_LEGACY_PASSWORD: ${PRODUCT_DB_PASSWORD:?Configura PRODUCT_DB_PASSWORD en .env}
+      PRODUCT_INTEGRITY_KEY_VERSION: ${PRODUCT_INTEGRITY_KEY_VERSION:-v1}
+      PRODUCT_INTEGRITY_PREVIOUS_KEYS: ${PRODUCT_INTEGRITY_PREVIOUS_KEYS:-{}}
+      PRODUCT_HMAC_TRUST_EXISTING: ${PRODUCT_HMAC_TRUST_EXISTING:-false}
+    volumes:
+      - ./credentials/public/product-db:/etc/secureshop/tls:ro
+    secrets:
+      - source: product_integrity_key
+        target: PRODUCT_INTEGRITY_KEY
+    depends_on:
+      product-db:
+        condition: service_healthy
+
+  order-db:
+    build: ./docker/mysql-tls
+    command:
+      - mysqld
+      - --ssl-ca=/etc/mysql/tls/ca.crt
+      - --ssl-cert=/etc/mysql/tls/server.crt
+      - --ssl-key=/etc/mysql/tls/server.key
+      - --require-secure-transport=ON
+    environment:
+      MYSQL_DATABASE: order_db
+      MYSQL_USER: order_app
+      MYSQL_PASSWORD: ${ORDER_DB_PASSWORD:?Configura ORDER_DB_PASSWORD en .env}
+      MYSQL_ROOT_PASSWORD: ${ORDER_DB_ROOT_PASSWORD:?Configura ORDER_DB_ROOT_PASSWORD en .env}
+      # Solo los usa db/init/02-security.sh en la primera inicialización.
+      ORDER_DB_READER_PASSWORD: ${ORDER_DB_READER_PASSWORD:?Configura ORDER_DB_READER_PASSWORD en .env}
+      ORDER_INTEGRITY_KEY: ${ORDER_INTEGRITY_KEY:?Configura ORDER_INTEGRITY_KEY en .env}
+    volumes:
+      - order-data:/var/lib/mysql
+      # Esquema, triggers de integridad y cuentas con mínimo privilegio.
+      - ./order/db/init:/docker-entrypoint-initdb.d:ro
+      - ./credentials/public/order-db:/etc/secureshop/tls:ro
+    secrets:
+      - source: order_db_key
+        target: db_key
+        uid: "0"
+        gid: "0"
+        mode: 0400
+    healthcheck:
+      test: ["CMD-SHELL", "MYSQL_PWD=\"$$MYSQL_PASSWORD\" mysql --protocol=tcp -h 127.0.0.1 -u \"$$MYSQL_USER\" --ssl-mode=VERIFY_IDENTITY --ssl-ca=/etc/mysql/tls/ca.crt \"$$MYSQL_DATABASE\" -e 'SELECT 1'"]
+      interval: 5s
+      timeout: 4s
+      start_period: 30s
+      retries: 20
+
+  users:
+    build: ./ms-users-nestjs
+    environment:
+      NODE_ENV: ${USERS_NODE_ENV:-production}
+      # Solo confía en proxies de la red privada de Docker; ajusta si cambias la subred.
+      TRUST_PROXY: ${USERS_TRUST_PROXY:-172.16.0.0/12}
+      PORT: 3001
+      CORS_ORIGINS: ${CORS_ORIGINS:-https://localhost:8443,https://127.0.0.1:8443}
+      DB_HOST: users-db
+      DB_PORT: 5432
+      DB_DATABASE: users_db
+      DB_USERNAME: users_app
+      DB_PASSWORD: ${USERS_DB_PASSWORD:?Configura USERS_DB_PASSWORD en .env}
+      DB_SSL: "true"
+      DB_SSL_CA_FILE: /etc/secureshop/tls/ca.crt
+      DB_SSL_REJECT_UNAUTHORIZED: "true"
+      MTLS_ENABLED: "true"
+      TLS_CERT_FILE: /etc/secureshop/tls/tls.crt
+      TLS_KEY_FILE: /run/secrets/tls.key
+      TLS_CA_FILE: /etc/secureshop/tls/ca.crt
+      JWT_SECRET: ${JWT_SECRET:?Configura JWT_SECRET en .env}
+      USERS_DATA_ENCRYPTION_KEY: ${USERS_DATA_ENCRYPTION_KEY:?Configura USERS_DATA_ENCRYPTION_KEY en .env}
+      USERS_DATA_ENCRYPTION_KEY_ID: ${USERS_DATA_ENCRYPTION_KEY_ID:-users-v1}
+      USERS_DATA_HMAC_KEY: ${USERS_DATA_HMAC_KEY:?Configura USERS_DATA_HMAC_KEY en .env}
+      SMTP_HOST: ${SMTP_HOST:-mailpit}
+      SMTP_PORT: ${SMTP_PORT:-1025}
+      SMTP_SECURE: ${SMTP_SECURE:-false}
+      SMTP_FROM: ${SMTP_FROM:-no-reply@secureshop.local}
+      SMTP_USER: ${SMTP_USER:-}
+      SMTP_PASS: ${SMTP_PASS:-}
+      ORDER_EMAIL_SERVICE_TOKEN: ${ORDER_EMAIL_SERVICE_TOKEN:?Configura ORDER_EMAIL_SERVICE_TOKEN en .env}
+      GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-}
+      GOOGLE_CLIENT_SECRET: ${GOOGLE_CLIENT_SECRET:-}
+      GOOGLE_REDIRECT_URI: ${GOOGLE_REDIRECT_URI:-https://localhost:8443/api/v1/auth/google/callback}
+      AUTH_FRONTEND_URL: ${AUTH_FRONTEND_URL:-https://localhost:8443}
+      GMAIL_SENDER_EMAIL: ${GMAIL_SENDER_EMAIL:-}
+      GMAIL_REFRESH_TOKEN: ${GMAIL_REFRESH_TOKEN:-}
+      DEMO_ACCESS_CODE: ${DEMO_ACCESS_CODE:-}
+      EMAIL_MFA_ENABLED: ${EMAIL_MFA_ENABLED:-false}
+    volumes:
+      - ./credentials/public/users:/etc/secureshop/tls:ro
+    secrets:
+      - source: users_tls_key
+        target: tls.key
+        uid: "1000"
+        gid: "1000"
+        mode: 0400
+    depends_on:
+      users-db:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "node", "scripts/healthcheck.mjs"]
+      interval: 15s
+      timeout: 5s
+      start_period: 20s
+      retries: 5
+
+  products:
+    build: ./product-service
+    environment:
+      DB_HOST: product-db
+      DB_PORT: 5432
+      DB_NAME: product_db
+      DB_USER: product_app
+      DB_PASSWORD: ${PRODUCT_DB_PASSWORD:?Configura PRODUCT_DB_PASSWORD en .env}
+      DB_SSLMODE: verify-full
+      DB_SSLROOTCERT: /etc/secureshop/tls/ca.crt
+      PRODUCT_INTEGRITY_KEY_VERSION: ${PRODUCT_INTEGRITY_KEY_VERSION:-v1}
+      PRODUCT_INTEGRITY_PREVIOUS_KEYS: ${PRODUCT_INTEGRITY_PREVIOUS_KEYS:-{}}
+      USER_SERVICE_URL: https://users:3001
+      MTLS_ENABLED: "true"
+      TLS_CERT_FILE: /etc/secureshop/tls/tls.crt
+      TLS_KEY_FILE: /run/secrets/tls.key
+      TLS_CA_FILE: /etc/secureshop/tls/ca.crt
+      ENABLE_SEED: ${PRODUCT_ENABLE_SEED:-false}
+    volumes:
+      - ./credentials/public/products:/etc/secureshop/tls:ro
+    secrets:
+      - source: products_tls_key
+        target: tls.key
+        uid: "10001"
+        gid: "10001"
+        mode: 0400
+      - source: product_integrity_key
+        target: PRODUCT_INTEGRITY_KEY
+    depends_on:
+      product-db:
+        condition: service_healthy
+      product-db-bootstrap:
+        condition: service_completed_successfully
+      users:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python", "scripts/healthcheck.py"]
+      interval: 15s
+      timeout: 5s
+      start_period: 15s
+      retries: 5
+
+  orders:
+    build: ./order
+    environment:
+      SPRING_PROFILES_ACTIVE: mtls
+      MTLS_ENABLED: "true"
+      TLS_CERT_FILE: /etc/secureshop/tls/tls.crt
+      TLS_KEY_FILE: /run/secrets/tls.key
+      TLS_CA_FILE: /etc/secureshop/tls/ca.crt
+      DB_TRUSTSTORE_PASSWORD: ${DB_TRUSTSTORE_PASSWORD:-changeit}
+      SPRING_DATASOURCE_URL: jdbc:mysql://order-db:3306/order_db?sslMode=VERIFY_IDENTITY&trustCertificateKeyStoreUrl=file:/tmp/secureshop-truststore.p12&trustCertificateKeyStorePassword=${DB_TRUSTSTORE_PASSWORD:-changeit}&trustCertificateKeyStoreType=PKCS12
+      SPRING_DATASOURCE_USERNAME: order_app
+      SPRING_DATASOURCE_PASSWORD: ${ORDER_DB_PASSWORD:?Configura ORDER_DB_PASSWORD en .env}
+      SPRING_JPA_HIBERNATE_DDL_AUTO: validate
+      USERS_SERVICE_URL: https://users:3001
+      PRODUCTS_SERVICE_URL: https://products:8000
+      ORDER_INTEGRITY_KEY: ${ORDER_INTEGRITY_KEY:?Configura ORDER_INTEGRITY_KEY en .env}
+      ORDER_CONFIRMATION_ED25519_PRIVATE_KEY: ${ORDER_CONFIRMATION_ED25519_PRIVATE_KEY:?Configura la clave de firma en .env}
+      ORDER_CONFIRMATION_ED25519_PUBLIC_KEY: ${ORDER_CONFIRMATION_ED25519_PUBLIC_KEY:?Configura la clave pública en .env}
+      ORDER_CONFIRMATION_KEY_ID: ${ORDER_CONFIRMATION_KEY_ID:-orders-v1}
+      ORDER_EMAIL_SERVICE_TOKEN: ${ORDER_EMAIL_SERVICE_TOKEN:?Configura ORDER_EMAIL_SERVICE_TOKEN en .env}
+      ORDER_CONFIRMATION_PUBLIC_KEY_URL: ${ORDER_CONFIRMATION_PUBLIC_KEY_URL:-https://localhost:8443/api/v1/orders/confirmation/public-key}
+    volumes:
+      - ./credentials/public/orders:/etc/secureshop/tls:ro
+    secrets:
+      - source: orders_tls_key
+        target: tls.key
+        uid: "10002"
+        gid: "10002"
+        mode: 0400
+    depends_on:
+      order-db:
+        condition: service_healthy
+      users:
+        condition: service_healthy
+      products:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "if [ \"$$SPRING_PROFILES_ACTIVE\" = mtls ]; then curl --fail --silent --cacert \"$$TLS_CA_FILE\" --cert \"$$TLS_CERT_FILE\" --key \"$$TLS_KEY_FILE\" https://127.0.0.1:8080/health; else curl --fail --silent http://127.0.0.1:8080/health; fi"]
+      interval: 15s
+      timeout: 5s
+      start_period: 30s
+      retries: 5
+
+  frontend:
+    build:
+      context: ./sakai-react
+      args:
+        NEXT_PUBLIC_USERS_API_URL: /api/v1
+    depends_on:
+      users:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/auth/login').then(r => { if (!r.ok) process.exit(1) }).catch(() => process.exit(1))"]
+      interval: 15s
+      timeout: 5s
+      start_period: 15s
+      retries: 5
+
+  gateway:
+    build: ./api-gateway
+    ports:
+      - "127.0.0.1:${GATEWAY_PORT:-8088}:8088"
+      - "127.0.0.1:${GATEWAY_HTTPS_PORT:-8443}:8443"
+    volumes:
+      - ./credentials/public/gateway:/etc/traefik/tls:ro
+      - ./credentials/public/traefik:/etc/traefik/client:ro
+    secrets:
+      - source: gateway_tls_key
+        target: gateway_key
+        uid: "0"
+        gid: "0"
+        mode: 0400
+      - source: traefik_tls_key
+        target: traefik_client_key
+        uid: "0"
+        gid: "0"
+        mode: 0400
+    depends_on:
+      frontend:
+        condition: service_healthy
+      users:
+        condition: service_healthy
+      products:
+        condition: service_healthy
+      orders:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "traefik", "healthcheck", "--ping"]
+      interval: 10s
+      timeout: 4s
+      retries: 5
+
+  mailpit:
+    image: axllent/mailpit:v1.21
+    ports:
+      - "127.0.0.1:${MAILPIT_PORT:-8025}:8025"
+    healthcheck:
+      test: ["CMD", "/mailpit", "readyz"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+secrets:
+  users_db_key:
+    file: ./credentials/private/users-db/tls.key
+  product_db_key:
+    file: ./credentials/private/product-db/tls.key
+  order_db_key:
+    file: ./credentials/private/order-db/tls.key
+  users_tls_key:
+    file: ./credentials/private/users/tls.key
+  products_tls_key:
+    file: ./credentials/private/products/tls.key
+  orders_tls_key:
+    file: ./credentials/private/orders/tls.key
+  gateway_tls_key:
+    file: ./credentials/private/gateway/tls.key
+  traefik_tls_key:
+    file: ./credentials/private/traefik/tls.key
+  product_integrity_key:
+    file: ./credentials/private/product-integrity.key
+
+volumes:
+  users-data:
+  product-data:
+  order-data:

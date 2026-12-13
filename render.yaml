@@ -1,0 +1,246 @@
+services:
+  - type: web
+    name: secure-shop-frontend
+    runtime: docker
+    rootDir: sakai-react
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    branch: main
+    region: oregon
+    plan: starter
+    autoDeployTrigger: checksPass
+    healthCheckPath: /auth/login
+    envVars:
+      - key: PORT
+        value: "3000"
+      - key: NEXT_PUBLIC_USERS_API_URL
+        fromService:
+          type: web
+          name: secure-shop-gateway
+          envVarKey: RENDER_EXTERNAL_URL
+
+  - type: web
+    name: secure-shop-gateway
+    runtime: docker
+    rootDir: api-gateway
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    dockerCommand: /usr/local/bin/render-entrypoint.sh
+    branch: main
+    region: oregon
+    plan: starter
+    autoDeployTrigger: checksPass
+    healthCheckPath: /ping
+    envVars:
+      - key: USERS_HOSTPORT
+        fromService:
+          type: pserv
+          name: secure-shop-users
+          property: hostport
+      - key: PRODUCTS_HOSTPORT
+        fromService:
+          type: pserv
+          name: secure-shop-products
+          property: hostport
+      - key: ORDERS_HOSTPORT
+        fromService:
+          type: pserv
+          name: secure-shop-orders
+          property: hostport
+
+  - type: pserv
+    name: secure-shop-users
+    runtime: docker
+    rootDir: ms-users-nestjs
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    branch: main
+    region: oregon
+    plan: starter
+    autoDeployTrigger: checksPass
+    initialDeployHook: node dist/database/bootstrap-client-role.js
+    envVars:
+      - key: PORT
+        value: "3001"
+      - key: NODE_ENV
+        value: production
+      # Render enruta el tráfico web mediante proxies de su red privada.
+      - key: TRUST_PROXY
+        value: uniquelocal
+      - key: MTLS_ENABLED
+        value: "true"
+      - key: TLS_CERT_FILE
+        value: /etc/secrets/users-server.crt
+      - key: TLS_KEY_FILE
+        value: /etc/secrets/users-server.key
+      - key: TLS_CA_FILE
+        value: /etc/secrets/internal-ca.crt
+      - key: DB_HOST
+        fromDatabase:
+          name: secure-shop-users-db
+          property: host
+      - key: DB_PORT
+        value: "5432"
+      - key: DB_DATABASE
+        fromDatabase:
+          name: secure-shop-users-db
+          property: database
+      - key: DB_USERNAME
+        fromDatabase:
+          name: secure-shop-users-db
+          property: user
+      - key: DB_PASSWORD
+        fromDatabase:
+          name: secure-shop-users-db
+          property: password
+      - key: DB_SSL
+        value: "true"
+      - key: DB_SSL_REJECT_UNAUTHORIZED
+        value: "false"
+      - key: JWT_SECRET
+        generateValue: true
+      - key: USERS_DATA_ENCRYPTION_KEY
+        sync: false
+      - key: USERS_DATA_ENCRYPTION_KEY_ID
+        value: users-v1
+      - key: USERS_DATA_HMAC_KEY
+        sync: false
+      - key: CORS_ORIGINS
+        sync: false
+      - key: AUTH_FRONTEND_URL
+        sync: false
+      - key: GOOGLE_REDIRECT_URI
+        sync: false
+      - key: GOOGLE_CLIENT_ID
+        sync: false
+      - key: GOOGLE_CLIENT_SECRET
+        sync: false
+      - key: GMAIL_SENDER_EMAIL
+        sync: false
+      - key: GMAIL_REFRESH_TOKEN
+        sync: false
+      - key: EMAIL_MFA_ENABLED
+        value: "true"
+      - key: ORDER_EMAIL_SERVICE_TOKEN
+        sync: false
+
+  - type: pserv
+    name: secure-shop-products
+    runtime: docker
+    rootDir: product-service
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    branch: main
+    region: oregon
+    plan: starter
+    autoDeployTrigger: checksPass
+    envVars:
+      - key: PORT
+        value: "8000"
+      - key: MTLS_ENABLED
+        value: "true"
+      - key: TLS_CERT_FILE
+        value: /etc/secrets/products-server.crt
+      - key: TLS_KEY_FILE
+        value: /etc/secrets/products-server.key
+      - key: TLS_CA_FILE
+        value: /etc/secrets/internal-ca.crt
+      - key: DB_HOST
+        fromDatabase:
+          name: secure-shop-products-db
+          property: host
+      - key: DB_PORT
+        value: "5432"
+      - key: DB_NAME
+        fromDatabase:
+          name: secure-shop-products-db
+          property: database
+      - key: DB_USER
+        fromDatabase:
+          name: secure-shop-products-db
+          property: user
+      - key: DB_PASSWORD
+        fromDatabase:
+          name: secure-shop-products-db
+          property: password
+      - key: DB_SSLMODE
+        value: require
+      - key: PRODUCT_INTEGRITY_KEY
+        sync: false
+      - key: PRODUCT_INTEGRITY_KEY_VERSION
+        value: v1
+      - key: USER_SERVICE_URL
+        fromService:
+          type: pserv
+          name: secure-shop-users
+          property: hostport
+
+  - type: pserv
+    name: secure-shop-orders
+    runtime: docker
+    rootDir: order
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    branch: main
+    region: oregon
+    plan: starter
+    autoDeployTrigger: checksPass
+    envVars:
+      - key: SERVER_PORT
+        value: "8080"
+      - key: SPRING_PROFILES_ACTIVE
+        value: mtls
+      - key: TLS_CERT_FILE
+        value: /etc/secrets/orders-server.crt
+      - key: TLS_KEY_FILE
+        value: /etc/secrets/orders-server.key
+      - key: TLS_CA_FILE
+        value: /etc/secrets/internal-ca.crt
+      - key: SPRING_DATASOURCE_URL
+        sync: false
+      - key: SPRING_DATASOURCE_USERNAME
+        sync: false
+      - key: SPRING_DATASOURCE_PASSWORD
+        sync: false
+      - key: SPRING_JPA_HIBERNATE_DDL_AUTO
+        value: validate
+      # El esquema y la clave se cargan con order/db/init (ver docs/GUIA-PEDIDOS.md).
+      - key: ORDER_INTEGRITY_KEY
+        sync: false
+      - key: ORDER_CONFIRMATION_ED25519_PRIVATE_KEY
+        sync: false
+      - key: ORDER_CONFIRMATION_ED25519_PUBLIC_KEY
+        sync: false
+      - key: ORDER_CONFIRMATION_KEY_ID
+        value: orders-v1
+      - key: ORDER_EMAIL_SERVICE_TOKEN
+        sync: false
+      - key: ORDER_CONFIRMATION_PUBLIC_KEY_URL
+        sync: false
+      - key: USERS_SERVICE_URL
+        fromService:
+          type: pserv
+          name: secure-shop-users
+          property: hostport
+      - key: PRODUCTS_SERVICE_URL
+        fromService:
+          type: pserv
+          name: secure-shop-products
+          property: hostport
+
+databases:
+  - name: secure-shop-users-db
+    databaseName: users_db
+    user: users_app
+    postgresMajorVersion: "18"
+    region: oregon
+    plan: basic-256mb
+    ipAllowList: []
+
+  - name: secure-shop-products-db
+    databaseName: product_db
+    user: product_app
+    postgresMajorVersion: "16"
+    region: oregon
+    plan: basic-256mb
+    ipAllowList: []

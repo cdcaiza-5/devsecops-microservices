@@ -17,12 +17,15 @@ env/
 .vscode/
 .idea/
 
-# Credenciales
+# Credenciales y configuración local
 .env
 .env.*
 !.env.example
 *.pem
 *.key
+/credentials/
+/usuarios-demo.txt
+client_secret_*.json
 
 # Sistema
 .DS_Store
@@ -31,6 +34,7 @@ Thumbs.db
 # Temporales
 *.log
 *.tmp
+
 # Reportes locales de VULNMINER y del pipeline
 /reportes/
 /reports/

@@ -1,0 +1,46 @@
+entryPoints:
+  web:
+    address: ":8088"
+    http:
+      redirections:
+        entryPoint:
+          to: websecure
+          scheme: https
+          permanent: true
+  websecure:
+    address: ":8443"
+    http:
+      tls: {}
+    # The gateway is directly exposed by Compose. Trust no client-supplied
+    # X-Forwarded-* headers; rateLimit uses the connection's RemoteAddr.
+    forwardedHeaders:
+      insecure: false
+  ping:
+    address: ":8081"
+
+providers:
+  file:
+    filename: /etc/traefik/routes.yml
+    watch: false
+
+log:
+  level: INFO
+  format: json
+
+accessLog:
+  format: json
+  fields:
+    names:
+      RequestLine: drop
+      RequestPath: drop
+      RequestURI: drop
+    headers:
+      defaultMode: drop
+      names:
+        User-Agent: keep
+        X-Request-Id: keep
+    queryParameters:
+      defaultMode: drop
+
+ping:
+  entryPoint: ping
