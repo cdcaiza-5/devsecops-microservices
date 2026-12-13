@@ -7,13 +7,21 @@ ENV_FILE ?= .env.example
 COMPOSE  ?= docker compose --env-file $(ENV_FILE)
 # Las pruebas contra el gateway confían en la CA local de `make certs`.
 NODE_TEST = NODE_EXTRA_CA_CERTS=credentials/public/ca.crt node --test
+# `make scan`: rama contra la que se comparan los cambios, carpeta de reportes y
+# opciones extra de la CLI (C1 y C2 las pasan aquí, sin editar este archivo).
+BASE_REF   ?= origin/dev
+REPORT_DIR ?= reportes
+SCAN_ARGS  ?=
 
-.PHONY: install certs build up down test-unit test-integration test-functional \
-	test-api test-authz test-vulnminer secret-scan scan
+.PHONY: install install-vulnminer certs build up down test-unit test-integration \
+	test-functional test-api test-authz test-vulnminer secret-scan scan
 
 install: ## Dependencias locales de pruebas de Users y Products
 	cd ms-users-nestjs && npm ci
 	$(PYTHON) -m pip install -r product-service/requirements.txt
+
+install-vulnminer: ## VULNMINER con las versiones con que se entrenó el modelo
+	$(PYTHON) -m pip install -r VULNMINER/requirements.txt -e VULNMINER
 
 certs: ## Certificados TLS locales en credentials/ (no se suben a Git)
 	node scripts/setup-local-tls.mjs
@@ -51,10 +59,13 @@ test-authz: ## Autenticación y autorización; requiere `make up`
 test-vulnminer: ## Pruebas del modelo y la CLI de VULNMINER
 	cd VULNMINER && $(PYTHON) -m unittest discover -s tests
 
-secret-scan: ## gitleaks sobre todo el repositorio
-	docker run --rm -v "$(CURDIR):/repo" ghcr.io/gitleaks/gitleaks:v8.21.2 \
-		dir /repo --config /repo/.gitleaks.toml --redact --no-banner --exit-code 1
+# Solo los archivos que sigue Git, con sus cambios locales: credentials/ y las
+# salidas de compilación están ignoradas y no deben hacer fallar el escaneo.
+secret-scan: ## gitleaks sobre los archivos del repositorio
+	git ls-files -z | tar --null -T - -cf - | docker run --rm -i --entrypoint sh \
+		ghcr.io/gitleaks/gitleaks:v8.21.2 -c 'mkdir /repo && tar -xf - -C /repo && \
+		gitleaks dir /repo --config /repo/.gitleaks.toml --redact --no-banner --exit-code 1'
 
-scan: ## VULNMINER sobre los cambios frente a origin/dev, como en el PR
-	vulnminer scan . --changed-only --base-ref origin/dev \
-		--format json,html --output reportes
+scan: ## VULNMINER sobre los cambios frente a $(BASE_REF), como en el PR
+	vulnminer scan . --changed-only --base-ref $(BASE_REF) \
+		--format json,html,md --output $(REPORT_DIR) $(SCAN_ARGS)

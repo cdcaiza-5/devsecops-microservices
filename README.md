@@ -174,7 +174,8 @@ los mismos comandos sirven en local desde la raíz:
 | `make test-integration` | Orders con Testcontainers, humo, mTLS, integridad de `order_db` y límites del gateway | `make up` |
 | `make test-functional`, `make test-api`, `make test-authz` | Suites contra el gateway | `make up` |
 | `make secret-scan` | gitleaks sobre todo el repositorio | Docker |
-| `make scan` | VULNMINER sobre los cambios frente a `origin/dev` | VULNMINER instalado |
+| `make install-vulnminer` | VULNMINER con `scikit-learn==1.9.1`, la versión con que se entrenó el modelo | Python 3.14 |
+| `make scan` | VULNMINER sobre los cambios frente a `origin/dev` (`BASE_REF`); opciones extra en `SCAN_ARGS` | `make install-vulnminer` |
 | `make down` | Detiene el stack y borra sus volúmenes | Docker |
 
 ## Evidencias y reportes
