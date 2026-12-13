@@ -89,10 +89,10 @@ buscar otro modelo.
 `.gitignore`: `#`, `!`, `dir/`, `/anclado`, `*`, `?` y `**`) y omite esas rutas en el
 análisis completo y con `--changed-only`.
 
-El Markdown (`reports/pr/analysis.md`) tiene el formato del comentario que publica
-el workflow de GitHub Actions. Consulte
-[`docs/GITHUB_ACTIONS.md`](docs/GITHUB_ACTIONS.md) para copiarlo a un repositorio
-personal.
+En este repositorio el job `vulnminer` del workflow `PR Pipeline` ejecuta este
+análisis en cada PR, publica `analysis.md` en el resumen de la ejecución y guarda
+los tres reportes en el artefacto `vulnminer-report`; el pipeline se describe en
+[`../docs/PIPELINE.md`](../docs/PIPELINE.md).
 
 ## Dataset, entrenamiento y evaluación
 
@@ -182,7 +182,6 @@ VULNMINER/
 - [`docs/DEMO.md`](docs/DEMO.md) — guion de la demostración funcional.
 - [`docs/VALIDACION_EXTERNA.md`](docs/VALIDACION_EXTERNA.md) — validación y errores.
 - [`docs/COLAB.md`](docs/COLAB.md) — entrenamiento en Colab.
-- [`docs/GITHUB_ACTIONS.md`](docs/GITHUB_ACTIONS.md) — escaneo de PRs y comentario automático.
 - [`docs/COVERAGE.md`](docs/COVERAGE.md) — lenguajes y frameworks reconocidos/validados.
 - [`docs/VALIDATION_POLICY.md`](docs/VALIDATION_POLICY.md) — regla `validated`/`low support`/`not validated`.
 - [`docs/INFORME_TECNICO.pdf`](docs/INFORME_TECNICO.pdf) — informe técnico compilado (PDF).

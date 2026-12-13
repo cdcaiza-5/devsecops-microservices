@@ -1,0 +1,344 @@
+name: PR Pipeline
+
+# Controles de la tabla 2 según la rama destino del PR (contrato 5). Corre con el
+# código del PR y sin secretos; telegram-notify.yml lee después su artefacto.
+# post-merge.yml lo reutiliza sobre el código ya integrado en cada rama.
+on:
+  pull_request:
+    branches: [dev, test, main]
+    # edited: si se cambia la rama destino de un PR, los checks se recalculan.
+    types: [opened, synchronize, reopened, edited]
+  workflow_call:
+    inputs:
+      stage:
+        description: Rama integrada (dev, test o main)
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pr-pipeline-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+env:
+  # Etapa: rama destino del PR o rama integrada cuando llama post-merge.yml.
+  STAGE: ${{ inputs.stage || github.base_ref }}
+
+jobs:
+  branch-policy:
+    name: branch-policy
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Validar la rama de origen y la de destino
+        env:
+          EVENT: ${{ github.event_name }}
+          SOURCE: ${{ github.head_ref }}
+          HEAD_REPO: ${{ github.event.pull_request.head.repo.full_name }}
+          BASE_REPO: ${{ github.repository }}
+        run: |
+          if [ "$EVENT" != pull_request ]; then
+            echo "Merge ya integrado en $STAGE: no hay PR que validar."
+            exit 0
+          fi
+          python3 ci/validate_branches.py "$SOURCE" "$STAGE" \
+            --head-repo "$HEAD_REPO" --base-repo "$BASE_REPO"
+
+  build:
+    name: build
+    needs: branch-policy
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '24'
+      - name: Validar Compose y construir las imágenes
+        run: make build
+
+  vulnminer:
+    name: vulnminer
+    needs: branch-policy
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.14'
+          cache: pip
+          cache-dependency-path: VULNMINER/requirements.txt
+      - name: Instalar VULNMINER
+        run: make install-vulnminer
+
+      # Código 0: aprobado; 1: hallazgos bloqueantes; 2: el análisis falló.
+      - name: Analizar los cambios con VULNMINER
+        env:
+          REPOSITORY: ${{ github.repository }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          PR_AUTHOR: ${{ github.event.pull_request.user.login }}
+          PR_TITLE: ${{ github.event.pull_request.title }}
+          SOURCE: ${{ github.head_ref }}
+        # El título y las ramas los elige el autor del PR: nunca se insertan en el
+        # comando. make convierte $$VAR en $VAR y el shell de la receta lo expande
+        # entre comillas, sin interpretar su contenido.
+        run: |
+          # shellcheck disable=SC2016
+          args='--repository "$$REPOSITORY" --commit "$$HEAD_SHA" --run-url "$$RUN_URL"'
+          # shellcheck disable=SC2016
+          args+=' --pr-number "$$PR_NUMBER" --author "$$PR_AUTHOR" --pr-title "$$PR_TITLE"'
+          # shellcheck disable=SC2016
+          args+=' --source-branch "$$SOURCE" --target-branch "$$STAGE"'
+          make scan BASE_REF="$BASE_SHA" REPORT_DIR=reportes SCAN_ARGS="$args"
+
+      - name: Pruebas de VULNMINER si el cambio lo modifica
+        run: |
+          if git diff --quiet "$BASE_SHA...HEAD" -- VULNMINER/; then
+            echo "El cambio no modifica VULNMINER/."
+          else
+            make test-vulnminer
+          fi
+
+      - name: Publicar el resumen del análisis
+        if: always()
+        run: |
+          if [ -f reportes/analysis.md ]; then
+            cat reportes/analysis.md >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+      - name: Guardar el reporte
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: vulnminer-report
+          path: |
+            reportes/analysis.json
+            reportes/analysis.html
+            reportes/analysis.md
+          if-no-files-found: warn
+          retention-days: 14
+
+  secret-scan:
+    name: secret-scan
+    needs: branch-policy
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Buscar secretos con gitleaks
+        run: make secret-scan
+
+  unit-tests:
+    name: unit-tests
+    needs: branch-policy
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: ms-users-nestjs/package-lock.json
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: maven
+          cache-dependency-path: order/pom.xml
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.12'
+          cache: pip
+          cache-dependency-path: product-service/requirements.txt
+      - name: Instalar dependencias
+        run: make install
+      - name: Pruebas unitarias de Users, Orders y Products
+        run: make test-unit
+
+  integration-tests:
+    name: integration-tests
+    needs: branch-policy
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: ms-users-nestjs/package-lock.json
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: maven
+          cache-dependency-path: order/pom.xml
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.12'
+          cache: pip
+          cache-dependency-path: product-service/requirements.txt
+      - name: Instalar dependencias
+        run: make install
+      - name: Levantar SecureShop
+        run: make up
+      - name: Pruebas de integración entre microservicios
+        run: make test-integration
+      - name: Registros de los servicios si algo falló
+        if: failure()
+        run: docker compose --env-file .env.example logs --no-color --tail 100
+      - name: Detener SecureShop
+        if: always()
+        run: make down
+
+  functional-tests:
+    name: functional-tests
+    needs: branch-policy
+    if: contains(fromJSON('["test", "main"]'), inputs.stage || github.base_ref)
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '24'
+      - name: Levantar SecureShop
+        run: make up
+      - name: Pruebas funcionales
+        run: make test-functional
+      - name: Registros de los servicios si algo falló
+        if: failure()
+        run: docker compose --env-file .env.example logs --no-color --tail 100
+      - name: Detener SecureShop
+        if: always()
+        run: make down
+
+  api-tests:
+    name: api-tests
+    needs: branch-policy
+    if: contains(fromJSON('["test", "main"]'), inputs.stage || github.base_ref)
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '24'
+      - name: Levantar SecureShop
+        run: make up
+      - name: Pruebas de los endpoints de la API
+        run: make test-api
+      - name: Registros de los servicios si algo falló
+        if: failure()
+        run: docker compose --env-file .env.example logs --no-color --tail 100
+      - name: Detener SecureShop
+        if: always()
+        run: make down
+
+  authz-tests:
+    name: authz-tests
+    needs: branch-policy
+    if: contains(fromJSON('["test", "main"]'), inputs.stage || github.base_ref)
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '24'
+      - name: Levantar SecureShop
+        run: make up
+      - name: Pruebas de autenticación y autorización
+        run: make test-authz
+      - name: Registros de los servicios si algo falló
+        if: failure()
+        run: docker compose --env-file .env.example logs --no-color --tail 100
+      - name: Detener SecureShop
+        if: always()
+        run: make down
+
+  final-security:
+    name: final-security
+    needs: branch-policy
+    if: (inputs.stage || github.base_ref) == 'main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Comprobar la protección de dev, test y main
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPOSITORY: ${{ github.repository }}
+        run: python3 ci/check_branch_protection.py --repository "$REPOSITORY"
+
+  # Un job omitido cuenta como exitoso para los checks requeridos: merge-gate
+  # exige que cada control de la etapa haya terminado en success.
+  merge-gate:
+    name: merge-gate
+    needs:
+      - branch-policy
+      - build
+      - vulnminer
+      - secret-scan
+      - unit-tests
+      - integration-tests
+      - functional-tests
+      - api-tests
+      - authz-tests
+      - final-security
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Exigir los controles de la etapa
+        env:
+          RESULTS: ${{ toJSON(needs) }}
+        run: |
+          required="branch-policy build vulnminer secret-scan unit-tests integration-tests"
+          case "$STAGE" in
+            dev) ;;
+            test) required="$required functional-tests api-tests authz-tests" ;;
+            main) required="$required functional-tests api-tests authz-tests final-security" ;;
+            *) echo "::error title=merge-gate::Etapa desconocida: $STAGE"; exit 1 ;;
+          esac
+          failed=0
+          for job in $required; do
+            result=$(jq -r --arg job "$job" '.[$job].result // "missing"' <<< "$RESULTS")
+            echo "$job: $result"
+            if [ "$result" != success ]; then
+              echo "::error title=merge-gate::$job terminó en $result"
+              failed=1
+            fi
+          done
+          exit "$failed"

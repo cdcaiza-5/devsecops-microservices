@@ -1,0 +1,47 @@
+name: Post-merge
+
+# Tras cada merge vuelve a ejecutar los controles de la etapa sobre el código ya
+# integrado (secciones 5.4 y 5.5) y, en main, registra la versión estable (5.6).
+on:
+  push:
+    branches: [dev, test, main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: post-merge-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  checks:
+    uses: ./.github/workflows/pr-pipeline.yml
+    with:
+      stage: ${{ github.ref_name }}
+
+  release:
+    name: release
+    needs: checks
+    if: github.ref_name == 'main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - name: Descargar el reporte de VULNMINER
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: vulnminer-report
+          path: reportes
+
+      - name: Registrar la versión estable
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPOSITORY: ${{ github.repository }}
+        run: |
+          tag="v$(date -u +%Y.%m.%d).$GITHUB_RUN_NUMBER"
+          gh release create "$tag" reportes/analysis.* \
+            --repo "$REPOSITORY" \
+            --target "$GITHUB_SHA" \
+            --title "SecureShop $tag" \
+            --generate-notes
