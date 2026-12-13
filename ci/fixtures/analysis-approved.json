@@ -1,0 +1,63 @@
+{
+  "tool": "VULNMINER",
+  "version": "0.2.0",
+  "generated_at": "2026-12-14T15:04:05+00:00",
+  "repository": "cdcaiza-5/devsecops-microservices",
+  "commit": "3f9c2a7d1e8b4c6a9f0e2d5b7c1a3e8f6d4b2c9a",
+  "run_url": "https://github.com/cdcaiza-5/devsecops-microservices/actions/runs/1000000001",
+  "pr": {
+    "number": "8",
+    "author": "developer01",
+    "title": "Healthcheck con tiempo de espera",
+    "source": "feature/users-healthcheck",
+    "target": "dev"
+  },
+  "standards": [
+    "api2023",
+    "owasp2025"
+  ],
+  "summary": {
+    "microservices": 1,
+    "files_analyzed": 2,
+    "potential_findings": 1,
+    "categories_demonstrated": {
+      "owasp_top10_2025": {},
+      "owasp_api_2023": {}
+    }
+  },
+  "result": {
+    "status": "approved",
+    "exit_code": 0,
+    "blocking_findings": 0,
+    "policy": "severity >= medium",
+    "error": null
+  },
+  "findings": [
+    {
+      "id": "8A8F90C302E6",
+      "microservice": "users",
+      "file": "ms-users-nestjs/scripts/healthcheck.mjs",
+      "language": "JavaScript",
+      "line": 23,
+      "problem": "Ruta/archivo construido con datos variables",
+      "cwe": "CWE-22",
+      "evidence": {
+        "description": "Ruta/archivo construido con datos variables",
+        "line_excerpt": "key: readFileSync(process.env.TLS_KEY_FILE),",
+        "cwe": "CWE-22"
+      },
+      "owasp_top10_2025": [],
+      "owasp_api_2023": [],
+      "confidence": 0.7677,
+      "category_confidence": 0.0,
+      "severity_estimate": "low",
+      "severity_basis": "Sin categoría OWASP asignada; severidad baja usada solo como marcador de revisión manual, no como estimación de impacto.",
+      "recommendations": [
+        "Revisar manualmente el contexto del código y validar la ruta de datos."
+      ],
+      "status": "unclassified_review_required",
+      "classification_basis": "Modelo supervisado sobre ventana de contexto; evidencia estática y consistencia CWE-OWASP.",
+      "blocking": false
+    }
+  ]
+}

@@ -1,0 +1,129 @@
+{
+  "tool": "VULNMINER",
+  "version": "0.2.0",
+  "generated_at": "2026-12-14T15:04:05+00:00",
+  "repository": "cdcaiza-5/devsecops-microservices",
+  "commit": "3f9c2a7d1e8b4c6a9f0e2d5b7c1a3e8f6d4b2c9a",
+  "run_url": "https://github.com/cdcaiza-5/devsecops-microservices/actions/runs/1000000001",
+  "pr": {
+    "number": "7",
+    "author": "developer01",
+    "title": "Filtro de usuarios por rol",
+    "source": "feature/users-filter",
+    "target": "dev"
+  },
+  "standards": [
+    "api2023",
+    "owasp2025"
+  ],
+  "summary": {
+    "microservices": 2,
+    "files_analyzed": 3,
+    "potential_findings": 3,
+    "categories_demonstrated": {
+      "owasp_top10_2025": {
+        "A05:2025": 2
+      },
+      "owasp_api_2023": {}
+    }
+  },
+  "result": {
+    "status": "blocked",
+    "exit_code": 1,
+    "blocking_findings": 2,
+    "policy": "severity >= medium",
+    "error": null
+  },
+  "findings": [
+    {
+      "id": "DB1F686212B1",
+      "microservice": "users",
+      "file": "ms-users-nestjs/src/users/users.service.ts",
+      "language": "TypeScript",
+      "line": 207,
+      "problem": "Posible inyección de datos no confiables en consultas, comandos o plantillas.",
+      "cwe": "CWE-89",
+      "evidence": {
+        "description": "Concatenación de datos no confiables en una operación SQL",
+        "line_excerpt": "const user = await users.createQueryBuilder('user').addSelect('user.avatar')",
+        "cwe": "CWE-89"
+      },
+      "owasp_top10_2025": [
+        {
+          "code": "A05:2025",
+          "name": "Injection",
+          "confidence": 0.824
+        }
+      ],
+      "owasp_api_2023": [],
+      "confidence": 0.6377,
+      "category_confidence": 0.824,
+      "severity_estimate": "high",
+      "severity_basis": "Estimación didáctica por categorías A05:2025; no es CVSS ni la probabilidad del modelo.",
+      "recommendations": [
+        "Validar entradas y preferir consultas parametrizadas, codificación de salida y APIs seguras."
+      ],
+      "status": "requires_manual_review",
+      "classification_basis": "Modelo supervisado sobre ventana de contexto; evidencia estática y consistencia CWE-OWASP.",
+      "blocking": true
+    },
+    {
+      "id": "01A47DAF6A8E",
+      "microservice": "orders",
+      "file": "order/src/main/java/ec/edu/espe/order/service/impl/OrderServiceImpl.java",
+      "language": "Java",
+      "line": 297,
+      "problem": "Posible inyección de datos no confiables en consultas, comandos o plantillas.",
+      "cwe": "CWE-89",
+      "evidence": {
+        "description": "Concatenación de datos no confiables en una operación SQL",
+        "line_excerpt": "entityManager.createNativeQuery(\"SET @app_user_id = NULL, @app_request_id = NULL\").executeUpdate();",
+        "cwe": "CWE-89"
+      },
+      "owasp_top10_2025": [
+        {
+          "code": "A05:2025",
+          "name": "Injection",
+          "confidence": 0.6955
+        }
+      ],
+      "owasp_api_2023": [],
+      "confidence": 0.5788,
+      "category_confidence": 0.6955,
+      "severity_estimate": "high",
+      "severity_basis": "Estimación didáctica por categorías A05:2025; no es CVSS ni la probabilidad del modelo.",
+      "recommendations": [
+        "Validar entradas y preferir consultas parametrizadas, codificación de salida y APIs seguras."
+      ],
+      "status": "requires_manual_review",
+      "classification_basis": "Modelo supervisado sobre ventana de contexto; evidencia estática y consistencia CWE-OWASP.",
+      "blocking": true
+    },
+    {
+      "id": "8A8F90C302E6",
+      "microservice": "users",
+      "file": "ms-users-nestjs/scripts/healthcheck.mjs",
+      "language": "JavaScript",
+      "line": 23,
+      "problem": "Ruta/archivo construido con datos variables",
+      "cwe": "CWE-22",
+      "evidence": {
+        "description": "Ruta/archivo construido con datos variables",
+        "line_excerpt": "key: readFileSync(process.env.TLS_KEY_FILE),",
+        "cwe": "CWE-22"
+      },
+      "owasp_top10_2025": [],
+      "owasp_api_2023": [],
+      "confidence": 0.7677,
+      "category_confidence": 0.0,
+      "severity_estimate": "low",
+      "severity_basis": "Sin categoría OWASP asignada; severidad baja usada solo como marcador de revisión manual, no como estimación de impacto.",
+      "recommendations": [
+        "Revisar manualmente el contexto del código y validar la ruta de datos."
+      ],
+      "status": "unclassified_review_required",
+      "classification_basis": "Modelo supervisado sobre ventana de contexto; evidencia estática y consistencia CWE-OWASP.",
+      "blocking": false
+    }
+  ]
+}

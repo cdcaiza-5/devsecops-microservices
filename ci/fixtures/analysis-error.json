@@ -1,0 +1,36 @@
+{
+  "tool": "VULNMINER",
+  "version": "0.2.0",
+  "generated_at": "2026-12-14T15:04:05+00:00",
+  "repository": "cdcaiza-5/devsecops-microservices",
+  "commit": "3f9c2a7d1e8b4c6a9f0e2d5b7c1a3e8f6d4b2c9a",
+  "run_url": "https://github.com/cdcaiza-5/devsecops-microservices/actions/runs/1000000001",
+  "pr": {
+    "number": "9",
+    "author": "developer01",
+    "title": "Reentrenar el modelo",
+    "source": "feature/model-refresh",
+    "target": "dev"
+  },
+  "standards": [
+    "api2023",
+    "owasp2025"
+  ],
+  "summary": {
+    "microservices": 0,
+    "files_analyzed": 0,
+    "potential_findings": 0,
+    "categories_demonstrated": {
+      "owasp_top10_2025": {},
+      "owasp_api_2023": {}
+    }
+  },
+  "result": {
+    "status": "error",
+    "exit_code": 2,
+    "blocking_findings": 0,
+    "policy": "severity >= medium",
+    "error": "No se pudo cargar el modelo VULNMINER/models/vulnminer.joblib: archivo vacío o dañado"
+  },
+  "findings": []
+}
