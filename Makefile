@@ -44,6 +44,7 @@ test-unit: ## Unitarias: Users (vitest), Orders (surefire), Products (unittest)
 
 test-integration: ## Orders con Testcontainers; con `make up`: humo, mTLS, integridad y gateway
 	cd order && ./mvnw -B verify
+	$(COMPOSE) run --rm --no-deps -e PRODUCT_DB_INTEGRATION=1 product-db-bootstrap -m unittest tests.test_postgres_integrity
 	COMPOSE="$(COMPOSE)" sh scripts/smoke-test.sh
 	node --test api-gateway/tests/rate-limit.integration.test.mjs
 
