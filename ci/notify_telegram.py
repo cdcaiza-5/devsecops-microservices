@@ -13,6 +13,7 @@ import sys
 import urllib.parse
 from collections import Counter, defaultdict
 from pathlib import Path
+from pathlib import PureWindowsPath
 from typing import Any
 
 
@@ -21,6 +22,11 @@ TELEGRAM_HOST = "api.telegram.org"
 TELEGRAM_TEXT_BUDGET = 3900  # Telegram allows 4096; retain headroom for UTF-16 accounting.
 FIELD_CHUNK_UNITS = 1500
 SEVERITY_ORDER = {"critical": 0, "high": 1, "medium": 2, "low": 3}
+FINDING_STATUSES = {"requires_manual_review", "unclassified_review_required"}
+_BIDI_CONTROLS = {
+    "\u061c", "\u200e", "\u200f", "\u202a", "\u202b", "\u202c",
+    "\u202d", "\u202e", "\u2066", "\u2067", "\u2068", "\u2069",
+}
 
 _SECRET_ASSIGNMENT = re.compile(
     r"(?i)\b(password|passphrase|secret|api[_-]?key|access[_-]?key|"
@@ -65,9 +71,47 @@ def _safe_text(value: Any) -> str | None:
         return None
     if isinstance(value, float) and not math.isfinite(value):
         return None
-    text = " ".join(str(value).split())
+    text = "".join(f" [U+{ord(char):04X}] " if char in _BIDI_CONTROLS else char for char in str(value))
+    text = " ".join(text.split())
     text = _redact(text).strip()
     return text or None
+
+
+def _safe_severity(value: Any) -> str | None:
+    """Return only severity levels emitted by VULNMINER's policy/catalog."""
+    text = _safe_text(value)
+    normalized = text.lower() if text else None
+    return normalized if normalized in SEVERITY_ORDER else None
+
+
+def _safe_finding_status(value: Any) -> str | None:
+    """Allow only the scanner's documented finding status values."""
+    text = _safe_text(value)
+    return text if text in FINDING_STATUSES else None
+
+
+def _safe_file_path(value: Any) -> str | None:
+    """Keep relative VULNMINER paths while rejecting absolute/traversal locations."""
+    if not isinstance(value, str) or any(char in _BIDI_CONTROLS or ord(char) < 32 for char in value):
+        return None
+    path = value.replace("\\", "/")
+    if not path or path.startswith("/") or PureWindowsPath(value).drive:
+        return None
+    if any(part == ".." for part in path.split("/")):
+        return None
+    return _safe_text(path)
+
+
+def _safe_line(value: Any) -> int | None:
+    """Accept only positive integer source line numbers."""
+    if isinstance(value, bool):
+        return None
+    if isinstance(value, int):
+        return value if value > 0 else None
+    if isinstance(value, str) and value.isascii() and value.isdigit():
+        line = int(value)
+        return line if line > 0 else None
+    return None
 
 
 def _split_text(value: str, limit: int) -> list[str]:
@@ -197,16 +241,15 @@ def _service_index(report: dict[str, Any]) -> dict[str, dict[str, Any]]:
 
 
 def _finding_sort_key(finding: dict[str, Any]) -> tuple[int, str, int]:
-    severity = (_safe_text(finding.get("severity_estimate")) or "").lower()
+    severity = _safe_severity(finding.get("severity_estimate")) or ""
     service = _safe_text(finding.get("microservice")) or "(servicio no indicado)"
-    line = finding.get("line")
-    line_number = line if isinstance(line, int) and not isinstance(line, bool) else 0
+    line_number = _safe_line(finding.get("line")) or 0
     return SEVERITY_ORDER.get(severity, len(SEVERITY_ORDER)), service.casefold(), line_number
 
 
 def _finding_block(index: int, finding: dict[str, Any]) -> tuple[list[str], list[str]]:
     finding_id = _safe_text(finding.get("id")) or str(index)
-    severity = _safe_text(finding.get("severity_estimate"))
+    severity = _safe_severity(finding.get("severity_estimate"))
     blocking = finding.get("blocking")
     decision = "bloqueante" if blocking is True else "no bloqueante" if blocking is False else None
     title_suffix = " · ".join(part for part in (severity.upper() if severity else None, decision) if part)
@@ -215,9 +258,9 @@ def _finding_block(index: int, finding: dict[str, Any]) -> tuple[list[str], list
 
     fields = (
         ("Servicio", finding.get("microservice")),
-        ("Archivo", finding.get("file")),
+        ("Archivo", _safe_file_path(finding.get("file"))),
         ("Lenguaje", finding.get("language")),
-        ("Línea", finding.get("line")),
+        ("Línea", _safe_line(finding.get("line"))),
         ("Problema detectado", finding.get("problem")),
         ("CWE", finding.get("cwe")),
     )
@@ -231,7 +274,7 @@ def _finding_block(index: int, finding: dict[str, Any]) -> tuple[list[str], list
     lines.extend(_field_lines("Confianza de categoría", _format_confidence(finding.get("category_confidence"))))
     lines.extend(_field_lines("Severidad estimada", severity))
     lines.extend(_field_lines("Base de severidad", finding.get("severity_basis")))
-    lines.extend(_field_lines("Estado del hallazgo", finding.get("status")))
+    lines.extend(_field_lines("Estado del hallazgo", _safe_finding_status(finding.get("status"))))
     lines.extend(_field_lines("Base de clasificación", finding.get("classification_basis")))
 
     evidence = _dict(finding.get("evidence"))
@@ -370,7 +413,7 @@ def build_message(
         intro.extend(_field_lines("Microservicios afectados", ", ".join(sorted(affected_services)) or "ninguno"))
 
         severity_counts = Counter(
-            (_safe_text(item.get("severity_estimate")) or "no informada").lower()
+            _safe_severity(item.get("severity_estimate")) or "no informada"
             for item in findings
         )
         severity_lines = [f"{name}: {count}" for name, count in sorted(

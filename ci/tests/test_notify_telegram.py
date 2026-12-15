@@ -192,6 +192,37 @@ class TelegramNotifierTests(unittest.TestCase):
         self.assertIn("Hallazgos bloqueantes: 1", text)
         self.assertNotIn("Archivo:", text)
 
+    def test_bidi_controls_are_visible_markers_not_direction_overrides(self):
+        report = copy.deepcopy(fixture("analysis-blocked.json"))
+        report["findings"][0]["problem"] = "SQL\u202e(no mostrar clave)"
+        text = "\n".join(build_message(report) or [])
+        self.assertIn("[U+202E]", text)
+        self.assertNotIn("\u202e", text)
+        self.assertIn("SQL", text)
+        self.assertIn("no mostrar clave", text)
+
+    def test_status_severity_and_location_values_are_validated(self):
+        report = copy.deepcopy(fixture("analysis-blocked.json"))
+        finding = report["findings"][0]
+        finding["severity_estimate"] = "critical\u202e"
+        finding["status"] = "approved\nFAKE"
+        finding["file"] = "../../secrets.txt"
+        finding["line"] = -42
+        text = "\n".join(build_message(report) or [])
+        self.assertNotIn("CRITICAL", text)
+        self.assertNotIn("Estado del hallazgo: approved", text)
+        self.assertNotIn("Archivo: ../../secrets.txt", text)
+        self.assertNotIn("Línea: -42", text)
+
+    def test_legitimate_relative_file_path_and_line_are_preserved(self):
+        report = copy.deepcopy(fixture("analysis-blocked.json"))
+        finding = report["findings"][0]
+        finding["file"] = "orders/src/main/java/ec/edu/OrderService.java"
+        finding["line"] = 297
+        text = "\n".join(build_message(report) or [])
+        self.assertIn("Archivo: orders/src/main/java/ec/edu/OrderService.java", text)
+        self.assertIn("Línea: 297", text)
+
     def test_line_excerpt_and_source_fragments_never_leave_report(self):
         report = fixture("analysis-blocked.json")
         excerpts = [
