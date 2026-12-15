@@ -1,0 +1,184 @@
+{
+  "tool": "VULNMINER",
+  "version": "0.2.0",
+  "generated_at": "2026-12-15T14:01:21.588107+00:00",
+  "repository": "cdcaiza-5/devsecops-microservices",
+  "commit": "0930104c7aea4591241a644b16d43497c528435a",
+  "run_url": "https://github.com/cdcaiza-5/devsecops-microservices/actions/runs/49557462358",
+  "project_root": "/home/runner/work/devsecops-microservices/devsecops-microservices",
+  "project_name": "devsecops-microservices",
+  "pr": {
+    "number": "25",
+    "author": "cdcaiza-5",
+    "title": "E02: vulnerabilidad bloqueante en Products (debe bloquearse y notificar en Telegram)",
+    "source": "feature/e02-vuln-products",
+    "target": "dev"
+  },
+  "standards": [
+    "api2023",
+    "owasp2025"
+  ],
+  "summary": {
+    "microservices": 1,
+    "files_analyzed": 1,
+    "potential_findings": 2,
+    "categories_demonstrated": {
+      "owasp_top10_2025": {
+        "A05:2025": 1
+      },
+      "owasp_api_2023": {
+        "API10:2023": 1
+      }
+    }
+  },
+  "result": {
+    "status": "blocked",
+    "exit_code": 1,
+    "blocking_findings": 2,
+    "policy": "severity >= medium",
+    "error": null
+  },
+  "services": [
+    {
+      "name": "products",
+      "path": "product-service",
+      "files": 1,
+      "technologies": [
+        "FastAPI",
+        "Python",
+        "Starlette"
+      ]
+    }
+  ],
+  "category_coverage": {
+    "owasp_top10_2025": {
+      "evaluated": [
+        "A01:2025",
+        "A02:2025",
+        "A04:2025",
+        "A05:2025",
+        "A07:2025",
+        "A08:2025"
+      ],
+      "not_evaluated": [
+        "A03:2025",
+        "A06:2025",
+        "A09:2025",
+        "A10:2025"
+      ],
+      "demonstrated": {
+        "A05:2025": 1
+      }
+    },
+    "owasp_api_2023": {
+      "evaluated": [
+        "API10:2023",
+        "API2:2023",
+        "API7:2023",
+        "API8:2023"
+      ],
+      "not_evaluated": [
+        "API1:2023",
+        "API3:2023",
+        "API4:2023",
+        "API5:2023",
+        "API6:2023",
+        "API9:2023"
+      ],
+      "demonstrated": {
+        "API10:2023": 1
+      }
+    }
+  },
+  "support_notice": "OWASP Top 10:2025 evaluadas (6/10): A01:2025, A02:2025, A04:2025, A05:2025, A07:2025, A08:2025 | No evaluadas: A03:2025, A06:2025, A09:2025, A10:2025. OWASP API Security 2023 evaluadas (4/10): API10:2023, API2:2023, API7:2023, API8:2023 | No evaluadas: API1:2023, API3:2023, API4:2023, API5:2023, API6:2023, API9:2023.",
+  "model_metadata": {
+    "selected_binary_model": "linear_svm",
+    "selected_binary_hyperparameters": {
+      "C": 2.0
+    },
+    "selected_owasp_model": "ovr_logistic_regression",
+    "selected_owasp_hyperparameters": {
+      "C": 4.0
+    },
+    "selected_api_model": "ovr_logistic_regression",
+    "selected_api_hyperparameters": {
+      "C": 4.0
+    },
+    "owasp_threshold": 0.45,
+    "api_threshold": 0.45,
+    "sklearn_version": "1.9.1",
+    "dataset_sha256": "e610c6e12de775eaeecb0697c42b3a664e519e48107e12d5e5f37937bd5e13b2",
+    "splits_sha256": "fdadf310bc8d2d12d0870b82bbee5c0c684e11db2c4729d1ef05cafba5f0326a",
+    "generated_at": "2026-11-30T22:30:34.908180+00:00",
+    "seed": 42,
+    "excluded_categories": {
+      "API3:2023": "Soporte público suficiente, pero F1 de validación 0.13 y de prueba 0.12: el clasificador no distingue esta categoría con evidencia suficiente. Se excluye del modelo final y se declara no evaluada; requiere datos adicionales o validación contextual."
+    }
+  },
+  "findings": [
+    {
+      "id": "E40D60361822",
+      "microservice": "products",
+      "file": "product-service/app/api/v1/endpoints/e02_report_demo.py",
+      "language": "Python",
+      "line": 7,
+      "problem": "Posible inyección de datos no confiables en consultas, comandos o plantillas.",
+      "cwe": "CWE-89",
+      "evidence": {
+        "description": "Concatenación de datos no confiables en una operación SQL",
+        "line_excerpt": "[fragmento omitido en evidencia versionada; ver artefacto del run 49557462358]",
+        "cwe": "CWE-89"
+      },
+      "owasp_top10_2025": [
+        {
+          "code": "A05:2025",
+          "name": "Injection",
+          "confidence": 0.760840249941752
+        }
+      ],
+      "owasp_api_2023": [],
+      "confidence": 0.8382,
+      "category_confidence": 0.7608,
+      "severity_estimate": "high",
+      "severity_basis": "Estimación didáctica por categorías A05:2025; no es CVSS ni la probabilidad del modelo.",
+      "recommendations": [
+        "Validar entradas y preferir consultas parametrizadas, codificación de salida y APIs seguras."
+      ],
+      "status": "requires_manual_review",
+      "classification_basis": "Modelo supervisado sobre ventana de contexto; evidencia estática y consistencia CWE-OWASP.",
+      "blocking": true
+    },
+    {
+      "id": "1D38BE42527F",
+      "microservice": "products",
+      "file": "product-service/app/api/v1/endpoints/e02_report_demo.py",
+      "language": "Python",
+      "line": 10,
+      "problem": "Posible consumo inseguro de APIs o servicios de terceros.",
+      "cwe": "CWE-295",
+      "evidence": {
+        "description": "Validación de certificados TLS deshabilitada",
+        "line_excerpt": "[fragmento omitido en evidencia versionada; ver artefacto del run 49557462358]",
+        "cwe": "CWE-295"
+      },
+      "owasp_top10_2025": [],
+      "owasp_api_2023": [
+        {
+          "code": "API10:2023",
+          "name": "Unsafe Consumption of APIs",
+          "confidence": 0.4665074217896657
+        }
+      ],
+      "confidence": 0.7867,
+      "category_confidence": 0.4665,
+      "severity_estimate": "medium",
+      "severity_basis": "Estimación didáctica por categorías API10:2023; no es CVSS ni la probabilidad del modelo.",
+      "recommendations": [
+        "Validar respuestas de terceros y proteger la comunicación, formatos y límites."
+      ],
+      "status": "requires_manual_review",
+      "classification_basis": "Modelo supervisado sobre ventana de contexto; evidencia estática y consistencia CWE-OWASP.",
+      "blocking": true
+    }
+  ]
+}
