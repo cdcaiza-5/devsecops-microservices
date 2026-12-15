@@ -98,6 +98,9 @@ services:
       PRODUCT_HMAC_TRUST_EXISTING: ${PRODUCT_HMAC_TRUST_EXISTING:-false}
     volumes:
       - ./credentials/public/product-db:/etc/secureshop/tls:ro
+      # Comparte el cliente Python existente para ejecutar la aceptación real
+      # contra product-db sin levantar una segunda instancia de PostgreSQL.
+      - ./product-service/tests:/app/tests:ro
     secrets:
       - source: product_integrity_key
         target: PRODUCT_INTEGRITY_KEY
