@@ -44,16 +44,20 @@ test-unit: ## Unitarias: Users (vitest), Orders (surefire), Products (unittest)
 
 test-integration: ## Orders con Testcontainers; con `make up`: humo, mTLS, integridad y gateway
 	cd order && ./mvnw -B verify
+	$(COMPOSE) run --rm --no-deps -e PRODUCT_DB_INTEGRATION=1 product-db-bootstrap -m unittest tests.test_postgres_integrity
 	COMPOSE="$(COMPOSE)" sh scripts/smoke-test.sh
 	node --test api-gateway/tests/rate-limit.integration.test.mjs
 
-test-functional: ## Flujos completos contra el gateway; requiere `make up`
+test-functional: ## Seed idempotente y flujos completos; requiere `make up`
+	COMPOSE_ENV_FILE=$(ENV_FILE) node scripts/seed.mjs
 	$(NODE_TEST) 'tests/functional/**/*.test.mjs'
 
-test-api: ## Contrato de endpoints (códigos y esquemas); requiere `make up`
+test-api: ## Seed idempotente y contrato de endpoints; requiere `make up`
+	COMPOSE_ENV_FILE=$(ENV_FILE) node scripts/seed.mjs
 	$(NODE_TEST) 'tests/api/**/*.test.mjs'
 
-test-authz: ## Autenticación y autorización; requiere `make up`
+test-authz: ## Seed idempotente y autenticación/autorización; requiere `make up`
+	COMPOSE_ENV_FILE=$(ENV_FILE) node scripts/seed.mjs
 	$(NODE_TEST) 'tests/authz/**/*.test.mjs'
 
 test-vulnminer: ## Pruebas del modelo y la CLI de VULNMINER
