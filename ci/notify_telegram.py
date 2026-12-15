@@ -4,18 +4,17 @@
 from __future__ import annotations
 
 import argparse
+import http.client
 import json
 import os
 import sys
-import urllib.error
 import urllib.parse
-import urllib.request
 from pathlib import Path
 from typing import Any
 
 
 NOTIFIABLE_STATUSES = {"blocked", "error"}
-TELEGRAM_API = "https://api.telegram.org"
+TELEGRAM_HOST = "api.telegram.org"
 
 
 def _clean(value: Any, limit: int = 180) -> str:
@@ -95,7 +94,7 @@ def send_notification(
     chat_id: str,
     *,
     metadata: dict[str, str] | None = None,
-    opener=urllib.request.urlopen,
+    connection_factory=http.client.HTTPSConnection,
 ) -> bool:
     """Send one plain-text message. Failures are warnings and never expose credentials."""
     message = build_message(report, metadata=metadata)
@@ -105,23 +104,28 @@ def send_notification(
         print("::warning::Telegram notification skipped: required configuration is missing.", file=sys.stderr)
         return False
 
-    endpoint = f"{TELEGRAM_API}/bot{urllib.parse.quote(bot_token, safe='')}/sendMessage"
+    endpoint = f"/bot{urllib.parse.quote(bot_token, safe='')}/sendMessage"
     body = urllib.parse.urlencode({"chat_id": chat_id, "text": message}).encode("utf-8")
-    request = urllib.request.Request(
-        endpoint,
-        data=body,
-        headers={"Content-Type": "application/x-www-form-urlencoded"},
-        method="POST",
-    )
+    connection = None
     try:
-        with opener(request, timeout=15) as response:
-            if not 200 <= response.status < 300:
-                print(f"::warning::Telegram notification failed (HTTP {response.status}).", file=sys.stderr)
-                return False
-            return True
+        connection = connection_factory(TELEGRAM_HOST, timeout=15)
+        connection.request(
+            "POST",
+            endpoint,
+            body=body,
+            headers={"Content-Type": "application/x-www-form-urlencoded"},
+        )
+        response = connection.getresponse()
+        if not 200 <= response.status < 300:
+            print(f"::warning::Telegram notification failed (HTTP {response.status}).", file=sys.stderr)
+            return False
+        return True
     except Exception as error:  # Do not print exception text: URL may contain the bot token.
         print(f"::warning::Telegram notification failed ({type(error).__name__}).", file=sys.stderr)
         return False
+    finally:
+        if connection is not None:
+            connection.close()
 
 
 def main() -> int:
