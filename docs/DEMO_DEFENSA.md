@@ -250,10 +250,10 @@ La ejecución histórica de este control está en [la ficha E11](evidencias/esce
 
 | Escenario | Rama local | Base / contenido | Publicación |
 |---|---|---|---|
-| E02 | `feature/demo-e02-blocked` | `origin/dev`; fixture deliberadamente vulnerable | No publicada |
+| E02 | `feature/demo-e02-blocked` | `origin/dev`; fixture deliberadamente vulnerable | Publicada en `origin` |
 | E03 | `feature/e03-feature-a-test` | Sigue a la rama remota de la evidencia E03 | Ya existe en origin |
 | E05 | `dev` | Sigue a `origin/dev`, sin commits locales | Rama remota protegida existente |
-| E08 | `feature/demo-e08-model-error` | `origin/dev`; modelo vacío solo en esta rama local | No publicada |
-| E11 | `feature/demo-e11-protected-push` | `origin/dev`; commit vacío para el intento controlado | No publicada |
+| E08 | `feature/demo-e08-model-error` | `origin/dev`; modelo vacío solo en esta rama aislada | Publicada en `origin` |
+| E11 | `feature/demo-e11-protected-push` | `origin/dev`; commit vacío para el intento controlado | Publicada en `origin`; `dev` intacta |
 
-Las tres ramas nuevas quedan solo locales. El usuario/propietario decide si las publica; no se han abierto PR ni hecho push o merge. La rama E08 es destructiva únicamente dentro de su commit de demostración aislado: no cambiarla por otra rama ni integrar ese commit.
+Las ramas nuevas de E02, E08 y E11 están publicadas en `origin`; E03 ya existía en remoto y E05 es la rama protegida `dev`. No se abrieron PR de demostración ni se enviaron cambios a ramas protegidas. La rama E08 es destructiva únicamente dentro de su commit aislado de demostración: no integrar ese commit.
