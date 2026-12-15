@@ -47,13 +47,16 @@ test-integration: ## Orders con Testcontainers; con `make up`: humo, mTLS, integ
 	COMPOSE="$(COMPOSE)" sh scripts/smoke-test.sh
 	node --test api-gateway/tests/rate-limit.integration.test.mjs
 
-test-functional: ## Flujos completos contra el gateway; requiere `make up`
+test-functional: ## Seed idempotente y flujos completos; requiere `make up`
+	COMPOSE_ENV_FILE=$(ENV_FILE) node scripts/seed.mjs
 	$(NODE_TEST) 'tests/functional/**/*.test.mjs'
 
-test-api: ## Contrato de endpoints (códigos y esquemas); requiere `make up`
+test-api: ## Seed idempotente y contrato de endpoints; requiere `make up`
+	COMPOSE_ENV_FILE=$(ENV_FILE) node scripts/seed.mjs
 	$(NODE_TEST) 'tests/api/**/*.test.mjs'
 
-test-authz: ## Autenticación y autorización; requiere `make up`
+test-authz: ## Seed idempotente y autenticación/autorización; requiere `make up`
+	COMPOSE_ENV_FILE=$(ENV_FILE) node scripts/seed.mjs
 	$(NODE_TEST) 'tests/authz/**/*.test.mjs'
 
 test-vulnminer: ## Pruebas del modelo y la CLI de VULNMINER
