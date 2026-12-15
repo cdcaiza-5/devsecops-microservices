@@ -40,8 +40,10 @@ jobs:
           GITHUB_REPOSITORY: ${{ github.event.repository.full_name }}
           PR_AUTHOR: ${{ github.event.workflow_run.pull_requests[0].user.login }}
           PR_NUMBER: ${{ github.event.workflow_run.pull_requests[0].number }}
+          PR_URL: ${{ github.event.workflow_run.pull_requests[0].html_url }}
           HEAD_SHA: ${{ github.event.workflow_run.head_sha }}
           SOURCE_BRANCH: ${{ github.event.workflow_run.head_branch }}
           TARGET_BRANCH: ${{ github.event.workflow_run.pull_requests[0].base.ref }}
+          WORKFLOW_RUN_ID: ${{ github.event.workflow_run.id }}
           WORKFLOW_URL: ${{ github.event.workflow_run.html_url }}
         run: python3 ci/notify_telegram.py --report downloaded-report/analysis.json
