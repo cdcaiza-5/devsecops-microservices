@@ -1,0 +1,65 @@
+{
+  "name": "checks-test",
+  "target": "branch",
+  "enforcement": "active",
+  "bypass_actors": [],
+  "conditions": {
+    "ref_name": {
+      "include": [
+        "refs/heads/test"
+      ],
+      "exclude": []
+    }
+  },
+  "rules": [
+    {
+      "type": "required_status_checks",
+      "parameters": {
+        "strict_required_status_checks_policy": false,
+        "do_not_enforce_on_create": false,
+        "required_status_checks": [
+          {
+            "context": "branch-policy",
+            "integration_id": 15368
+          },
+          {
+            "context": "build",
+            "integration_id": 15368
+          },
+          {
+            "context": "vulnminer",
+            "integration_id": 15368
+          },
+          {
+            "context": "secret-scan",
+            "integration_id": 15368
+          },
+          {
+            "context": "unit-tests",
+            "integration_id": 15368
+          },
+          {
+            "context": "integration-tests",
+            "integration_id": 15368
+          },
+          {
+            "context": "merge-gate",
+            "integration_id": 15368
+          },
+          {
+            "context": "functional-tests",
+            "integration_id": 15368
+          },
+          {
+            "context": "api-tests",
+            "integration_id": 15368
+          },
+          {
+            "context": "authz-tests",
+            "integration_id": 15368
+          }
+        ]
+      }
+    }
+  ]
+}

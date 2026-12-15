@@ -12,6 +12,7 @@ from sqlalchemy.orm import Session
 
 from app.core.config import settings
 from app.crud.product import create_product, delete_product, get_product, get_products, update_product
+from app.models import category, product_category  # noqa: F401
 from app.schemas.auth import AuthenticatedUser
 from app.schemas.product import ProductCreate, ProductUpdate
 from fastapi import HTTPException

@@ -321,12 +321,11 @@ class VULNMINERTests(unittest.TestCase):
                 "json",
                 "--output",
                 str(output_dir),
-                "--fail-on-findings",
             ]
             with patch.object(sys, "argv", argv), redirect_stdout(io.StringIO()):
                 exit_code = cli_main()
 
-            self.assertEqual(exit_code, 2)
+            self.assertEqual(exit_code, 1)
             payload = json.loads((output_dir / "analysis.json").read_text(encoding="utf-8"))
             self.assertEqual(payload["summary"]["files_analyzed"], 1)
             self.assertEqual(
