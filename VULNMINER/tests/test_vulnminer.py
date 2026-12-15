@@ -1,5 +1,6 @@
 import io
 import json
+import os
 import subprocess
 import tempfile
 from contextlib import redirect_stdout
@@ -268,9 +269,14 @@ class VULNMINERTests(unittest.TestCase):
 
     def test_changed_files_uses_target_root_and_relative_subdir(self):
         def run_git(repo: Path, *args: str) -> None:
+            env = os.environ.copy()
+            for name in tuple(env):
+                if name.startswith("GIT_CONFIG_"):
+                    env.pop(name)
             subprocess.run(
                 ["git", *args],
                 cwd=repo,
+                env=env,
                 check=True,
                 capture_output=True,
                 text=True,
@@ -301,37 +307,45 @@ class VULNMINERTests(unittest.TestCase):
             run_git(repo, "add", ".")
             run_git(repo, "commit", "-m", "add changes")
 
-            self.assertEqual(
-                set(changed_files("main", repo)),
-                {"service-a/proxy.js", "service-b/other.py"},
-            )
-            self.assertEqual(changed_files("main", service_dir), ["proxy.js"])
+            # Keep all Git subprocesses in this test isolated from host-injected
+            # GIT_CONFIG_COUNT / GIT_CONFIG_VALUE_* variables.
+            git_env = {
+                name: value
+                for name, value in os.environ.items()
+                if not name.startswith("GIT_CONFIG_")
+            }
+            with patch.dict(os.environ, git_env, clear=True):
+                self.assertEqual(
+                    set(changed_files("main", repo)),
+                    {"service-a/proxy.js", "service-b/other.py"},
+                )
+                self.assertEqual(changed_files("main", service_dir), ["proxy.js"])
 
-            output_dir = Path(temporary) / "reports"
-            argv = [
-                "vulnminer",
-                "scan",
-                str(service_dir),
-                "--changed-only",
-                "--base-ref",
-                "main",
-                "--model",
-                str(ROOT / "models/vulnminer.joblib"),
-                "--format",
-                "json",
-                "--output",
-                str(output_dir),
-            ]
-            with patch.object(sys, "argv", argv), redirect_stdout(io.StringIO()):
-                exit_code = cli_main()
+                output_dir = Path(temporary) / "reports"
+                argv = [
+                    "vulnminer",
+                    "scan",
+                    str(service_dir),
+                    "--changed-only",
+                    "--base-ref",
+                    "main",
+                    "--model",
+                    str(ROOT / "models/vulnminer.joblib"),
+                    "--format",
+                    "json",
+                    "--output",
+                    str(output_dir),
+                ]
+                with patch.object(sys, "argv", argv), redirect_stdout(io.StringIO()):
+                    exit_code = cli_main()
 
-            self.assertEqual(exit_code, 1)
-            payload = json.loads((output_dir / "analysis.json").read_text(encoding="utf-8"))
-            self.assertEqual(payload["summary"]["files_analyzed"], 1)
-            self.assertEqual(
-                {item["file"] for item in payload["findings"]},
-                {"proxy.js"},
-            )
+                self.assertEqual(exit_code, 1)
+                payload = json.loads((output_dir / "analysis.json").read_text(encoding="utf-8"))
+                self.assertEqual(payload["summary"]["files_analyzed"], 1)
+                self.assertEqual(
+                    {item["file"] for item in payload["findings"]},
+                    {"proxy.js"},
+                )
 
 
 if __name__ == "__main__":
