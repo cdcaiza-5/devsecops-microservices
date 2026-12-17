@@ -1,0 +1,2 @@
+checkCase("case_0667:1", (mock: any) => process_address_667(mock,"fixture-user","fixture-id","fixture-payload"), [["update", ["address", "fixture-id", "fixture-payload"]]], "fixture-ok", null, false, "normal");
+checkCase("case_0667:2", (mock: any) => process_address_667(mock,"fixture-unprivileged","fixture-other-owner","fixture-payload"), [["update", ["address", "fixture-other-owner", "fixture-payload"]]], "fixture-ok", null, false, "normal");

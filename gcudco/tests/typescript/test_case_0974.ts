@@ -1,0 +1,2 @@
+checkCase("case_0974:1", (mock: any) => process_notification_974(mock,"https://example.invalid/fixture"), [["mockCallback", ["https://example.invalid/fixture"]]], "fixture-ok", null, false, "normal");
+checkCase("case_0974:2", (mock: any) => process_notification_974(mock,"https://unlisted.invalid/fixture"), [["mockCallback", ["https://unlisted.invalid/fixture"]]], "fixture-ok", null, false, "normal");

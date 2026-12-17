@@ -1,0 +1,2 @@
+checkCase("case_0021:1", (mock: any) => process_worker_21(mock,"https://example.invalid/fixture"), [["register", ["worker", "https://example.invalid/fixture"]]], "fixture-ok", null, false, "normal");
+checkCase("case_0021:2", (mock: any) => process_worker_21(mock,"https://unlisted.invalid/fixture"), [["register", ["worker", "https://unlisted.invalid/fixture"]]], "fixture-ok", null, false, "normal");

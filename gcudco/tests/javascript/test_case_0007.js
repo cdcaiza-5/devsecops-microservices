@@ -1,0 +1,2 @@
+checkCase("case_0007:1", (mock) => process_reward_7(mock,"fixture-user","fixture@example.invalid"), [["referral", ["reward", "fixture-user", "fixture@example.invalid"]]], "fixture-ok", null, false, "normal");
+checkCase("case_0007:2", (mock) => process_reward_7(mock,"fixture-user","fixture@example.invalid"), [["referral", ["reward", "fixture-user", "fixture@example.invalid"]]], "fixture-alternate", null, false, "alternate");
