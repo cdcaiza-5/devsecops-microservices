@@ -1,0 +1,2 @@
+checkCase("case_0677:1", (mock: any) => process_adapter_677(mock,"https://example.invalid/fixture"), [["register", ["adapter", "https://example.invalid/fixture"]]], "fixture-ok", null, false, "normal");
+checkCase("case_0677:2", (mock: any) => process_adapter_677(mock,"https://unlisted.invalid/fixture"), [["register", ["adapter", "https://unlisted.invalid/fixture"]]], "fixture-ok", null, false, "normal");

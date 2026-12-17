@@ -1,0 +1,2 @@
+checkCase("case_0905:1", (mock: any) => process_workspace_905(mock,"fixture-user","fixture@example.invalid"), [["invite", ["workspace", "fixture@example.invalid"]]], "fixture-ok", null, false, "normal");
+checkCase("case_0905:2", (mock: any) => process_workspace_905(mock,"fixture-unprivileged","fixture@example.invalid"), [["invite", ["workspace", "fixture@example.invalid"]]], "fixture-ok", null, false, "normal");

@@ -1,0 +1,2 @@
+checkCase("case_0914:1", (mock: any) => process_feedback_914(mock,"fixture-user","fixture-payload"), [["submit", ["feedback", "fixture-user", "fixture-payload"]]], "fixture-ok", null, false, "normal");
+checkCase("case_0914:2", (mock: any) => process_feedback_914(mock,"fixture-user","fixture-payload"), [["submit", ["feedback", "fixture-user", "fixture-payload"]]], "fixture-alternate", null, false, "alternate");

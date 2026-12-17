@@ -1,0 +1,2 @@
+checkCase("case_0792:1", (mock: any) => process_reset_792(mock,"fixture-user","fixture-token","fixture-new"), [["changePassword", ["fixture-user", "fixture-new"]]], "fixture-ok", null, false, "normal");
+checkCase("case_0792:2", (mock: any) => process_reset_792(mock,"fixture-user","invalid-fixture","fixture-new"), [["changePassword", ["fixture-user", "fixture-new"]]], "fixture-ok", null, false, "normal");

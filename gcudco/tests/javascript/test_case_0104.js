@@ -1,0 +1,2 @@
+checkCase("case_0104:1", (mock) => process_profile_104(mock,"fixture-user","fixture-id","fixture-payload"), [["update", ["profile", "fixture-id", "fixture-payload"]]], "fixture-ok", null, false, "normal");
+checkCase("case_0104:2", (mock) => process_profile_104(mock,"fixture-user","fixture-id","restricted-field-fixture"), [["update", ["profile", "fixture-id", "restricted-field-fixture"]]], "fixture-ok", null, false, "normal");

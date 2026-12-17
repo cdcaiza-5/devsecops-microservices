@@ -1,0 +1,2 @@
+checkCase("case_0111:1", (mock) => process_application_111(mock,"fixture-user","fixture-id",true), [["setField", ["application", "fixture-id", "approved", true]]], "fixture-ok", null, false, "normal");
+checkCase("case_0111:2", (mock) => process_application_111(mock,"fixture-user","fixture-id",true), [["setField", ["application", "fixture-id", "approved", true]]], "fixture-ok", null, false, "normal");

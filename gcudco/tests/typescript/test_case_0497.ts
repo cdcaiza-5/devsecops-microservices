@@ -1,0 +1,2 @@
+checkCase("case_0497:1", (mock: any) => process_invite_497(mock,"fixture-user","fixture@example.invalid"), [["referral", ["invite", "fixture-user", "fixture@example.invalid"]]], "fixture-ok", null, false, "normal");
+checkCase("case_0497:2", (mock: any) => process_invite_497(mock,"fixture-user","fixture@example.invalid"), [["referral", ["invite", "fixture-user", "fixture@example.invalid"]]], "fixture-alternate", null, false, "alternate");
