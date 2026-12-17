@@ -1,0 +1,2 @@
+checkCase("case_0910:1", (mock: any) => process_employee_910(mock,"fixture-user","fixture-id","fixture-payload"), [["update", ["employee", "fixture-id", "fixture-payload"]]], "fixture-ok", null, false, "normal");
+checkCase("case_0910:2", (mock: any) => process_employee_910(mock,"fixture-user","fixture-id","restricted-field-fixture"), [["update", ["employee", "fixture-id", "restricted-field-fixture"]]], "fixture-ok", null, false, "normal");

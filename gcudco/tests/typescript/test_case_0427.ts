@@ -1,0 +1,2 @@
+checkCase("case_0427:1", (mock: any) => process_auth_427(mock,"fixture-user","fixture-password"), [["verifyPassword", ["fixture-user", "fixture-password"]]], "fixture-ok", null, false, "normal");
+checkCase("case_0427:2", (mock: any) => process_auth_427(mock,"fixture-user","fixture-password"), [["verifyPassword", ["fixture-user", "fixture-password"]]], "fixture-alternate", null, false, "alternate");
