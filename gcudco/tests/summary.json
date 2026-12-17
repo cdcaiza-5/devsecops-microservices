@@ -1,0 +1,49 @@
+{
+  "samples": 1000,
+  "test_files": 1000,
+  "scenarios": 2000,
+  "passed_test_files": 1000,
+  "failed_test_files": 0,
+  "not_run_test_files": 0,
+  "passed_scenarios": 2000,
+  "type": "behavior characterization; passing does not imply security",
+  "runtimes": {
+    "python": "3.13.5",
+    "node": "22.16.0",
+    "typescript": "5.8.3",
+    "java": "21.0.12.1",
+    "php": "8.4.24"
+  },
+  "languages": {
+    "python": {
+      "passed": 200,
+      "failed": 0,
+      "not_run": 0,
+      "exit_code": 0
+    },
+    "javascript": {
+      "passed": 200,
+      "failed": 0,
+      "not_run": 0,
+      "exit_code": 0
+    },
+    "typescript": {
+      "passed": 200,
+      "failed": 0,
+      "not_run": 0,
+      "exit_code": 0
+    },
+    "java": {
+      "passed": 200,
+      "failed": 0,
+      "not_run": 0,
+      "exit_code": 0
+    },
+    "php": {
+      "passed": 200,
+      "failed": 0,
+      "not_run": 0,
+      "exit_code": 0
+    }
+  }
+}

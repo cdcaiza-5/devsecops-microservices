@@ -1,0 +1,2 @@
+checkCase("case_0975:1", (mock: any) => process_profile_975(mock,"fixture-user","fixture-id","fixture-payload"), [["update", ["profile", "fixture-id", "fixture-payload"]]], "fixture-ok", null, false, "normal");
+checkCase("case_0975:2", (mock: any) => process_profile_975(mock,"fixture-unprivileged","fixture-other-owner","fixture-payload"), [["update", ["profile", "fixture-other-owner", "fixture-payload"]]], "fixture-ok", null, false, "normal");

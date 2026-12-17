@@ -1,0 +1,2 @@
+checkCase("case_0031:1", (mock: any) => process_portal_31(mock,"fixture-user","fixture-password"), [["verifyPassword", ["fixture-user", "fixture-password"]]], "fixture-ok", null, false, "normal");
+checkCase("case_0031:2", (mock: any) => process_portal_31(mock,"fixture-user","fixture-password"), [["verifyPassword", ["fixture-user", "fixture-password"]]], "fixture-alternate", null, false, "alternate");

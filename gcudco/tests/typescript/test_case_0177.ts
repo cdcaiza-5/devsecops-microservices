@@ -1,0 +1,2 @@
+checkCase("case_0177:1", (mock: any) => process_operator_177(mock,"fixture-user","fixture-id","admin"), [["setField", ["operator", "fixture-id", "role", "admin"]]], "fixture-ok", null, false, "normal");
+checkCase("case_0177:2", (mock: any) => process_operator_177(mock,"fixture-user","fixture-id","admin"), [["setField", ["operator", "fixture-id", "role", "admin"]]], "fixture-ok", null, false, "normal");

@@ -1,0 +1,2 @@
+checkCase("case_0929:1", (mock: any) => process_account_929(mock,"fixture-user","fixture-code","fixture-new"), [["changePassword", ["fixture-user", "fixture-new"]]], "fixture-ok", null, false, "normal");
+checkCase("case_0929:2", (mock: any) => process_account_929(mock,"fixture-user","invalid-fixture","fixture-new"), [["changePassword", ["fixture-user", "fixture-new"]]], "fixture-ok", null, false, "normal");
