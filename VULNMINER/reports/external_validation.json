@@ -1,16 +1,17 @@
 {
   "project": "spring-petclinic",
-  "path": "/home/eluce/Projects/uni/SoftwareSeguro/Proyecto1/Laboratorio1DesarrolloSeguro/VULNMINER/.scratch-src/spring",
+  "path": "spring",
   "commit": "388d37d5d3cce226533390f700ccbfde332b4abe",
-  "model_sha256": "499d2629ab6f8fcb1be43a4710d98c01226939c72a54c61684ce5abf92e20c7e",
-  "model_generated_at": "2026-11-30T22:30:34.908180+00:00",
-  "model_dataset_sha256": "e610c6e12de775eaeecb0697c42b3a664e519e48107e12d5e5f37937bd5e13b2",
+  "model_sha256": "2cabee34977e44467f120e81d91d6d27e2ae708d7edc9761dd9637414f1760ed",
+  "model_generated_at": "2026-12-27T16:03:17.068100+00:00",
+  "model_dataset_sha256": "c334935338693edc2da14bfb42ec45220b16fec4910984d714af16a186ff6d9e",
   "command": "vulnminer scan spring --standards owasp2025,api2023 --format json,html --output ./reportes",
   "files_analyzed": 175,
-  "findings": 3,
+  "findings": 5,
   "microservices": 10,
   "categories_demonstrated": {
     "owasp_top10_2025": {
+      "A05:2025": 1,
       "A01:2025": 1
     },
     "owasp_api_2023": {
@@ -18,39 +19,56 @@
     }
   },
   "true_positives": 0,
-  "false_positives": 3,
-  "uncertain": 0,
+  "false_positives": 2,
+  "uncertain": 3,
   "notes": "Revisión manual registrada en el CSV de revisión.",
   "details": [
     {
-      "id": "AB86C042147F",
-      "microservice": "(raíz)",
-      "file": "charts/petclinic/templates/grafana-deployment.yaml",
-      "line": 20,
-      "problem": "Referencia de dependencia o artefacto observada",
-      "cwe": "CWE-829",
+      "id": "502CD11CE52C",
+      "microservice": "spring-petclinic-api-gateway",
+      "file": "spring-petclinic-api-gateway/src/main/resources/static/scripts/utils/useSubmission.js",
+      "line": null,
+      "problem": "El clasificador detectó similitud con ejemplos etiquetados; no se aisló una señal local.",
+      "cwe": null,
       "owasp": [],
       "api": [],
-      "confidence": 0.5672,
+      "confidence": 0.9532,
       "severity": "low",
       "status": "unclassified_review_required",
-      "verdict": "fp",
-      "review_notes": "Sin evidencia de destino controlado; configuración/plantilla no explotable en el contexto"
+      "verdict": "pendiente",
+      "review_notes": ""
     },
     {
-      "id": "1C040778920D",
-      "microservice": "(raíz)",
-      "file": "charts/petclinic/tests/services_test.yaml",
-      "line": 15,
-      "problem": "Referencia de dependencia o artefacto observada",
-      "cwe": "CWE-829",
+      "id": "AEC5BCBBF014",
+      "microservice": "spring-petclinic-api-gateway",
+      "file": "spring-petclinic-api-gateway/src/main/resources/static/scripts/utils/useRequest.js",
+      "line": null,
+      "problem": "El clasificador detectó similitud con ejemplos etiquetados; no se aisló una señal local.",
+      "cwe": null,
       "owasp": [],
       "api": [],
-      "confidence": 0.9124,
+      "confidence": 0.9604,
       "severity": "low",
       "status": "unclassified_review_required",
-      "verdict": "fp",
-      "review_notes": "Sin evidencia de destino controlado; configuración/plantilla no explotable en el contexto"
+      "verdict": "pendiente",
+      "review_notes": ""
+    },
+    {
+      "id": "F9839FFBB03B",
+      "microservice": "spring-petclinic-api-gateway",
+      "file": "spring-petclinic-api-gateway/src/main/resources/static/scripts/utils/dates.js",
+      "line": null,
+      "problem": "Posible inyección de datos no confiables en consultas, comandos o plantillas.",
+      "cwe": null,
+      "owasp": [
+        "A05:2025"
+      ],
+      "api": [],
+      "confidence": 0.9225,
+      "severity": "low",
+      "status": "requires_manual_review",
+      "verdict": "pendiente",
+      "review_notes": ""
     },
     {
       "id": "2115EC36C516",
@@ -65,9 +83,24 @@
       "api": [
         "API7:2023"
       ],
-      "confidence": 0.6899,
+      "confidence": 0.8156,
       "severity": "high",
       "status": "requires_manual_review",
+      "verdict": "fp",
+      "review_notes": "Sin evidencia de destino controlado; configuración/plantilla no explotable en el contexto"
+    },
+    {
+      "id": "1C040778920D",
+      "microservice": "(raíz)",
+      "file": "charts/petclinic/tests/services_test.yaml",
+      "line": 15,
+      "problem": "Referencia de dependencia o artefacto observada",
+      "cwe": "CWE-829",
+      "owasp": [],
+      "api": [],
+      "confidence": 0.9725,
+      "severity": "low",
+      "status": "unclassified_review_required",
       "verdict": "fp",
       "review_notes": "Sin evidencia de destino controlado; configuración/plantilla no explotable en el contexto"
     }

@@ -417,6 +417,68 @@ def _sha256(path: Path) -> str:
     return digest.hexdigest()
 
 
+ALGORITHM_NAMES = {
+    "logistic_regression": "regresión logística",
+    "linear_svm": "SVM lineal calibrado",
+    "random_forest": "Random Forest",
+    "complement_nb": "Naive Bayes complementario",
+}
+
+
+def _algorithm(name: str) -> str:
+    return ALGORITHM_NAMES.get(str(name).removeprefix("ovr_"), str(name))
+
+
+def _end_to_end_section(data: dict, assessment: dict, current_model_sha: str) -> str:
+    if not data:
+        return "Pendiente: ejecute `scripts/end_to_end.py`."
+    test = data["test_partition"]
+    rows = [
+        [
+            label,
+            _fmt(test.get(f"{column}_recall")),
+            _fmt(test.get(f"{column}_false_positive_rate")),
+        ]
+        for label, column in (
+            ("Reportado (bloquee o no)", "reported"),
+            ("Bloquea el PR", "blocking"),
+        )
+    ]
+    parts = [
+        "Las métricas anteriores miden el modelo sobre fragmentos aislados. Un PR lo decide el "
+        "escáner completo: evidencia por línea, reglas directas y puntuación del archivo entero "
+        f"desde {_fmt(assessment.get('file_threshold'), 2)}, umbral elegido en validación con un "
+        "máximo de 5 % de falsos positivos. `scripts/end_to_end.py` mide ese resultado sobre la "
+        "misma partición de prueba.",
+        "",
+        _table(["Resultado", "Recall vulnerable", "Falsos positivos"], rows),
+    ]
+    if data.get("projects"):
+        parts += [
+            "",
+            "Proyectos no usados en entrenamiento:",
+            "",
+            _table(
+                ["Proyecto", "Archivos", "Señalados", "Con bloqueo"],
+                [
+                    [name, _int(row["files"]), _int(row["reported"]), _int(row["blocking"])]
+                    for name, row in data["projects"].items()
+                ],
+            ),
+        ]
+    for name, row in data.get("labeled_sets", {}).items():
+        parts += [
+            "",
+            f"**{name}:** {_int(row['reported'])} de {_int(row['samples'])} muestras vulnerables "
+            f"señaladas, {_int(row['blocking'])} con bloqueo. Son datos sintéticos sin ejemplos "
+            "seguros, así que miden detección, no precisión. Las reglas directas se escribieron "
+            "después de verlos: la cifra es optimista.",
+        ]
+    if current_model_sha and data.get("model_sha256") != current_model_sha:
+        parts += ["", "**Advertencia:** estas cifras son de otro modelo; repita la medición."]
+    return "\n".join(parts)
+
+
 def build(reports: Path = ROOT / "reports", output: Path = ROOT / "docs/INFORME_TECNICO.md") -> Path:
     assessment = _read_json(reports / "assessment.json")
     exploration = _read_json(reports / "exploration.json")
@@ -427,6 +489,7 @@ def build(reports: Path = ROOT / "reports", output: Path = ROOT / "docs/INFORME_
     framework_public = _read_json(reports / "framework_public_report.json")
     errors = _read_json(reports / "error_analysis.json")
     ablation = _read_json(reports / "ablation.json")
+    end_to_end = _read_json(reports / "end_to_end.json")
     demo = _read_json(reports / "demo-scan/analysis.json")
     externals = [
         _read_json(path)
@@ -497,16 +560,20 @@ def build(reports: Path = ROOT / "reports", output: Path = ROOT / "docs/INFORME_
 VULNMINER es una herramienta CLI que analiza proyectos de microservicios desde su
 directorio raíz y clasifica hallazgos potenciales según OWASP Top 10:2025 y OWASP
 API Security Top 10:2023. El componente central es un conjunto de clasificadores
-supervisados (regresión logística binaria y One-vs-Rest multietiqueta) entrenados
-con un corpus público etiquetado; las señales estáticas se usan como variables y
-para localizar evidencia, no como sustituto del modelo.
+supervisados ({_algorithm(assessment.get("selected_binary_model", "—"))} para el binario y
+One-vs-Rest multietiqueta con {_algorithm(assessment.get("selected_owasp_model", "—"))}) entrenados
+con un corpus público etiquetado. Las señales estáticas se usan como variables y para
+localizar evidencia; un grupo pequeño de reglas directas cubre patrones inequívocos y
+funciones que ignoran el usuario, la credencial o la firma que reciben.
 
 En la ejecución de referencia, el clasificador binario obtuvo **F1 macro {_fmt(binary.get("f1_macro"))}**
 y **recall de la clase vulnerable {_fmt(binary.get("recall_vulnerable"))}** sobre
 {_int(assessment.get("test_public_records"))} registros de prueba no vistos. Se evaluaron
 **{len(evaluated_owasp)} categorías de OWASP Top 10:2025** y **{len(evaluated_api)} de API Security 2023**;
 las categorías con soporte o capacidad de detección insuficiente se declaran
-`no evaluada`. La matriz de confusión de prueba es {confusion_text}.
+`no evaluada`. La matriz de confusión de prueba es {confusion_text}. El escáner completo,
+que es lo que decide un PR, señala **{_fmt(end_to_end.get("test_partition", {}).get("reported_recall"))}**
+de los casos vulnerables de prueba (sección 6.8).
 
 ## 1. Problema y pregunta orientadora
 
@@ -596,7 +663,9 @@ categoría, exact match, matriz de confusión y análisis de errores.
 4. **Clasificación:** modelo binario para decidir si el contexto es potencialmente
    vulnerable; si lo es, modelos multietiqueta estiman categorías OWASP/API.
 5. **Evidencia:** ventana de ±3 líneas alrededor de una señal, CWE orientativo y
-   consistencia CWE–OWASP.
+   consistencia CWE–OWASP. Las reglas directas de `rules.py` y los controles ausentes de
+   `controls.py` se reportan aunque el modelo puntúe bajo, y un archivo sin hallazgos se
+   puntúa entero.
 6. **Salidas:** consola, `analysis.json` (13 campos) y `analysis.html` con vistas
    por servicio y cobertura por categoría.
 
@@ -613,6 +682,8 @@ La confianza del modelo no se usa como severidad. Todos los hallazgos quedan com
 - **Configuraciones controladas:** 9 pares de configuración y 6 casos de framework (Next.js/FastAPI), solo entrenamiento.
 - **Juliet Test Suite 1.3:** 1.554 funciones C/C++ etiquetadas por CWE, con licencia CC0.
 - **Rust de Semgrep:** 26 filas etiquetadas; soporte de prueba insuficiente.
+- **Proyectos open source:** {_int(assessment.get("assumed_safe_training_records"))} fragmentos de código corriente
+  asumidos seguros, solo entrenamiento.
 - **Ejemplos públicos FastAPI/Next.js:** 7 filas (SSTI, autorización y versiones vulnerables de Next.js).
 
 Procedencia, lenguaje, CWE, categorías y `split_group` se conservan para
@@ -669,6 +740,10 @@ Categorías declaradas `no evaluada`: {", ".join(not_evaluated_api) or "ninguna"
 
 {_demo_section(demo)}
 
+### 6.8 Escáner completo
+
+{_end_to_end_section(end_to_end, assessment, model_sha)}
+
 ## 7. Análisis de errores
 
 {_errors_section(errors)}
@@ -685,8 +760,9 @@ Categorías declaradas `no evaluada`: {", ".join(not_evaluated_api) or "ninguna"
 
 - **Alcance textual:** analiza ventanas o archivos de forma independiente; no
   resuelve flujo de datos interprocedural ni contexto entre servicios.
-- **Categorías contextuales:** autorización a nivel de objeto/función, lógica de
-  negocio, inventario y monitoreo requieren revisión dinámica o de arquitectura.
+- **Categorías contextuales:** la falta de autorización solo se detecta si la función
+  recibe al usuario y no lo usa. Lo que depende de middleware, lógica de negocio,
+  inventario o monitoreo requiere revisión dinámica o de arquitectura.
 - **Soporte desigual:** TypeScript y Configuration tienen pocos casos de prueba;
   sus métricas no deben presentarse como equivalencia con Java/Python.
 - **Independencia de proyecto:** la prueba comparte proyectos de origen con el
@@ -729,7 +805,8 @@ cd Laboratorio1DesarrolloSeguro/VULNMINER
 python -m pip install -e .
 python scripts/clean_dataset.py
 python scripts/explore.py
-python scripts/train.py
+python scripts/train.py --jobs 4
+python scripts/end_to_end.py --jobs 4
 python scripts/analyze_errors.py
 python scripts/ablation.py --train-no-signals
 python scripts/plots.py

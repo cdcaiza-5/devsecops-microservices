@@ -1,20 +1,20 @@
 dimension,value,support,f1_macro,false_positives,false_negatives,errors,error_rate
-language,C,173,0.9873389929742389,2,0,2,0.0116
-language,C#,17,0.7733333333333333,3,0,3,0.1765
+language,C,173,0.9809366391184573,2,1,3,0.0173
+language,C#,17,0.7166666666666667,3,1,4,0.2353
 language,C++,54,1.0,0,0,0,0.0
-language,Configuration,30,0.6827262044653349,5,4,9,0.3
-language,Go,70,0.6764252696456087,11,1,12,0.1714
-language,Java,497,0.9435612082670906,16,12,28,0.0563
-language,JavaScript,105,0.6700706991358995,20,12,32,0.3048
-language,Kotlin,3,1.0,0,0,0,0.0
+language,Configuration,30,0.5927601809954751,5,7,12,0.4
+language,Go,70,0.7485632183908046,9,1,10,0.1429
+language,Java,497,0.957729365879737,7,14,21,0.0423
+language,JavaScript,105,0.7198932926829269,15,13,28,0.2667
+language,Kotlin,3,0.6666666666666666,0,1,1,0.3333
 language,PHP,36,0.75,6,2,8,0.2222
-language,Python,406,0.8539345711759505,28,31,59,0.1453
-language,Ruby,86,0.802084743468255,11,6,17,0.1977
+language,Python,406,0.8544245717029177,22,37,59,0.1453
+language,Ruby,86,0.7669376693766938,13,7,20,0.2326
 language,Rust,1,1.0,0,0,0,0.0
-language,Scala,12,0.5555555555555556,4,1,5,0.4167
+language,Scala,12,0.6571428571428571,3,1,4,0.3333
 language,Terraform,41,0.722972972972973,1,3,4,0.0976
-language,TypeScript,3,0.4,0,1,1,0.3333
-provenance,Juliet Test Suite 1.3,227,0.990758834066113,2,0,2,0.0088
-provenance,OWASP Benchmark Java 1.2,409,0.9803977953510663,7,1,8,0.0196
-provenance,OWASP Benchmark Python 0.1,183,0.9190265486725664,11,3,14,0.0765
-provenance,Semgrep Community Rules,715,0.7587719298245614,87,69,156,0.2182
+language,TypeScript,3,0.25,0,2,2,0.6667
+provenance,Juliet Test Suite 1.3,227,0.9861102612739399,2,1,3,0.0132
+provenance,OWASP Benchmark Java 1.2,409,0.9926564323547895,2,1,3,0.0073
+provenance,OWASP Benchmark Python 0.1,183,0.9411348430262481,6,4,10,0.0546
+provenance,Semgrep Community Rules,715,0.7582417582417582,76,84,160,0.2238

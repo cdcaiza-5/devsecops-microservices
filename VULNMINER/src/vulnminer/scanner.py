@@ -17,6 +17,7 @@ try:
 except ImportError:  # pragma: no cover - PyYAML es una dependencia declarada
     yaml = None
 
+from . import __version__
 from .catalog import (
     API_2023,
     API_CWE,
@@ -27,6 +28,8 @@ from .catalog import (
     REMEDIATION,
 )
 from .features import SIGNALS
+from .policy import SEVERITY_LEVELS
+from .rules import Rule, rule_matches
 
 SOURCE_EXTENSIONS = {
     ".py", ".java", ".js", ".ts", ".jsx", ".tsx", ".mjs", ".cjs", ".yml",
@@ -35,6 +38,13 @@ SOURCE_EXTENSIONS = {
     ".swift", ".scala", ".sh", ".bash", ".tf", ".c", ".h", ".cc", ".cpp",
     ".hpp", ".csproj", ".sln", ".gradle", ".sbt",
 }
+# Lenguajes en los que el modelo puede puntuar el archivo completo.
+FILE_LEVEL_EXTENSIONS = {
+    ".py", ".java", ".js", ".ts", ".jsx", ".tsx", ".mjs", ".cjs", ".go", ".rb",
+    ".php", ".cs", ".kt", ".rs", ".swift", ".scala", ".c", ".cc", ".cpp",
+}
+# Umbral de archivo completo para modelos que no traen el suyo (`file_threshold`).
+DEFAULT_FILE_THRESHOLD = 0.95
 CONFIG_NAMES = {
     "dockerfile", "docker-compose.yml", "docker-compose.yaml", "compose.yml",
     "compose.yaml", "requirements.txt", "package-lock.json", "pom.xml",
@@ -578,6 +588,108 @@ def _severity(combined: list[dict], localized: bool = True) -> tuple[str, str]:
     )
 
 
+def _model_finding(
+    bundle: dict, chunk: str, clue: str, cwe: int | None, line: int | None, standards: set[str]
+) -> dict | None:
+    """Hallazgo del clasificador sobre un fragmento, o None si no lo considera vulnerable."""
+    probability, owasp, api = classify_chunk(bundle, chunk)
+    if probability < 0.55:
+        return None
+    owasp = _consistent_categories(owasp, cwe, OWASP_CWE, "owasp") if "owasp2025" in standards else []
+    api = _consistent_categories(api, cwe, API_CWE, "api") if "api2023" in standards else []
+    combined = sorted(owasp + api, key=lambda item: -item["confidence"])
+    severity, severity_basis = _severity(combined, localized=line is not None)
+    return {
+        "line": line,
+        "clue": clue,
+        "cwe": cwe,
+        "probability": probability,
+        "owasp": owasp,
+        "api": api,
+        "combined": combined,
+        "severity": severity,
+        "severity_basis": severity_basis,
+        "basis": (
+            "Modelo supervisado sobre ventana de contexto; evidencia estática "
+            "y consistencia CWE-OWASP."
+            if cwe
+            else "Modelo supervisado sobre ventana de contexto; evidencia estática."
+        ),
+    }
+
+
+def _rule_finding(bundle: dict, chunk: str, line: int, rule: Rule, standards: set[str]) -> dict:
+    """Hallazgo de una regla directa; la probabilidad del modelo queda como referencia."""
+    names, probabilities = prediction_vector(bundle["binary_model"], chunk)
+    owasp, api = (
+        [{"code": code, "name": catalog[code], "confidence": None} for code in codes]
+        if standard in standards
+        else []
+        for standard, codes, catalog in (
+            ("owasp2025", rule.owasp, OWASP_2025),
+            ("api2023", rule.api, API_2023),
+        )
+    )
+    return {
+        "line": line,
+        "clue": rule.description,
+        "cwe": rule.cwe,
+        "probability": probabilities[names.index("vulnerable")],
+        "owasp": owasp,
+        "api": api,
+        "combined": owasp + api,
+        "severity": rule.severity,
+        "severity_basis": (
+            f"Severidad fija de la regla «{rule.name}»; no es CVSS ni la probabilidad "
+            "del modelo."
+        ),
+        "basis": f"Regla directa «{rule.name}»: no depende del modelo.",
+    }
+
+
+def analyze_code(
+    bundle: dict, code: str, file: Path, standards: set[str] | None = None
+) -> list[dict]:
+    """Decide qué se reporta de un archivo: líneas con evidencia, reglas y archivo completo."""
+    standards = standards or {"owasp2025", "api2023"}
+    if _is_localization_file(file) or _is_lockfile(file):
+        return []
+    lines = code.splitlines()
+
+    def window(line: int) -> str:
+        return "\n".join(lines[max(1, line - 3) - 1 : min(len(lines), line + 3)])
+
+    found: dict[int, dict] = {}
+    for line, clue, cwe in evidences_for(code, file)[:100]:
+        item = _model_finding(bundle, window(line), clue, cwe, line, standards)
+        if item:
+            found[line] = item
+    for line, rule in rule_matches(code, file.suffix)[:100]:
+        current = found.get(line)
+        # Un hallazgo por línea: gana el de mayor severidad y, si empatan, el del modelo.
+        if current is None or SEVERITY_LEVELS.index(current["severity"]) < SEVERITY_LEVELS.index(
+            rule.severity
+        ):
+            found[line] = _rule_finding(bundle, window(line), line, rule, standards)
+    if found:
+        return [found[line] for line in sorted(found)]
+
+    if file.suffix.lower() not in FILE_LEVEL_EXTENSIONS or not code.strip():
+        return []
+    item = _model_finding(
+        bundle,
+        code,
+        "El clasificador detectó similitud con ejemplos etiquetados; no se aisló una señal local.",
+        None,
+        None,
+        standards,
+    )
+    threshold = float(bundle.get("file_threshold", DEFAULT_FILE_THRESHOLD))
+    if item is None or item["probability"] < threshold:
+        return []
+    return [{**item, "basis": "Modelo supervisado sobre el archivo completo, sin línea localizada."}]
+
+
 def scan(
     root: Path,
     model_path: Path,
@@ -630,42 +742,17 @@ def scan(
         service_dirs.setdefault(service_name, service_dir)
         service_files[service_name] += 1
         lines = code.splitlines()
-        contexts: list[tuple[int | None, str, int | None, str]] = []
-        for location, clue, cwe in evidences_for(code, file)[:100]:
-            start, end = max(1, location - 3), min(len(lines), location + 3)
-            contexts.append((location, clue, cwe, "\n".join(lines[start - 1:end])))
-        if not contexts:
-            probability, _, _ = classify_chunk(bundle, code)
-            if probability >= 0.95 and file.suffix.lower() in {
-                ".py", ".java", ".js", ".ts", ".jsx", ".tsx"
-            }:
-                contexts.append(
-                    (
-                        None,
-                        "El clasificador detectó similitud con ejemplos etiquetados; "
-                        "no se aisló una señal local.",
-                        None,
-                        code,
-                    )
-                )
         rel = file.relative_to(root).as_posix()
-        for location, clue, cwe, chunk in contexts:
-            vuln_probability, owasp, api = classify_chunk(bundle, chunk)
-            if vuln_probability < 0.55:
-                continue
-            if "owasp2025" not in standards:
-                owasp = []
-            if "api2023" not in standards:
-                api = []
-            owasp = _consistent_categories(owasp, cwe, OWASP_CWE, "owasp")
-            api = _consistent_categories(api, cwe, API_CWE, "api")
-            combined = sorted(owasp + api, key=lambda item: -item["confidence"])
+        for item in analyze_code(bundle, code, file, standards):
+            location, clue, cwe = item["line"], item["clue"], item["cwe"]
+            owasp, api = item["owasp"], item["api"]
+            combined = item["combined"]
             assigned = bool(combined)
-            key = f"{rel}:{location or 'archivo'}:{','.join(item['code'] for item in combined)}"
+            key = f"{rel}:{location or 'archivo'}:{','.join(value['code'] for value in combined)}"
             finding_id = hashlib.sha1(key.encode()).hexdigest()[:12].upper()
-            severity, severity_basis = _severity(combined, localized=location is not None)
+            severity, severity_basis = item["severity"], item["severity_basis"]
             recommendations = list(
-                dict.fromkeys(REMEDIATION[item["code"]] for item in combined)
+                dict.fromkeys(REMEDIATION[value["code"]] for value in combined)
             )
             findings.append(
                 {
@@ -687,9 +774,9 @@ def scan(
                     },
                     "owasp_top10_2025": owasp,
                     "owasp_api_2023": api,
-                    "confidence": round(vuln_probability, 4),
+                    "confidence": round(item["probability"], 4),
                     "category_confidence": round(
-                        max((item["confidence"] for item in combined), default=0.0), 4
+                        max((value["confidence"] or 0.0 for value in combined), default=0.0), 4
                     ),
                     "severity_estimate": severity,
                     "severity_basis": severity_basis,
@@ -698,12 +785,7 @@ def scan(
                     "status": (
                         "requires_manual_review" if assigned else "unclassified_review_required"
                     ),
-                    "classification_basis": (
-                        "Modelo supervisado sobre ventana de contexto; evidencia estática "
-                        "y consistencia CWE-OWASP."
-                        if cwe
-                        else "Modelo supervisado sobre ventana de contexto; evidencia estática."
-                    ),
+                    "classification_basis": item["basis"],
                 }
             )
 
@@ -721,7 +803,8 @@ def scan(
         f"{', '.join(not_evaluated_owasp) or 'ninguna'}. "
         f"OWASP API Security 2023 evaluadas ({len(evaluated_api)}/10): "
         f"{', '.join(evaluated_api) or 'ninguna'} | No evaluadas: "
-        f"{', '.join(not_evaluated_api) or 'ninguna'}."
+        f"{', '.join(not_evaluated_api) or 'ninguna'}. "
+        "Las reglas directas pueden señalar otras categorías."
     )
     demonstrated = {
         "owasp_top10_2025": dict(
@@ -762,6 +845,7 @@ def scan(
         "selected_api_hyperparameters",
         "owasp_threshold",
         "api_threshold",
+        "file_threshold",
         "sklearn_version",
         "dataset_sha256",
         "splits_sha256",
@@ -771,7 +855,7 @@ def scan(
     )
     return {
         "tool": "VULNMINER",
-        "version": "0.2.0",
+        "version": __version__,
         "generated_at": datetime.now(timezone.utc).isoformat(),
         "project_root": str(root),
         "project_name": root.name,
@@ -824,6 +908,8 @@ def _category_table(report: dict) -> str:
         demonstrated = coverage.get("demonstrated", {})
         for code, name in catalog.items():
             status = "evaluada" if code in coverage["evaluated"] else "no evaluada"
+            if status == "no evaluada" and demonstrated.get(code):
+                status = "no evaluada; señalada por regla directa"
             rows.append(
                 [
                     _escape(code),
@@ -1079,6 +1165,10 @@ def _markdown_document(report: dict) -> str:
     ]
     if not findings:
         lines.extend(["No se encontraron candidatos en los archivos modificados.", ""])
+    # Solo caben 20: primero los más severos, que son los que bloquean el PR.
+    findings = sorted(
+        findings, key=lambda item: -SEVERITY_LEVELS.index(item["severity_estimate"])
+    )
     for index, finding in enumerate(findings[:20], 1):
         line = finding.get("line")
         location = f"{finding['file']}:{line}" if line else finding["file"]

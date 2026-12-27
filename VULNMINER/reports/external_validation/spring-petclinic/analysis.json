@@ -1,8 +1,8 @@
 {
   "tool": "VULNMINER",
-  "version": "0.2.0",
-  "generated_at": "2026-11-30T22:33:23.059954+00:00",
-  "project_root": "/home/eluce/Projects/uni/SoftwareSeguro/Proyecto1/Laboratorio1DesarrolloSeguro/VULNMINER/.scratch-src/spring",
+  "version": "0.3.0",
+  "generated_at": "2026-12-27T17:05:00.761203+00:00",
+  "project_root": "spring",
   "project_name": "spring",
   "pr": {},
   "standards": [
@@ -12,9 +12,10 @@
   "summary": {
     "microservices": 10,
     "files_analyzed": 175,
-    "potential_findings": 3,
+    "potential_findings": 5,
     "categories_demonstrated": {
       "owasp_top10_2025": {
+        "A05:2025": 1,
         "A01:2025": 1
       },
       "owasp_api_2023": {
@@ -128,6 +129,7 @@
         "A10:2025"
       ],
       "demonstrated": {
+        "A05:2025": 1,
         "A01:2025": 1
       }
     },
@@ -151,26 +153,27 @@
       }
     }
   },
-  "support_notice": "OWASP Top 10:2025 evaluadas (6/10): A01:2025, A02:2025, A04:2025, A05:2025, A07:2025, A08:2025 | No evaluadas: A03:2025, A06:2025, A09:2025, A10:2025. OWASP API Security 2023 evaluadas (4/10): API10:2023, API2:2023, API7:2023, API8:2023 | No evaluadas: API1:2023, API3:2023, API4:2023, API5:2023, API6:2023, API9:2023.",
+  "support_notice": "OWASP Top 10:2025 evaluadas (6/10): A01:2025, A02:2025, A04:2025, A05:2025, A07:2025, A08:2025 | No evaluadas: A03:2025, A06:2025, A09:2025, A10:2025. OWASP API Security 2023 evaluadas (4/10): API10:2023, API2:2023, API7:2023, API8:2023 | No evaluadas: API1:2023, API3:2023, API4:2023, API5:2023, API6:2023, API9:2023. Las reglas directas pueden señalar otras categorías.",
   "model_metadata": {
     "selected_binary_model": "linear_svm",
     "selected_binary_hyperparameters": {
       "C": 2.0
     },
-    "selected_owasp_model": "ovr_logistic_regression",
+    "selected_owasp_model": "ovr_linear_svm",
     "selected_owasp_hyperparameters": {
-      "C": 4.0
+      "C": 0.5
     },
     "selected_api_model": "ovr_logistic_regression",
     "selected_api_hyperparameters": {
       "C": 4.0
     },
-    "owasp_threshold": 0.45,
+    "owasp_threshold": 0.3,
     "api_threshold": 0.45,
+    "file_threshold": 0.77,
     "sklearn_version": "1.9.1",
-    "dataset_sha256": "e610c6e12de775eaeecb0697c42b3a664e519e48107e12d5e5f37937bd5e13b2",
-    "splits_sha256": "fdadf310bc8d2d12d0870b82bbee5c0c684e11db2c4729d1ef05cafba5f0326a",
-    "generated_at": "2026-11-30T22:30:34.908180+00:00",
+    "dataset_sha256": "c334935338693edc2da14bfb42ec45220b16fec4910984d714af16a186ff6d9e",
+    "splits_sha256": "100d95990eaa7769ed1f7da42acd8dfd20328a689467c5662bddc6eabe65db6a",
+    "generated_at": "2026-12-27T16:03:17.068100+00:00",
     "seed": 42,
     "excluded_categories": {
       "API3:2023": "Soporte público suficiente, pero F1 de validación 0.13 y de prueba 0.12: el clasificador no distingue esta categoría con evidencia suficiente. Se excluye del modelo final y se declara no evaluada; requiere datos adicionales o validación contextual."
@@ -178,21 +181,21 @@
   },
   "findings": [
     {
-      "id": "AB86C042147F",
-      "microservice": "(raíz)",
-      "file": "charts/petclinic/templates/grafana-deployment.yaml",
-      "language": "Configuration",
-      "line": 20,
-      "problem": "Referencia de dependencia o artefacto observada",
-      "cwe": "CWE-829",
+      "id": "502CD11CE52C",
+      "microservice": "spring-petclinic-api-gateway",
+      "file": "spring-petclinic-api-gateway/src/main/resources/static/scripts/utils/useSubmission.js",
+      "language": "JavaScript",
+      "line": null,
+      "problem": "El clasificador detectó similitud con ejemplos etiquetados; no se aisló una señal local.",
+      "cwe": null,
       "evidence": {
-        "description": "Referencia de dependencia o artefacto observada",
-        "line_excerpt": "checksum/config: {{ (.Files.Glob \"files/grafana/*\").AsConfig | sha256sum }}",
-        "cwe": "CWE-829"
+        "description": "El clasificador detectó similitud con ejemplos etiquetados; no se aisló una señal local.",
+        "line_excerpt": "",
+        "cwe": null
       },
       "owasp_top10_2025": [],
       "owasp_api_2023": [],
-      "confidence": 0.5672,
+      "confidence": 0.9532,
       "category_confidence": 0.0,
       "severity_estimate": "low",
       "severity_basis": "Sin categoría OWASP asignada; severidad baja usada solo como marcador de revisión manual, no como estimación de impacto.",
@@ -200,24 +203,24 @@
         "Revisar manualmente el contexto del código y validar la ruta de datos."
       ],
       "status": "unclassified_review_required",
-      "classification_basis": "Modelo supervisado sobre ventana de contexto; evidencia estática y consistencia CWE-OWASP."
+      "classification_basis": "Modelo supervisado sobre el archivo completo, sin línea localizada."
     },
     {
-      "id": "1C040778920D",
-      "microservice": "(raíz)",
-      "file": "charts/petclinic/tests/services_test.yaml",
-      "language": "Configuration",
-      "line": 15,
-      "problem": "Referencia de dependencia o artefacto observada",
-      "cwe": "CWE-829",
+      "id": "AEC5BCBBF014",
+      "microservice": "spring-petclinic-api-gateway",
+      "file": "spring-petclinic-api-gateway/src/main/resources/static/scripts/utils/useRequest.js",
+      "language": "JavaScript",
+      "line": null,
+      "problem": "El clasificador detectó similitud con ejemplos etiquetados; no se aisló una señal local.",
+      "cwe": null,
       "evidence": {
-        "description": "Referencia de dependencia o artefacto observada",
-        "line_excerpt": "- equal: { path: \"spec.template.spec.containers[0].image\", value: \"docker.io/springcommunity/spring-petclinic-vets-service:latest\" }",
-        "cwe": "CWE-829"
+        "description": "El clasificador detectó similitud con ejemplos etiquetados; no se aisló una señal local.",
+        "line_excerpt": "",
+        "cwe": null
       },
       "owasp_top10_2025": [],
       "owasp_api_2023": [],
-      "confidence": 0.9124,
+      "confidence": 0.9604,
       "category_confidence": 0.0,
       "severity_estimate": "low",
       "severity_basis": "Sin categoría OWASP asignada; severidad baja usada solo como marcador de revisión manual, no como estimación de impacto.",
@@ -225,7 +228,38 @@
         "Revisar manualmente el contexto del código y validar la ruta de datos."
       ],
       "status": "unclassified_review_required",
-      "classification_basis": "Modelo supervisado sobre ventana de contexto; evidencia estática y consistencia CWE-OWASP."
+      "classification_basis": "Modelo supervisado sobre el archivo completo, sin línea localizada."
+    },
+    {
+      "id": "F9839FFBB03B",
+      "microservice": "spring-petclinic-api-gateway",
+      "file": "spring-petclinic-api-gateway/src/main/resources/static/scripts/utils/dates.js",
+      "language": "JavaScript",
+      "line": null,
+      "problem": "Posible inyección de datos no confiables en consultas, comandos o plantillas.",
+      "cwe": null,
+      "evidence": {
+        "description": "El clasificador detectó similitud con ejemplos etiquetados; no se aisló una señal local.",
+        "line_excerpt": "",
+        "cwe": null
+      },
+      "owasp_top10_2025": [
+        {
+          "code": "A05:2025",
+          "name": "Injection",
+          "confidence": 0.6471457247931127
+        }
+      ],
+      "owasp_api_2023": [],
+      "confidence": 0.9225,
+      "category_confidence": 0.6471,
+      "severity_estimate": "low",
+      "severity_basis": "Hallazgo a nivel de archivo sin evidencia localizada; severidad baja por falta de ubicación, independientemente de la categoría predicha.",
+      "recommendations": [
+        "Validar entradas y preferir consultas parametrizadas, codificación de salida y APIs seguras."
+      ],
+      "status": "requires_manual_review",
+      "classification_basis": "Modelo supervisado sobre el archivo completo, sin línea localizada."
     },
     {
       "id": "2115EC36C516",
@@ -244,18 +278,18 @@
         {
           "code": "A01:2025",
           "name": "Broken Access Control",
-          "confidence": 0.9715190017490017
+          "confidence": 0.9782668905952344
         }
       ],
       "owasp_api_2023": [
         {
           "code": "API7:2023",
           "name": "Server Side Request Forgery",
-          "confidence": 0.9860459666034779
+          "confidence": 0.9841389400585029
         }
       ],
-      "confidence": 0.6899,
-      "category_confidence": 0.986,
+      "confidence": 0.8156,
+      "category_confidence": 0.9841,
       "severity_estimate": "high",
       "severity_basis": "Estimación didáctica por categorías API7:2023, A01:2025; no es CVSS ni la probabilidad del modelo.",
       "recommendations": [
@@ -263,6 +297,31 @@
         "Aplicar autorización en servidor para cada recurso y normalizar rutas antes de usarlas."
       ],
       "status": "requires_manual_review",
+      "classification_basis": "Modelo supervisado sobre ventana de contexto; evidencia estática y consistencia CWE-OWASP."
+    },
+    {
+      "id": "1C040778920D",
+      "microservice": "(raíz)",
+      "file": "charts/petclinic/tests/services_test.yaml",
+      "language": "Configuration",
+      "line": 15,
+      "problem": "Referencia de dependencia o artefacto observada",
+      "cwe": "CWE-829",
+      "evidence": {
+        "description": "Referencia de dependencia o artefacto observada",
+        "line_excerpt": "- equal: { path: \"spec.template.spec.containers[0].image\", value: \"docker.io/springcommunity/spring-petclinic-vets-service:latest\" }",
+        "cwe": "CWE-829"
+      },
+      "owasp_top10_2025": [],
+      "owasp_api_2023": [],
+      "confidence": 0.9725,
+      "category_confidence": 0.0,
+      "severity_estimate": "low",
+      "severity_basis": "Sin categoría OWASP asignada; severidad baja usada solo como marcador de revisión manual, no como estimación de impacto.",
+      "recommendations": [
+        "Revisar manualmente el contexto del código y validar la ruta de datos."
+      ],
+      "status": "unclassified_review_required",
       "classification_basis": "Modelo supervisado sobre ventana de contexto; evidencia estática y consistencia CWE-OWASP."
     }
   ]

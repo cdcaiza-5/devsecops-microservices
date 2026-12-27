@@ -1,13 +1,18 @@
 {
   "tool": "VULNMINER",
-  "version": "0.2.0",
-  "generated_at": "2026-11-30T22:31:19.817656+00:00",
-  "project_root": "/home/eluce/Projects/uni/SoftwareSeguro/Proyecto1/Laboratorio1DesarrolloSeguro/VULNMINER/examples/demo-microservices",
+  "version": "0.3.0",
+  "generated_at": "2026-12-27T17:08:35.907594+00:00",
+  "repository": "",
+  "commit": "",
+  "run_url": "",
+  "project_root": "examples/demo-microservices",
   "project_name": "demo-microservices",
   "pr": {
-    "author": "",
     "number": "",
-    "title": ""
+    "author": "",
+    "title": "",
+    "source": "",
+    "target": ""
   },
   "standards": [
     "api2023",
@@ -16,23 +21,30 @@
   "summary": {
     "microservices": 5,
     "files_analyzed": 14,
-    "potential_findings": 12,
+    "potential_findings": 13,
     "categories_demonstrated": {
       "owasp_top10_2025": {
         "A01:2025": 2,
-        "A02:2025": 4,
-        "A05:2025": 2,
+        "A07:2025": 1,
         "A04:2025": 2,
-        "A08:2025": 1,
-        "A07:2025": 1
+        "A02:2025": 4,
+        "A05:2025": 3,
+        "A08:2025": 1
       },
       "owasp_api_2023": {
         "API7:2023": 1,
-        "API8:2023": 4,
         "API2:2023": 1,
-        "API10:2023": 1
+        "API10:2023": 1,
+        "API8:2023": 4
       }
     }
+  },
+  "result": {
+    "status": "blocked",
+    "exit_code": 1,
+    "blocking_findings": 13,
+    "policy": "severity >= medium",
+    "error": null
   },
   "services": [
     {
@@ -98,11 +110,11 @@
       ],
       "demonstrated": {
         "A01:2025": 2,
-        "A02:2025": 4,
-        "A05:2025": 2,
+        "A07:2025": 1,
         "A04:2025": 2,
-        "A08:2025": 1,
-        "A07:2025": 1
+        "A02:2025": 4,
+        "A05:2025": 3,
+        "A08:2025": 1
       }
     },
     "owasp_api_2023": {
@@ -122,32 +134,33 @@
       ],
       "demonstrated": {
         "API7:2023": 1,
-        "API8:2023": 4,
         "API2:2023": 1,
-        "API10:2023": 1
+        "API10:2023": 1,
+        "API8:2023": 4
       }
     }
   },
-  "support_notice": "OWASP Top 10:2025 evaluadas (6/10): A01:2025, A02:2025, A04:2025, A05:2025, A07:2025, A08:2025 | No evaluadas: A03:2025, A06:2025, A09:2025, A10:2025. OWASP API Security 2023 evaluadas (4/10): API10:2023, API2:2023, API7:2023, API8:2023 | No evaluadas: API1:2023, API3:2023, API4:2023, API5:2023, API6:2023, API9:2023.",
+  "support_notice": "OWASP Top 10:2025 evaluadas (6/10): A01:2025, A02:2025, A04:2025, A05:2025, A07:2025, A08:2025 | No evaluadas: A03:2025, A06:2025, A09:2025, A10:2025. OWASP API Security 2023 evaluadas (4/10): API10:2023, API2:2023, API7:2023, API8:2023 | No evaluadas: API1:2023, API3:2023, API4:2023, API5:2023, API6:2023, API9:2023. Las reglas directas pueden señalar otras categorías.",
   "model_metadata": {
     "selected_binary_model": "linear_svm",
     "selected_binary_hyperparameters": {
       "C": 2.0
     },
-    "selected_owasp_model": "ovr_logistic_regression",
+    "selected_owasp_model": "ovr_linear_svm",
     "selected_owasp_hyperparameters": {
-      "C": 4.0
+      "C": 0.5
     },
     "selected_api_model": "ovr_logistic_regression",
     "selected_api_hyperparameters": {
       "C": 4.0
     },
-    "owasp_threshold": 0.45,
+    "owasp_threshold": 0.3,
     "api_threshold": 0.45,
+    "file_threshold": 0.77,
     "sklearn_version": "1.9.1",
-    "dataset_sha256": "e610c6e12de775eaeecb0697c42b3a664e519e48107e12d5e5f37937bd5e13b2",
-    "splits_sha256": "fdadf310bc8d2d12d0870b82bbee5c0c684e11db2c4729d1ef05cafba5f0326a",
-    "generated_at": "2026-11-30T22:30:34.908180+00:00",
+    "dataset_sha256": "c334935338693edc2da14bfb42ec45220b16fec4910984d714af16a186ff6d9e",
+    "splits_sha256": "100d95990eaa7769ed1f7da42acd8dfd20328a689467c5662bddc6eabe65db6a",
+    "generated_at": "2026-12-27T16:03:17.068100+00:00",
     "seed": 42,
     "excluded_categories": {
       "API3:2023": "Soporte público suficiente, pero F1 de validación 0.13 y de prueba 0.12: el clasificador no distingue esta categoría con evidencia suficiente. Se excluye del modelo final y se declara no evaluada; requiere datos adicionales o validación contextual."
@@ -171,18 +184,18 @@
         {
           "code": "A01:2025",
           "name": "Broken Access Control",
-          "confidence": 0.9468488494358414
+          "confidence": 0.9048716918201771
         }
       ],
       "owasp_api_2023": [
         {
           "code": "API7:2023",
           "name": "Server Side Request Forgery",
-          "confidence": 0.9843453655066184
+          "confidence": 0.9825956784451783
         }
       ],
-      "confidence": 0.7645,
-      "category_confidence": 0.9843,
+      "confidence": 0.8482,
+      "category_confidence": 0.9826,
       "severity_estimate": "high",
       "severity_basis": "Estimación didáctica por categorías API7:2023, A01:2025; no es CVSS ni la probabilidad del modelo.",
       "recommendations": [
@@ -190,7 +203,8 @@
         "Aplicar autorización en servidor para cada recurso y normalizar rutas antes de usarlas."
       ],
       "status": "requires_manual_review",
-      "classification_basis": "Modelo supervisado sobre ventana de contexto; evidencia estática y consistencia CWE-OWASP."
+      "classification_basis": "Modelo supervisado sobre ventana de contexto; evidencia estática y consistencia CWE-OWASP.",
+      "blocking": true
     },
     {
       "id": "B58ECE6475F1",
@@ -209,303 +223,28 @@
         {
           "code": "A01:2025",
           "name": "Broken Access Control",
-          "confidence": 0.5881261083384954
+          "confidence": 0.43065028206212713
         }
       ],
       "owasp_api_2023": [],
-      "confidence": 0.6411,
-      "category_confidence": 0.5881,
+      "confidence": 0.585,
+      "category_confidence": 0.4307,
       "severity_estimate": "high",
       "severity_basis": "Estimación didáctica por categorías A01:2025; no es CVSS ni la probabilidad del modelo.",
       "recommendations": [
         "Aplicar autorización en servidor para cada recurso y normalizar rutas antes de usarlas."
       ],
       "status": "requires_manual_review",
-      "classification_basis": "Modelo supervisado sobre ventana de contexto; evidencia estática y consistencia CWE-OWASP."
+      "classification_basis": "Modelo supervisado sobre ventana de contexto; evidencia estática y consistencia CWE-OWASP.",
+      "blocking": true
     },
     {
-      "id": "6FB6650CF77D",
-      "microservice": "user-service",
-      "file": "user-service/app.py",
-      "language": "Python",
-      "line": 5,
-      "problem": "Posible configuración insegura en código, servicio o contenedor. Posible configuración de seguridad incorrecta en la API.",
-      "cwe": "CWE-16",
-      "evidence": {
-        "description": "Configuración de depuración, CORS o exposición amplia observada",
-        "line_excerpt": "DEBUG = True",
-        "cwe": "CWE-16"
-      },
-      "owasp_top10_2025": [
-        {
-          "code": "A02:2025",
-          "name": "Security Misconfiguration",
-          "confidence": 0.7630990201899541
-        }
-      ],
-      "owasp_api_2023": [
-        {
-          "code": "API8:2023",
-          "name": "Security Misconfiguration",
-          "confidence": 0.5686599731519774
-        }
-      ],
-      "confidence": 0.8065,
-      "category_confidence": 0.7631,
-      "severity_estimate": "medium",
-      "severity_basis": "Estimación didáctica por categorías A02:2025, API8:2023; no es CVSS ni la probabilidad del modelo.",
-      "recommendations": [
-        "Endurecer configuración, limitar orígenes y desactivar opciones de depuración en despliegues.",
-        "Aplicar configuración segura y desactivar funcionalidades expuestas innecesarias."
-      ],
-      "status": "requires_manual_review",
-      "classification_basis": "Modelo supervisado sobre ventana de contexto; evidencia estática y consistencia CWE-OWASP."
-    },
-    {
-      "id": "9CCB064244E5",
-      "microservice": "user-service",
-      "file": "user-service/app.py",
-      "language": "Python",
-      "line": 9,
-      "problem": "Posible inyección de datos no confiables en consultas, comandos o plantillas.",
-      "cwe": "CWE-89",
-      "evidence": {
-        "description": "Concatenación de datos no confiables en una operación SQL",
-        "line_excerpt": "query = \"SELECT * FROM users WHERE id = \" + user_id",
-        "cwe": "CWE-89"
-      },
-      "owasp_top10_2025": [
-        {
-          "code": "A05:2025",
-          "name": "Injection",
-          "confidence": 0.9921213928321865
-        }
-      ],
-      "owasp_api_2023": [],
-      "confidence": 0.6037,
-      "category_confidence": 0.9921,
-      "severity_estimate": "high",
-      "severity_basis": "Estimación didáctica por categorías A05:2025; no es CVSS ni la probabilidad del modelo.",
-      "recommendations": [
-        "Validar entradas y preferir consultas parametrizadas, codificación de salida y APIs seguras."
-      ],
-      "status": "requires_manual_review",
-      "classification_basis": "Modelo supervisado sobre ventana de contexto; evidencia estática y consistencia CWE-OWASP."
-    },
-    {
-      "id": "3CC0CFE9FB8B",
-      "microservice": "user-service",
-      "file": "user-service/app.py",
-      "language": "Python",
-      "line": 14,
-      "problem": "Posible criptografía débil o gestión insegura de secretos.",
-      "cwe": "CWE-327",
-      "evidence": {
-        "description": "Algoritmo o modo criptográfico débil mencionado",
-        "line_excerpt": "return hashlib.md5(password.encode()).hexdigest()",
-        "cwe": "CWE-327"
-      },
-      "owasp_top10_2025": [
-        {
-          "code": "A04:2025",
-          "name": "Cryptographic Failures",
-          "confidence": 0.9975151957883159
-        }
-      ],
-      "owasp_api_2023": [],
-      "confidence": 0.9266,
-      "category_confidence": 0.9975,
-      "severity_estimate": "high",
-      "severity_basis": "Estimación didáctica por categorías A04:2025; no es CVSS ni la probabilidad del modelo.",
-      "recommendations": [
-        "Usar primitivas criptográficas modernas y gestionar secretos fuera del código."
-      ],
-      "status": "requires_manual_review",
-      "classification_basis": "Modelo supervisado sobre ventana de contexto; evidencia estática y consistencia CWE-OWASP."
-    },
-    {
-      "id": "F7BEAEDC8E8F",
-      "microservice": "user-service",
-      "file": "user-service/app.py",
-      "language": "Python",
-      "line": 18,
-      "problem": "Posible fallo de integridad de datos, artefactos o deserialización.",
-      "cwe": "CWE-502",
-      "evidence": {
-        "description": "Deserialización de datos no confiables potencialmente riesgosa",
-        "line_excerpt": "return pickle.loads(payload)",
-        "cwe": "CWE-502"
-      },
-      "owasp_top10_2025": [
-        {
-          "code": "A08:2025",
-          "name": "Software or Data Integrity Failures",
-          "confidence": 0.9944989677024554
-        }
-      ],
-      "owasp_api_2023": [],
-      "confidence": 0.8101,
-      "category_confidence": 0.9945,
-      "severity_estimate": "medium",
-      "severity_basis": "Estimación didáctica por categorías A08:2025; no es CVSS ni la probabilidad del modelo.",
-      "recommendations": [
-        "Validar integridad y confianza de datos, artefactos y resultados de deserialización."
-      ],
-      "status": "requires_manual_review",
-      "classification_basis": "Modelo supervisado sobre ventana de contexto; evidencia estática y consistencia CWE-OWASP."
-    },
-    {
-      "id": "333D91545015",
-      "microservice": "product-service",
-      "file": "product-service/Dockerfile",
-      "language": "Configuration",
-      "line": 2,
-      "problem": "Posible configuración insegura en código, servicio o contenedor. Posible configuración de seguridad incorrecta en la API.",
-      "cwe": "CWE-16",
-      "evidence": {
-        "description": "Configuración de depuración, CORS o exposición amplia observada",
-        "line_excerpt": "USER root",
-        "cwe": "CWE-16"
-      },
-      "owasp_top10_2025": [
-        {
-          "code": "A02:2025",
-          "name": "Security Misconfiguration",
-          "confidence": 0.8300370008215309
-        }
-      ],
-      "owasp_api_2023": [
-        {
-          "code": "API8:2023",
-          "name": "Security Misconfiguration",
-          "confidence": 0.7880035474880772
-        }
-      ],
-      "confidence": 0.8909,
-      "category_confidence": 0.83,
-      "severity_estimate": "medium",
-      "severity_basis": "Estimación didáctica por categorías A02:2025, API8:2023; no es CVSS ni la probabilidad del modelo.",
-      "recommendations": [
-        "Endurecer configuración, limitar orígenes y desactivar opciones de depuración en despliegues.",
-        "Aplicar configuración segura y desactivar funcionalidades expuestas innecesarias."
-      ],
-      "status": "requires_manual_review",
-      "classification_basis": "Modelo supervisado sobre ventana de contexto; evidencia estática y consistencia CWE-OWASP."
-    },
-    {
-      "id": "7E6457CD6127",
-      "microservice": "product-service",
-      "file": "product-service/src/main/java/com/example/LegacyDao.java",
-      "language": "Java",
-      "line": 10,
-      "problem": "Posible inyección de datos no confiables en consultas, comandos o plantillas.",
-      "cwe": "CWE-89",
-      "evidence": {
-        "description": "Concatenación de datos no confiables en una operación SQL",
-        "line_excerpt": "ResultSet rows = statement.executeQuery(\"SELECT * FROM users WHERE id = '\" + id + \"'\");",
-        "cwe": "CWE-89"
-      },
-      "owasp_top10_2025": [
-        {
-          "code": "A05:2025",
-          "name": "Injection",
-          "confidence": 0.9975446810314385
-        }
-      ],
-      "owasp_api_2023": [],
-      "confidence": 0.614,
-      "category_confidence": 0.9975,
-      "severity_estimate": "high",
-      "severity_basis": "Estimación didáctica por categorías A05:2025; no es CVSS ni la probabilidad del modelo.",
-      "recommendations": [
-        "Validar entradas y preferir consultas parametrizadas, codificación de salida y APIs seguras."
-      ],
-      "status": "requires_manual_review",
-      "classification_basis": "Modelo supervisado sobre ventana de contexto; evidencia estática y consistencia CWE-OWASP."
-    },
-    {
-      "id": "BD1BA3F03787",
-      "microservice": "product-service",
-      "file": "product-service/src/main/resources/application.yml",
-      "language": "Configuration",
-      "line": 5,
-      "problem": "Posible configuración insegura en código, servicio o contenedor. Posible configuración de seguridad incorrecta en la API.",
-      "cwe": "CWE-16",
-      "evidence": {
-        "description": "Configuración de depuración, CORS o exposición amplia observada",
-        "line_excerpt": "include: '*'",
-        "cwe": "CWE-16"
-      },
-      "owasp_top10_2025": [
-        {
-          "code": "A02:2025",
-          "name": "Security Misconfiguration",
-          "confidence": 0.9758484625047678
-        }
-      ],
-      "owasp_api_2023": [
-        {
-          "code": "API8:2023",
-          "name": "Security Misconfiguration",
-          "confidence": 0.9123234869372063
-        }
-      ],
-      "confidence": 0.7824,
-      "category_confidence": 0.9758,
-      "severity_estimate": "medium",
-      "severity_basis": "Estimación didáctica por categorías A02:2025, API8:2023; no es CVSS ni la probabilidad del modelo.",
-      "recommendations": [
-        "Endurecer configuración, limitar orígenes y desactivar opciones de depuración en despliegues.",
-        "Aplicar configuración segura y desactivar funcionalidades expuestas innecesarias."
-      ],
-      "status": "requires_manual_review",
-      "classification_basis": "Modelo supervisado sobre ventana de contexto; evidencia estática y consistencia CWE-OWASP."
-    },
-    {
-      "id": "5541AE1410C1",
-      "microservice": "product-service",
-      "file": "product-service/src/main/resources/application.yml",
-      "language": "Configuration",
-      "line": 8,
-      "problem": "Posible configuración insegura en código, servicio o contenedor. Posible configuración de seguridad incorrecta en la API.",
-      "cwe": "CWE-16",
-      "evidence": {
-        "description": "Configuración de depuración, CORS o exposición amplia observada",
-        "line_excerpt": "include-stacktrace: always",
-        "cwe": "CWE-16"
-      },
-      "owasp_top10_2025": [
-        {
-          "code": "A02:2025",
-          "name": "Security Misconfiguration",
-          "confidence": 0.9461455568976098
-        }
-      ],
-      "owasp_api_2023": [
-        {
-          "code": "API8:2023",
-          "name": "Security Misconfiguration",
-          "confidence": 0.9256958939368313
-        }
-      ],
-      "confidence": 0.8522,
-      "category_confidence": 0.9461,
-      "severity_estimate": "medium",
-      "severity_basis": "Estimación didáctica por categorías A02:2025, API8:2023; no es CVSS ni la probabilidad del modelo.",
-      "recommendations": [
-        "Endurecer configuración, limitar orígenes y desactivar opciones de depuración en despliegues.",
-        "Aplicar configuración segura y desactivar funcionalidades expuestas innecesarias."
-      ],
-      "status": "requires_manual_review",
-      "classification_basis": "Modelo supervisado sobre ventana de contexto; evidencia estática y consistencia CWE-OWASP."
-    },
-    {
-      "id": "0D500E4C7F63",
+      "id": "0CC61E3883BA",
       "microservice": "auth-service",
       "file": "auth-service/src/auth.js",
       "language": "JavaScript",
       "line": 5,
-      "problem": "Posible fallo de autenticación o de verificación de identidad. Posible autenticación incorrecta o verificación débil de tokens.",
+      "problem": "Posible autenticación incorrecta o verificación débil de tokens. Posible fallo de autenticación o de verificación de identidad.",
       "cwe": "CWE-798",
       "evidence": {
         "description": "Credencial, secreto o clave potencialmente embebida en el código",
@@ -516,26 +255,27 @@
         {
           "code": "A07:2025",
           "name": "Authentication Failures",
-          "confidence": 0.9998896703191247
+          "confidence": 0.9970321177133546
         }
       ],
       "owasp_api_2023": [
         {
           "code": "API2:2023",
           "name": "Broken Authentication",
-          "confidence": 0.9998553986194465
+          "confidence": 0.9990760056294485
         }
       ],
-      "confidence": 0.8342,
-      "category_confidence": 0.9999,
+      "confidence": 0.938,
+      "category_confidence": 0.9991,
       "severity_estimate": "high",
-      "severity_basis": "Estimación didáctica por categorías A07:2025, API2:2023; no es CVSS ni la probabilidad del modelo.",
+      "severity_basis": "Estimación didáctica por categorías API2:2023, A07:2025; no es CVSS ni la probabilidad del modelo.",
       "recommendations": [
-        "Usar autenticación estándar, verificación robusta de identidad y gestión segura de sesión.",
-        "Aplicar controles de autenticación robustos y verificar tokens y credenciales."
+        "Aplicar controles de autenticación robustos y verificar tokens y credenciales.",
+        "Usar autenticación estándar, verificación robusta de identidad y gestión segura de sesión."
       ],
       "status": "requires_manual_review",
-      "classification_basis": "Modelo supervisado sobre ventana de contexto; evidencia estática y consistencia CWE-OWASP."
+      "classification_basis": "Modelo supervisado sobre ventana de contexto; evidencia estática y consistencia CWE-OWASP.",
+      "blocking": true
     },
     {
       "id": "935E8B472719",
@@ -554,18 +294,18 @@
         {
           "code": "A04:2025",
           "name": "Cryptographic Failures",
-          "confidence": 0.7617628998228894
+          "confidence": 0.8286625964365767
         }
       ],
       "owasp_api_2023": [
         {
           "code": "API10:2023",
           "name": "Unsafe Consumption of APIs",
-          "confidence": 0.9609276079442908
+          "confidence": 0.9613987220692143
         }
       ],
-      "confidence": 0.7841,
-      "category_confidence": 0.9609,
+      "confidence": 0.8804,
+      "category_confidence": 0.9614,
       "severity_estimate": "high",
       "severity_basis": "Estimación didáctica por categorías API10:2023, A04:2025; no es CVSS ni la probabilidad del modelo.",
       "recommendations": [
@@ -573,7 +313,324 @@
         "Usar primitivas criptográficas modernas y gestionar secretos fuera del código."
       ],
       "status": "requires_manual_review",
-      "classification_basis": "Modelo supervisado sobre ventana de contexto; evidencia estática y consistencia CWE-OWASP."
+      "classification_basis": "Modelo supervisado sobre ventana de contexto; evidencia estática y consistencia CWE-OWASP.",
+      "blocking": true
+    },
+    {
+      "id": "49AA54638592",
+      "microservice": "product-service",
+      "file": "product-service/Dockerfile",
+      "language": "Configuration",
+      "line": 2,
+      "problem": "Posible configuración de seguridad incorrecta en la API. Posible configuración insegura en código, servicio o contenedor.",
+      "cwe": "CWE-16",
+      "evidence": {
+        "description": "Configuración de depuración, CORS o exposición amplia observada",
+        "line_excerpt": "USER root",
+        "cwe": "CWE-16"
+      },
+      "owasp_top10_2025": [
+        {
+          "code": "A02:2025",
+          "name": "Security Misconfiguration",
+          "confidence": 0.5528284490938575
+        }
+      ],
+      "owasp_api_2023": [
+        {
+          "code": "API8:2023",
+          "name": "Security Misconfiguration",
+          "confidence": 0.7969770155271885
+        }
+      ],
+      "confidence": 0.8776,
+      "category_confidence": 0.797,
+      "severity_estimate": "medium",
+      "severity_basis": "Estimación didáctica por categorías API8:2023, A02:2025; no es CVSS ni la probabilidad del modelo.",
+      "recommendations": [
+        "Aplicar configuración segura y desactivar funcionalidades expuestas innecesarias.",
+        "Endurecer configuración, limitar orígenes y desactivar opciones de depuración en despliegues."
+      ],
+      "status": "requires_manual_review",
+      "classification_basis": "Modelo supervisado sobre ventana de contexto; evidencia estática y consistencia CWE-OWASP.",
+      "blocking": true
+    },
+    {
+      "id": "7E6457CD6127",
+      "microservice": "product-service",
+      "file": "product-service/src/main/java/com/example/LegacyDao.java",
+      "language": "Java",
+      "line": 10,
+      "problem": "Posible inyección de datos no confiables en consultas, comandos o plantillas.",
+      "cwe": "CWE-89",
+      "evidence": {
+        "description": "Concatenación de datos no confiables en una operación SQL",
+        "line_excerpt": "ResultSet rows = statement.executeQuery(\"SELECT * FROM users WHERE id = '\" + id + \"'\");",
+        "cwe": "CWE-89"
+      },
+      "owasp_top10_2025": [
+        {
+          "code": "A05:2025",
+          "name": "Injection",
+          "confidence": 0.9999343156029998
+        }
+      ],
+      "owasp_api_2023": [],
+      "confidence": 0.7066,
+      "category_confidence": 0.9999,
+      "severity_estimate": "high",
+      "severity_basis": "Estimación didáctica por categorías A05:2025; no es CVSS ni la probabilidad del modelo.",
+      "recommendations": [
+        "Validar entradas y preferir consultas parametrizadas, codificación de salida y APIs seguras."
+      ],
+      "status": "requires_manual_review",
+      "classification_basis": "Modelo supervisado sobre ventana de contexto; evidencia estática y consistencia CWE-OWASP.",
+      "blocking": true
+    },
+    {
+      "id": "6DCA543DB0F9",
+      "microservice": "product-service",
+      "file": "product-service/src/main/java/com/example/ProductController.java",
+      "language": "Java",
+      "line": 19,
+      "problem": "Posible inyección de datos no confiables en consultas, comandos o plantillas.",
+      "cwe": "CWE-89",
+      "evidence": {
+        "description": "Consulta SQL construida concatenando una variable",
+        "line_excerpt": "ResultSet rows = statement.executeQuery(\"SELECT * FROM products WHERE name = '\" + name + \"'\");",
+        "cwe": "CWE-89"
+      },
+      "owasp_top10_2025": [
+        {
+          "code": "A05:2025",
+          "name": "Injection",
+          "confidence": null
+        }
+      ],
+      "owasp_api_2023": [],
+      "confidence": 0.356,
+      "category_confidence": 0.0,
+      "severity_estimate": "high",
+      "severity_basis": "Severidad fija de la regla «sql_concatenation»; no es CVSS ni la probabilidad del modelo.",
+      "recommendations": [
+        "Validar entradas y preferir consultas parametrizadas, codificación de salida y APIs seguras."
+      ],
+      "status": "requires_manual_review",
+      "classification_basis": "Regla directa «sql_concatenation»: no depende del modelo.",
+      "blocking": true
+    },
+    {
+      "id": "5B57AE4B6270",
+      "microservice": "product-service",
+      "file": "product-service/src/main/resources/application.yml",
+      "language": "Configuration",
+      "line": 5,
+      "problem": "Posible configuración de seguridad incorrecta en la API. Posible configuración insegura en código, servicio o contenedor.",
+      "cwe": "CWE-16",
+      "evidence": {
+        "description": "Configuración de depuración, CORS o exposición amplia observada",
+        "line_excerpt": "include: '*'",
+        "cwe": "CWE-16"
+      },
+      "owasp_top10_2025": [
+        {
+          "code": "A02:2025",
+          "name": "Security Misconfiguration",
+          "confidence": 0.8276133438247265
+        }
+      ],
+      "owasp_api_2023": [
+        {
+          "code": "API8:2023",
+          "name": "Security Misconfiguration",
+          "confidence": 0.9223222381869066
+        }
+      ],
+      "confidence": 0.6931,
+      "category_confidence": 0.9223,
+      "severity_estimate": "medium",
+      "severity_basis": "Estimación didáctica por categorías API8:2023, A02:2025; no es CVSS ni la probabilidad del modelo.",
+      "recommendations": [
+        "Aplicar configuración segura y desactivar funcionalidades expuestas innecesarias.",
+        "Endurecer configuración, limitar orígenes y desactivar opciones de depuración en despliegues."
+      ],
+      "status": "requires_manual_review",
+      "classification_basis": "Modelo supervisado sobre ventana de contexto; evidencia estática y consistencia CWE-OWASP.",
+      "blocking": true
+    },
+    {
+      "id": "9FF104892580",
+      "microservice": "product-service",
+      "file": "product-service/src/main/resources/application.yml",
+      "language": "Configuration",
+      "line": 8,
+      "problem": "Posible configuración de seguridad incorrecta en la API. Posible configuración insegura en código, servicio o contenedor.",
+      "cwe": "CWE-16",
+      "evidence": {
+        "description": "Configuración de depuración, CORS o exposición amplia observada",
+        "line_excerpt": "include-stacktrace: always",
+        "cwe": "CWE-16"
+      },
+      "owasp_top10_2025": [
+        {
+          "code": "A02:2025",
+          "name": "Security Misconfiguration",
+          "confidence": 0.7712752973637319
+        }
+      ],
+      "owasp_api_2023": [
+        {
+          "code": "API8:2023",
+          "name": "Security Misconfiguration",
+          "confidence": 0.9380475603122647
+        }
+      ],
+      "confidence": 0.925,
+      "category_confidence": 0.938,
+      "severity_estimate": "medium",
+      "severity_basis": "Estimación didáctica por categorías API8:2023, A02:2025; no es CVSS ni la probabilidad del modelo.",
+      "recommendations": [
+        "Aplicar configuración segura y desactivar funcionalidades expuestas innecesarias.",
+        "Endurecer configuración, limitar orígenes y desactivar opciones de depuración en despliegues."
+      ],
+      "status": "requires_manual_review",
+      "classification_basis": "Modelo supervisado sobre ventana de contexto; evidencia estática y consistencia CWE-OWASP.",
+      "blocking": true
+    },
+    {
+      "id": "C90F388C4CC8",
+      "microservice": "user-service",
+      "file": "user-service/app.py",
+      "language": "Python",
+      "line": 5,
+      "problem": "Posible configuración de seguridad incorrecta en la API. Posible configuración insegura en código, servicio o contenedor.",
+      "cwe": "CWE-16",
+      "evidence": {
+        "description": "Configuración de depuración, CORS o exposición amplia observada",
+        "line_excerpt": "DEBUG = True",
+        "cwe": "CWE-16"
+      },
+      "owasp_top10_2025": [
+        {
+          "code": "A02:2025",
+          "name": "Security Misconfiguration",
+          "confidence": 0.46817271697641133
+        }
+      ],
+      "owasp_api_2023": [
+        {
+          "code": "API8:2023",
+          "name": "Security Misconfiguration",
+          "confidence": 0.5756384284346878
+        }
+      ],
+      "confidence": 0.8964,
+      "category_confidence": 0.5756,
+      "severity_estimate": "medium",
+      "severity_basis": "Estimación didáctica por categorías API8:2023, A02:2025; no es CVSS ni la probabilidad del modelo.",
+      "recommendations": [
+        "Aplicar configuración segura y desactivar funcionalidades expuestas innecesarias.",
+        "Endurecer configuración, limitar orígenes y desactivar opciones de depuración en despliegues."
+      ],
+      "status": "requires_manual_review",
+      "classification_basis": "Modelo supervisado sobre ventana de contexto; evidencia estática y consistencia CWE-OWASP.",
+      "blocking": true
+    },
+    {
+      "id": "9CCB064244E5",
+      "microservice": "user-service",
+      "file": "user-service/app.py",
+      "language": "Python",
+      "line": 9,
+      "problem": "Posible inyección de datos no confiables en consultas, comandos o plantillas.",
+      "cwe": "CWE-89",
+      "evidence": {
+        "description": "Concatenación de datos no confiables en una operación SQL",
+        "line_excerpt": "query = \"SELECT * FROM users WHERE id = \" + user_id",
+        "cwe": "CWE-89"
+      },
+      "owasp_top10_2025": [
+        {
+          "code": "A05:2025",
+          "name": "Injection",
+          "confidence": 0.9997803097053758
+        }
+      ],
+      "owasp_api_2023": [],
+      "confidence": 0.6297,
+      "category_confidence": 0.9998,
+      "severity_estimate": "high",
+      "severity_basis": "Estimación didáctica por categorías A05:2025; no es CVSS ni la probabilidad del modelo.",
+      "recommendations": [
+        "Validar entradas y preferir consultas parametrizadas, codificación de salida y APIs seguras."
+      ],
+      "status": "requires_manual_review",
+      "classification_basis": "Modelo supervisado sobre ventana de contexto; evidencia estática y consistencia CWE-OWASP.",
+      "blocking": true
+    },
+    {
+      "id": "3CC0CFE9FB8B",
+      "microservice": "user-service",
+      "file": "user-service/app.py",
+      "language": "Python",
+      "line": 14,
+      "problem": "Posible criptografía débil o gestión insegura de secretos.",
+      "cwe": "CWE-327",
+      "evidence": {
+        "description": "Algoritmo o modo criptográfico débil mencionado",
+        "line_excerpt": "return hashlib.md5(password.encode()).hexdigest()",
+        "cwe": "CWE-327"
+      },
+      "owasp_top10_2025": [
+        {
+          "code": "A04:2025",
+          "name": "Cryptographic Failures",
+          "confidence": 0.999183716318897
+        }
+      ],
+      "owasp_api_2023": [],
+      "confidence": 0.9985,
+      "category_confidence": 0.9992,
+      "severity_estimate": "high",
+      "severity_basis": "Estimación didáctica por categorías A04:2025; no es CVSS ni la probabilidad del modelo.",
+      "recommendations": [
+        "Usar primitivas criptográficas modernas y gestionar secretos fuera del código."
+      ],
+      "status": "requires_manual_review",
+      "classification_basis": "Modelo supervisado sobre ventana de contexto; evidencia estática y consistencia CWE-OWASP.",
+      "blocking": true
+    },
+    {
+      "id": "F7BEAEDC8E8F",
+      "microservice": "user-service",
+      "file": "user-service/app.py",
+      "language": "Python",
+      "line": 18,
+      "problem": "Posible fallo de integridad de datos, artefactos o deserialización.",
+      "cwe": "CWE-502",
+      "evidence": {
+        "description": "Deserialización de datos no confiables potencialmente riesgosa",
+        "line_excerpt": "return pickle.loads(payload)",
+        "cwe": "CWE-502"
+      },
+      "owasp_top10_2025": [
+        {
+          "code": "A08:2025",
+          "name": "Software or Data Integrity Failures",
+          "confidence": 0.979031417506442
+        }
+      ],
+      "owasp_api_2023": [],
+      "confidence": 0.9622,
+      "category_confidence": 0.979,
+      "severity_estimate": "medium",
+      "severity_basis": "Estimación didáctica por categorías A08:2025; no es CVSS ni la probabilidad del modelo.",
+      "recommendations": [
+        "Validar integridad y confianza de datos, artefactos y resultados de deserialización."
+      ],
+      "status": "requires_manual_review",
+      "classification_basis": "Modelo supervisado sobre ventana de contexto; evidencia estática y consistencia CWE-OWASP.",
+      "blocking": true
     }
   ]
 }

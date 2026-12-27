@@ -41,7 +41,7 @@ El conjunto de datos (`data/vulnerabilities.csv`) integra múltiples repositorio
 
 ## Distribución actual (verificada en los reportes de expansión y `data/splits.csv`)
 
-- **Total depurado:** 10.899 registros (`5.749` vulnerables, `5.150` seguros; `0` códigos duplicados).
+- **Total depurado:** 11.598 registros (`5.749` vulnerables, `5.849` seguros; `0` códigos duplicados).
 - **Limpieza inicial:** 19 grupos (38 filas) del corpus original se excluyeron por etiquetas o CWE contradictorios (`reports/dataset_quality.json`).
 - **Ampliaciones:** 2.307 filas del corpus Semgrep, 1.554 funciones de Juliet C/C++, 26 filas Rust y 7 casos públicos de FastAPI/Next.js. La depuración descartó 178 + 44 filas ambiguas o duplicadas (`reports/expansion_report.json`, `reports/juliet_report.json`, `reports/rust_report.json`, `reports/framework_public_report.json`).
 - **Por fuente:**
@@ -49,18 +49,19 @@ El conjunto de datos (`data/vulnerabilities.csv`) integra múltiples repositorio
   - `OWASP Benchmark Java 1.2`: 2.736
   - `Juliet Test Suite 1.3`: 1.554
   - `OWASP Benchmark Python 0.1`: 1.230
+  - `Proyectos open source (asumidos seguros)`: 699
   - `synthetic-controlled`: 15 (9 configuraciones + 6 casos Next.js/FastAPI)
   - `Dataset profesor (muestra deduplicada)`: 10
   - `Public framework examples`: 7
 - **Por lenguaje:**
-  - `Java`: 3.379 · `Python`: 2.756 · `C`: 1.165 · `JavaScript`: 708 · `Ruby`: 636 · `Go`: 510 · `C++`: 389 · `PHP`: 290 · `Terraform`: 280 · `Configuration`: 266 · `C#`: 202 · `Scala`: 120 · `TypeScript`: 87 · `Kotlin`: 47 · `Bash`: 32 · `Rust`: 26 · `Swift`: 6
+  - `Java`: 3.545 · `Python`: 2.975 · `C`: 1.165 · `JavaScript`: 766 · `Ruby`: 636 · `Go`: 510 · `C++`: 389 · `TypeScript`: 343 · `PHP`: 290 · `Terraform`: 280 · `Configuration`: 266 · `C#`: 202 · `Scala`: 120 · `Kotlin`: 47 · `Bash`: 32 · `Rust`: 26 · `Swift`: 6
 
 Los frameworks se infieren de la ruta de la regla o del manifiesto: Flask, Django, Express, Spring Boot, Rails, Laravel, Next.js, FastAPI, NestJS, Angular, etc. La cobertura y su estado de validación se detallan en `docs/COVERAGE.md` y `docs/VALIDATION_POLICY.md`.
 
 ## Procedimiento de muestreo y partición
 
 1. Los registros se normalizan por código canónico, se agrupan y se fusionan si coinciden etiqueta y CWE; los grupos contradictorios se excluyen y quedan registrados.
-2. Los registros públicos se dividen en **70% entrenamiento (7.675 públicos + 25 filas docente/sintéticas = 7.700 en el manifiesto) / 15% validación (1.665) / 15% prueba (1.534)** mediante partición estratificada por `(fuente, lenguaje, categoría)` y **agrupada por `split_group`** (`random_state=42`). La asignación se persiste en `data/splits.csv`; no comparte códigos entre conjuntos.
+2. Los registros públicos se dividen en **70% entrenamiento (7.675 públicos + 25 filas docente/sintéticas + 699 asumidas seguras = 8.399 en el manifiesto) / 15% validación (1.665) / 15% prueba (1.534)** mediante partición estratificada por `(fuente, lenguaje, categoría)` y **agrupada por `split_group`** (`random_state=42`). La asignación se persiste en `data/splits.csv`; no comparte códigos entre conjuntos.
 3. Las 10 muestras del docente y los 15 casos controlados se agregan exclusivamente a entrenamiento; la validación y la prueba contienen únicamente datos públicos no vistos.
 4. Solo se entrenan y evalúan categorías con soporte suficiente y capacidad de discriminación demostrada: **6 categorías de OWASP Top 10:2025** (`A01, A02, A04, A05, A07, A08`) y **4 de OWASP API Security Top 10:2023** (`API2, API7, API8, API10`). `API3:2023` se excluye por F1 cercano al azar; las demás se declaran **`no evaluada`**. La partición es por archivo/regla, no por proyecto de origen.
 
@@ -84,9 +85,19 @@ Los frameworks se infieren de la ruta de la regla o del manifiesto: Flask, Djang
 - **Aporte:** 10 filas FastAPI y 7 Next.js, incluyendo casos controlados de entrenamiento.
 - **Límite:** soporte de prueba muy bajo; se marcan `low support` o `not validated`.
 
+## 9. Proyectos open source (asumidos seguros)
+
+- **Motivo:** las demás fuentes son fragmentos cortos escritos para mostrar un fallo o su arreglo. Sin código de aplicación corriente, el modelo marcaba como vulnerable buena parte de los archivos normales.
+- **Proyectos y commits fijados:** [nestjs/nest](https://github.com/nestjs/nest) `sample/` (`ae947f4d`), [fastapi/fastapi](https://github.com/fastapi/fastapi) `docs_src/` (`0ec24097`), [fastapi/full-stack-fastapi-template](https://github.com/fastapi/full-stack-fastapi-template) (`7578e890`), [spring-projects/spring-data-examples](https://github.com/spring-projects/spring-data-examples) `jpa/`, `web/`, `rest/` (`7747029e`) y [expressjs/express](https://github.com/expressjs/express) `examples/`, `lib/` (`43fca52d`).
+- **Licencias:** MIT y Apache 2.0 (`data/licenses/`).
+- **Extracción:** `scripts/add_safe_projects.py` toma hasta 200 ventanas de 60 líneas por proyecto, sin pruebas ni cabeceras de licencia, y descarta todo archivo con una señal de riesgo o una regla directa.
+- **Aporte:** 699 filas (TypeScript 256, Python 219, Java 166, JavaScript 58).
+- **Límite:** la etiqueta «seguro» es un supuesto, nadie auditó estos archivos. Por eso se usan **solo en entrenamiento** y nunca cuentan en validación ni en prueba.
+- El código de este repositorio y los proyectos de `docs/VALIDACION_EXTERNA.md` quedan fuera del corpus, para poder medir falsas alarmas sobre código no visto.
+
 ## Limitaciones de las fuentes
 
 - Los benchmarks OWASP y los archivos de prueba de `semgrep-rules` consisten en casos curados más cortos y regulares que repositorios productivos completos; por ello la evaluación sobre proyectos de microservicios externos sigue siendo indispensable.
-- TypeScript (87 registros), Configuration (262), Kotlin (47), Bash (32) y Swift (6) tienen poco volumen; sus métricas de prueba no deben generalizarse.
+- TypeScript (87 registros etiquetados), Configuration (262), Kotlin (47), Bash (32) y Swift (6) tienen poco volumen; sus métricas de prueba no deben generalizarse.
 - Los frameworks Next.js y FastAPI incluyen casos controlados de entrenamiento sin contraparte de prueba independiente; la cobertura de framework no equivale a validación.
 - Categorías dependientes de autorización por objeto/función (`API1`, `API5`), lógica de negocio (`A06`, `API6`), inventario (`API9`), cadena de suministro (`A03`), logging (`A09`), condiciones excepcionales (`A10`) o límites de consumo (`API4`) quedan declaradas como `no evaluada` al no contar con soporte público suficiente en prueba.
