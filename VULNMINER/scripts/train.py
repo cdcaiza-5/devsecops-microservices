@@ -235,6 +235,12 @@ def build_multilabel_estimator(algorithm: str, params: dict):
     return OneVsRestClassifier(base, n_jobs=1)
 
 
+def _relative(path: Path) -> str:
+    """Ruta desde la raíz de VULNMINER, para no publicar carpetas locales."""
+    path = path.resolve()
+    return str(path.relative_to(ROOT)) if path.is_relative_to(ROOT) else path.name
+
+
 def _binary_trial(algo: str, params: dict, X_train, y_train, X_val, y_val) -> dict:
     print(f"[tune:binary] {algo} {params}", file=sys.stderr, flush=True)
     clf = build_binary_estimator(algo, params)
@@ -662,7 +668,7 @@ def train(
             "particiones. Muestras sintéticas y del docente solo en entrenamiento."
         ),
         "splits": split_summary,
-        "split_manifest": str(splits),
+        "split_manifest": _relative(splits),
         "dataset_sha256": file_sha256(dataset),
         "splits_sha256": file_sha256(splits),
         "generated_at": datetime.now(timezone.utc).isoformat(),

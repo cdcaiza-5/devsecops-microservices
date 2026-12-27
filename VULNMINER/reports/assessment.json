@@ -122,7 +122,7 @@
     "codes_in_multiple_splits": 0,
     "train_only_records": 724
   },
-  "split_manifest": "/home/eluce/Projects/uni/SoftwareSeguro/Proyecto2/devsecops-microservices/VULNMINER/data/splits.csv",
+  "split_manifest": "data/splits.csv",
   "dataset_sha256": "c334935338693edc2da14bfb42ec45220b16fec4910984d714af16a186ff6d9e",
   "splits_sha256": "100d95990eaa7769ed1f7da42acd8dfd20328a689467c5662bddc6eabe65db6a",
   "generated_at": "2026-12-27T16:03:16.421510+00:00",
