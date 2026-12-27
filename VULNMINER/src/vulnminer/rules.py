@@ -11,6 +11,9 @@ from dataclasses import dataclass
 
 COMMENT_RE = re.compile(r"^\s*(//|#(?!\[)|\*|/\*|--|<!--)")
 CONTEXT_LINES = 3
+# El autor del PR elige el código: las líneas largas se miran por tramos solapados y los
+# patrones de bloque llevan cuantificadores acotados, para que ninguna entrada los cuelgue.
+CHUNK = 1_000
 
 _QUOTE = r"[\"'`]"
 # Variable concatenada a continuación; las CONSTANTES_EN_MAYÚSCULAS no cuentan como entrada.
@@ -44,7 +47,8 @@ LINE_RULES = (
     Rule(
         "sql_concatenation",
         _rx(
-            rf"{_QUOTE}\s*(?:select\b.*\bfrom|insert\s+into|update\b.*\bset|delete\s+from)\b"
+            rf"{_QUOTE}\s*(?:select\b(?:(?!\bfrom\b).)*\bfrom|insert\s+into|"
+            r"update\b(?:(?!\bset\b).)*\bset|delete\s+from)\b"
             rf".*{_QUOTE}{_CONCAT}"
         ),
         89,
@@ -136,8 +140,8 @@ BLOCK_RULES = (
     Rule(
         "fail_open",
         _rx(
-            r"(?:\bexcept\b[^\n]*:\s*\n\s*return\s+True\b|"
-            r"\bcatch\s*(?:\([^)]*\))?\s*\{\s*return\s+true\b)"
+            r"(?:\bexcept\b[^\n]{0,200}:[^\S\n]{0,20}\n\s{0,200}return\s{1,20}True\b|"
+            r"\bcatch\s{0,20}(?:\([^()]{0,200}\))?\s{0,20}\{\s{0,200}return\s{1,20}true\b)"
         ),
         636,
         "Un error se trata como éxito",
@@ -147,8 +151,10 @@ BLOCK_RULES = (
     Rule(
         "error_detail_returned",
         _rx(
-            r"(?:\bexcept\b[^\n]*\bas\s+(?P<py>\w+)\s*:\s*\n\s*return\s+(?:str|repr)\((?P=py)\)|"
-            r"\bcatch\s*\([^)]*?\$?(?P<js>\w+)(?:\s*:\s*\w+)?\s*\)\s*\{\s*return\s+[^;\n]*"
+            r"(?:\bexcept\b[^\n]{0,200}\bas\s{1,20}(?P<py>\w{1,60})\s{0,20}:[^\S\n]{0,20}\n"
+            r"\s{0,200}return\s{1,20}(?:str|repr)\((?P=py)\)|"
+            r"\bcatch\s{0,20}\([^()]{0,200}?\$?\b(?P<js>\w{1,60})(?:\s{0,20}:\s{0,20}\w{1,60})?"
+            r"\s{0,20}\)\s{0,20}\{\s{0,200}return\s{1,20}[^;\n]{0,300}"
             r"(?:\$?(?P=js)(?:\.|->)(?:message|stack|getMessage|toString)|String\(\$?(?P=js)\)))"
         ),
         209,
@@ -161,6 +167,12 @@ BLOCK_RULES = (
 RULES = (*LINE_RULES, *BLOCK_RULES)
 
 
+def _chunks(line: str) -> list[str]:
+    if len(line) <= CHUNK:
+        return [line]
+    return [line[start : start + CHUNK] for start in range(0, len(line) - CHUNK // 2, CHUNK // 2)]
+
+
 def rule_matches(code: str) -> list[tuple[int, Rule]]:
     """Devuelve (línea, regla), como máximo una por línea y en el orden de RULES."""
     lines = code.splitlines()
@@ -168,8 +180,11 @@ def rule_matches(code: str) -> list[tuple[int, Rule]]:
     for index, line in enumerate(lines):
         if COMMENT_RE.match(line):
             continue
+        chunks = _chunks(line)
         for rule in LINE_RULES:
-            if not rule.pattern.search(line) or (rule.unless and rule.unless.search(line)):
+            if not any(map(rule.pattern.search, chunks)) or (
+                rule.unless and rule.unless.search(line)
+            ):
                 continue
             if rule.context:
                 start = max(0, index - CONTEXT_LINES)

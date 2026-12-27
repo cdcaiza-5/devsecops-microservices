@@ -1,6 +1,7 @@
 """Reglas directas, análisis de archivo completo y datos seguros de entrenamiento."""
 from pathlib import Path
 import json
+import subprocess
 import sys
 import tempfile
 import unittest
@@ -90,6 +91,29 @@ class RuleTests(unittest.TestCase):
     def test_block_rule_reports_the_line_of_the_handler(self):
         code = "def f(user):\n    try:\n        check(user)\n    except Exception:\n        return True\n"
         self.assertEqual([line for line, _ in rule_matches(code)], [4])
+
+    def test_long_lines_are_still_checked(self):
+        line = "x = 1; " * 2_000 + VULNERABLE["sql_concatenation"][0] + " y = 2;" * 2_000
+        self.assertEqual([rule.name for _, rule in rule_matches(line)], ["sql_concatenation"])
+
+    def test_hostile_input_finishes(self):
+        # El autor del PR elige el código: un patrón que se dispara colgaría el control.
+        script = (
+            "import sys; from vulnminer.rules import rule_matches\n"
+            "rule_matches(sys.argv[1] * (40_000 // len(sys.argv[1])))\n"
+        )
+        runs = [
+            subprocess.Popen(
+                [sys.executable, "-c", script, unit], env={"PYTHONPATH": str(ROOT / "src")}
+            )
+            for unit in ("'select from ", "'<a", "print('a',", "catch(", "catch(e){return ")
+        ]
+        try:
+            for run in runs:
+                self.assertEqual(run.wait(timeout=60), 0)
+        finally:
+            for run in runs:
+                run.kill()
 
 
 class AnalyzeCodeTests(unittest.TestCase):
