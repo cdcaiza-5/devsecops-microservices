@@ -643,7 +643,7 @@ def _rule_finding(bundle: dict, chunk: str, line: int, rule: Rule, standards: se
             f"Severidad fija de la regla «{rule.name}»; no es CVSS ni la probabilidad "
             "del modelo."
         ),
-        "basis": f"Regla directa «{rule.name}»: patrón inequívoco, no depende del modelo.",
+        "basis": f"Regla directa «{rule.name}»: no depende del modelo.",
     }
 
 
@@ -664,7 +664,7 @@ def analyze_code(
         item = _model_finding(bundle, window(line), clue, cwe, line, standards)
         if item:
             found[line] = item
-    for line, rule in rule_matches(code)[:100]:
+    for line, rule in rule_matches(code, file.suffix)[:100]:
         current = found.get(line)
         # Un hallazgo por línea: gana el de mayor severidad y, si empatan, el del modelo.
         if current is None or SEVERITY_LEVELS.index(current["severity"]) < SEVERITY_LEVELS.index(

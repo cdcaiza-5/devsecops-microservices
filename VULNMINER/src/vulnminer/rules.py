@@ -1,13 +1,15 @@
 """Reglas directas: patrones inequívocos que se reportan aunque el modelo los puntúe bajo.
 
-Cada regla mira una línea (o un bloque `catch`/`except`) y trae su CWE, su categoría y
-su severidad. Las que también aparecen en código legítimo llevan severidad baja: avisan,
+Cada regla mira una línea, un bloque `catch`/`except` o una función que ignora un control
+que recibe (`controls.py`), y trae su CWE, su categoría y su severidad. Las que también aparecen en código legítimo llevan severidad baja: avisan,
 pero no bloquean el PR con la política por defecto.
 """
 from __future__ import annotations
 
 import re
 from dataclasses import dataclass
+
+from .controls import unused_controls
 
 COMMENT_RE = re.compile(r"^\s*(//|#(?!\[)|\*|/\*|--|<!--)")
 CONTEXT_LINES = 3
@@ -27,7 +29,8 @@ _LOG_CALL = (
 @dataclass(frozen=True)
 class Rule:
     name: str
-    pattern: re.Pattern[str]
+    # None en las reglas de control ausente: las detecta la estructura, no un texto.
+    pattern: re.Pattern[str] | None
     cwe: int
     description: str
     severity: str
@@ -134,6 +137,84 @@ LINE_RULES = (
         ("A07:2025",),
         ("API2:2023",),
     ),
+    Rule(
+        "default_credential",
+        _rx(
+            rf"\b(?:configure|set|put|setProperty|setdefault|define)\w*\(\s*"
+            rf"(?:{_QUOTE}[^\"'`]*{_QUOTE}\s*,\s*)?{_QUOTE}(?:\w*[_.-])?passw(?:or)?d{_QUOTE}"
+            rf"\s*,\s*{_QUOTE}[^\"'`\s$<{{]{{4,}}{_QUOTE}\s*\)"
+        ),
+        798,
+        "Contraseña por defecto escrita en la configuración",
+        "high",
+        ("A07:2025",),
+        ("API2:2023",),
+    ),
+    Rule(
+        "signing_literal",
+        _rx(
+            r"\b(?:signing_?key|secret_?key|set_?signing_?key|sign_?with|hmacSha\w+)\w*\("
+            rf"(?:[^,()]*,)?\s*{_QUOTE}[^\"'`\s$<{{]{{8,}}{_QUOTE}"
+        ),
+        321,
+        "Clave de firma escrita en el código",
+        "high",
+        ("A04:2025",),
+        ("API2:2023",),
+    ),
+    Rule(
+        "path_concatenation",
+        _rx(
+            r"(?:\bopen|\bread\w*|\bsendFile|\bdownload|\bfile_get_contents|\bfopen|"
+            r"\bFileInputStream|\bnew\s+File|\bPaths?\.(?:get|of)|\bunlink|\bcreateReadStream)"
+            rf"\(\s*{_QUOTE}[^\"'`]*/{_QUOTE}{_CONCAT}"
+        ),
+        22,
+        "Ruta de archivo construida concatenando una variable",
+        "high",
+        ("A01:2025",),
+        unless=_rx(r"basename|secure_filename|getFileName\("),
+    ),
+    Rule(
+        "debug_enabled",
+        _rx(rf"{_QUOTE}debug{_QUOTE}(?:\s*\])?\s*(?:,|=>|=|:)\s*true\b"),
+        489,
+        "Modo de depuración activado en la configuración",
+        "medium",
+        ("A02:2025",),
+        ("API8:2023",),
+    ),
+    # Baja: no se ve si un middleware validó el cuerpo o si el modelo limita sus campos.
+    Rule(
+        "mass_assignment",
+        _rx(
+            r"\bObject\.assign\(\s*(?!\{)[\w$.]+\s*,\s*req(?:uest)?\.body\s*\)|"
+            r"(?:->|::)(?:update|create|fill|forceFill)\(\s*\$req(?:uest)?->(?:all|input|post)\(\s*\)|"
+            r"(?<![\w$.])(?-i:[A-Z]\w*)(?<!Service)\.(?:create|insertMany|updateOne|findByIdAndUpdate|"
+            r"findOneAndUpdate)\((?:[^()]*,\s*)?req(?:uest)?\.body\s*[,)]|"
+            r"\bnew\s+(?-i:[A-Z])\w*\(\s*req(?:uest)?\.body\s*\)"
+        ),
+        915,
+        "Todos los campos de la petición se copian al modelo sin una lista permitida",
+        "low",
+        ("A01:2025",),
+        ("API3:2023",),
+    ),
+    # Baja: `role === 'admin'` también es normal en una interfaz que solo oculta botones.
+    Rule(
+        "role_parameter",
+        _rx(
+            rf"(?<![\w$.>])\$?(?:role|user_?role)\s*={{2,3}}\s*"
+            rf"{_QUOTE}(?:admin|root|superuser|manager|owner)|"
+            rf"{_QUOTE}(?:admin|root|superuser)\w*{_QUOTE}\s*"
+            r"(?:\.equals(?:IgnoreCase)?\(\s*role\s*\)|={2,3}\s*\$?role\b)"
+        ),
+        863,
+        "El rol se compara desde una variable suelta y no desde el usuario autenticado",
+        "low",
+        ("A01:2025",),
+        ("API5:2023",),
+    ),
 )
 
 BLOCK_RULES = (
@@ -164,7 +245,47 @@ BLOCK_RULES = (
     ),
 )
 
-RULES = (*LINE_RULES, *BLOCK_RULES)
+# Funciones que reciben un control y no lo usan; la clave es el tipo de `unused_controls`.
+CONTROL_RULES = {
+    "credential": Rule(
+        "unused_credential",
+        None,
+        287,
+        "La función recibe una credencial y nunca la comprueba",
+        "high",
+        ("A07:2025",),
+        ("API2:2023",),
+    ),
+    "integrity": Rule(
+        "unused_signature",
+        None,
+        345,
+        "La función recibe una firma o resumen y nunca lo verifica",
+        "medium",
+        ("A08:2025",),
+    ),
+    "identity": Rule(
+        "unused_identity",
+        None,
+        639,
+        "Accede a un objeto por su id sin usar al usuario que recibe",
+        "high",
+        ("A01:2025",),
+        ("API1:2023",),
+    ),
+    # Baja: puede bastar con que haya sesión, o el permiso comprobarse en otra capa.
+    "identity_weak": Rule(
+        "unused_identity_review",
+        None,
+        639,
+        "Recibe al usuario y no lo usa; revise si falta comprobar su permiso",
+        "low",
+        ("A01:2025",),
+        ("API1:2023",),
+    ),
+}
+
+RULES = (*LINE_RULES, *BLOCK_RULES, *CONTROL_RULES.values())
 
 
 def _chunks(line: str) -> list[str]:
@@ -173,27 +294,40 @@ def _chunks(line: str) -> list[str]:
     return [line[start : start + CHUNK] for start in range(0, len(line) - CHUNK // 2, CHUNK // 2)]
 
 
-def rule_matches(code: str) -> list[tuple[int, Rule]]:
-    """Devuelve (línea, regla), como máximo una por línea y en el orden de RULES."""
+def _line_rule(lines: list[str], index: int) -> Rule | None:
+    line = lines[index]
+    chunks = _chunks(line)
+    for rule in LINE_RULES:
+        for chunk in chunks:
+            if not rule.pattern.search(chunk) or (rule.unless and rule.unless.search(chunk)):
+                continue
+            if rule.context:
+                # En una línea minificada, «cerca» es el tramo y no las líneas vecinas.
+                near = [chunk]
+                if len(chunks) == 1:
+                    near = lines[max(0, index - CONTEXT_LINES) : index + CONTEXT_LINES + 1]
+                if not rule.context.search("\n".join(near)):
+                    continue
+            return rule
+    return None
+
+
+def rule_matches(code: str, suffix: str = "") -> list[tuple[int, Rule]]:
+    """Devuelve (línea, regla), como máximo una por línea y en el orden de RULES.
+
+    Las reglas de control ausente necesitan `suffix` (`.py`, `.ts`…) para leer funciones.
+    """
     lines = code.splitlines()
     found: dict[int, Rule] = {}
     for index, line in enumerate(lines):
-        if COMMENT_RE.match(line):
-            continue
-        chunks = _chunks(line)
-        for rule in LINE_RULES:
-            if not any(map(rule.pattern.search, chunks)) or (
-                rule.unless and rule.unless.search(line)
-            ):
-                continue
-            if rule.context:
-                start = max(0, index - CONTEXT_LINES)
-                near = "\n".join(lines[start : index + CONTEXT_LINES + 1])
-                if not rule.context.search(near):
-                    continue
+        if not COMMENT_RE.match(line) and (rule := _line_rule(lines, index)):
             found[index + 1] = rule
-            break
     for rule in BLOCK_RULES:
+        number, counted = 1, 0
         for match in rule.pattern.finditer(code):
-            found.setdefault(code.count("\n", 0, match.start()) + 1, rule)
+            number += code.count("\n", counted, match.start())
+            counted = match.start()
+            found.setdefault(number, rule)
+    for line, kind in unused_controls(code, suffix.lower()):
+        found.setdefault(line, CONTROL_RULES[kind])
     return sorted(found.items())
