@@ -61,7 +61,7 @@ lo incorpora automáticamente.
 - **Falsos positivos léxicos:** palabras de comentarios, textos localizados o
   documentación que coinciden con un patrón. El scanner omite archivos
   `messages*.properties`, pero pueden existir otros casos.
-- **Fallback a nivel de archivo:** si no se aísla una señal, el modelo puede
+- **Hallazgos de archivo completo:** si no se aísla una señal, el modelo puede
   reportar un archivo completo sin línea. Estos hallazgos se marcan como
   `unclassified_review_required` y severidad baja; aun así deben revisarse.
 - **Sobre-asignación multietiqueta:** el modelo puede predecir más de una
@@ -79,11 +79,11 @@ ejecutar el comando anterior. No se debe afirmar generalización sin este result
 
 | Proyecto | Commit | Archivos | Candidatos | Revisados | TP | FP | Pendientes |
 |---|---|---:|---:|---:|---:|---:|---:|
-| Spring PetClinic Microservices | `388d37d5d3cce226533390f700ccbfde332b4abe` | 175 | 3 | 3 | 0 | 3 | 0 |
-| OWASP crAPI | `b5fc307f3e5f875809b095b771108ef342a33724` | 424 | 87 | 12 | 6 | 6 | 75 |
+| Spring PetClinic Microservices | `388d37d5d3cce226533390f700ccbfde332b4abe` | 175 | 5 | 2 | 0 | 2 | 3 |
+| OWASP crAPI | `b5fc307f3e5f875809b095b771108ef342a33724` | 424 | 75 | 8 | 6 | 2 | 67 |
 
-Modelo evaluado: `sha256 499d2629ab6f8fcb1be43a4710d98c01226939c72a54c61684ce5abf92e20c7e`
-(generado `2026-11-30T22:30:34Z`).
+Modelo evaluado: `sha256 2cabee34977e44467f120e81d91d6d27e2ae708d7edc9761dd9637414f1760ed`
+(generado `2026-12-27T16:03:17Z`).
 
 Los repositorios usados son
 [spring-petclinic-microservices](https://github.com/spring-petclinic/spring-petclinic-microservices)
@@ -99,27 +99,28 @@ están en `reports/reviews/`.
 ### Spring PetClinic (control seguro)
 
 El proyecto es Java/Spring Boot y no está pensado como aplicación vulnerable. El
-escaneo produjo tres candidatos: dos referencias de dependencias en Helm/Kubernetes
-(CWE-829, sin categoría OWASP asignada) y un `fetch(url)` en el cliente web del API
-gateway (A01/API7). La revisión marcó los tres como falsos positivos: las
-plantillas no son código explotable en ese contexto y la URL la construye el
-cliente. El resultado es útil como control de ruido: no debe inventar decenas de
+escaneo produjo cinco candidatos. Dos ya estaban revisados como falsos positivos: una
+referencia de dependencia en Helm (CWE-829, sin categoría OWASP asignada) y un
+`fetch(url)` en el cliente web del API gateway (A01/API7); la plantilla no es código
+explotable en ese contexto y la URL la construye el cliente. Los otros tres son avisos de
+archivo completo en utilidades JavaScript, con severidad baja, y siguen sin revisar. El resultado es útil como control de ruido: no debe inventar decenas de
 hallazgos en un proyecto sin vulnerabilidades evidentes.
 
 ### OWASP crAPI (proyecto deliberadamente vulnerable)
 
-crAPI es una API intencionalmente vulnerable. El escaneo produjo 87 candidatos. Se
-revisó una muestra de 12, elegida para cubrir las señales más frecuentes:
+crAPI es una API intencionalmente vulnerable. El escaneo produjo 75 candidatos,
+12 menos que con el modelo anterior. De la muestra de 12 revisada entonces siguen
+apareciendo 8: los 6 verdaderos positivos y 2 de los 6 falsos positivos.
 
 - **Verdaderos positivos (6):** cinco usos de `httpx` con `verify=False` en el
   servicio de chatbot (A04/API10) y la carga de un JWK desde una URL JKU no
   validada en `JwtProvider` (A01/API7).
-- **Falsos positivos (6):** referencias de dependencias en Compose, un import de
-  agente, una constante de mensaje y endpoints/constantes de la web (A07/API2 y
-  A01/API7). La causa es la coincidencia léxica de `token`, `password`, `fetch` o
+- **Falsos positivos (2):** una constante de mensaje (A07/API2) y un `fetch` con URL fija
+  en el service worker (A01/API7). Ya no se reportan la referencia de dependencia en
+  Compose, el import de agente ni los dos endpoints de la web. La causa es la coincidencia léxica de `token`, `password`, `fetch` o
   `http` sin contexto de secreto o de flujo de datos.
 
-La muestra no permite calcular la precisión global de los 87 candidatos; los 75
+La muestra no permite calcular la precisión global de los 75 candidatos; los 67
 restantes quedan pendientes. Sí muestra dos lecciones: (1) el modelo recupera
 debilidades reales cuando la evidencia es localizada; (2) las señales estáticas
 siguen produciendo falsos positivos en constantes, endpoints y archivos de

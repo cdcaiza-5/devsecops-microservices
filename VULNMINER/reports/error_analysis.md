@@ -7,74 +7,63 @@ Generado por `scripts/analyze_errors.py` a partir de `reports/assessment.json` y
 | Métrica | Valor |
 |---|---|
 | Registros de prueba | 1534 |
-| Exactitud | 0.8827 |
-| F1 macro | 0.8816 |
-| Recall vulnerable | 0.9114 |
-| Errores | 180 |
-| Falsos positivos | 107 |
-| Falsos negativos | 73 |
-| Tasa de error | 0.1173 |
+| Exactitud | 0.8853 |
+| F1 macro | 0.8847 |
+| Recall vulnerable | 0.8908 |
+| Errores | 176 |
+| Falsos positivos | 86 |
+| Falsos negativos | 90 |
+| Tasa de error | 0.1147 |
 
 ## Errores por lenguaje
 
 | Lenguaje | Soporte | F1 macro | FP | FN | Tasa de error |
 |---|---|---|---|---|---|
-| Scala | 12 | 0.5556 | 4 | 1 | 0.4167 |
-| TypeScript | 3 | 0.4000 | 0 | 1 | 0.3333 |
-| JavaScript | 105 | 0.6701 | 20 | 12 | 0.3048 |
-| Configuration | 30 | 0.6827 | 5 | 4 | 0.3000 |
+| TypeScript | 3 | 0.2500 | 0 | 2 | 0.6667 |
+| Configuration | 30 | 0.5928 | 5 | 7 | 0.4000 |
+| Kotlin | 3 | 0.6667 | 0 | 1 | 0.3333 |
+| Scala | 12 | 0.6571 | 3 | 1 | 0.3333 |
+| JavaScript | 105 | 0.7199 | 15 | 13 | 0.2667 |
+| C# | 17 | 0.7167 | 3 | 1 | 0.2353 |
+| Ruby | 86 | 0.7669 | 13 | 7 | 0.2326 |
 | PHP | 36 | 0.7500 | 6 | 2 | 0.2222 |
-| Ruby | 86 | 0.8021 | 11 | 6 | 0.1977 |
-| C# | 17 | 0.7733 | 3 | 0 | 0.1765 |
-| Go | 70 | 0.6764 | 11 | 1 | 0.1714 |
-| Python | 406 | 0.8539 | 28 | 31 | 0.1453 |
+| Python | 406 | 0.8544 | 22 | 37 | 0.1453 |
+| Go | 70 | 0.7486 | 9 | 1 | 0.1429 |
 | Terraform | 41 | 0.7230 | 1 | 3 | 0.0976 |
-| Java | 497 | 0.9436 | 16 | 12 | 0.0563 |
-| C | 173 | 0.9873 | 2 | 0 | 0.0116 |
+| Java | 497 | 0.9577 | 7 | 14 | 0.0423 |
+| C | 173 | 0.9809 | 2 | 1 | 0.0173 |
 | C++ | 54 | 1.0000 | 0 | 0 | 0.0000 |
-| Kotlin | 3 | 1.0000 | 0 | 0 | 0.0000 |
 | Rust | 1 | 1.0000 | 0 | 0 | 0.0000 |
 
 ## Errores por procedencia
 
 | Procedencia | Soporte | F1 macro | FP | FN | Tasa de error |
 |---|---|---|---|---|---|
-| Semgrep Community Rules | 715 | 0.7588 | 87 | 69 | 0.2182 |
-| OWASP Benchmark Python 0.1 | 183 | 0.9190 | 11 | 3 | 0.0765 |
-| OWASP Benchmark Java 1.2 | 409 | 0.9804 | 7 | 1 | 0.0196 |
-| Juliet Test Suite 1.3 | 227 | 0.9908 | 2 | 0 | 0.0088 |
+| Semgrep Community Rules | 715 | 0.7582 | 76 | 84 | 0.2238 |
+| OWASP Benchmark Python 0.1 | 183 | 0.9411 | 6 | 4 | 0.0546 |
+| Juliet Test Suite 1.3 | 227 | 0.9861 | 2 | 1 | 0.0132 |
+| OWASP Benchmark Java 1.2 | 409 | 0.9927 | 2 | 1 | 0.0073 |
 
 ## CWE con más errores
 
 | CWE | Errores | FP | FN |
 |---|---|---|---|
-| CWE-79 | 34 | 19 | 15 |
-| CWE-89 | 27 | 17 | 10 |
-| CWE-611 | 13 | 4 | 9 |
-| CWE-327 | 12 | 9 | 3 |
-| CWE-614 | 8 | 8 | 0 |
-| CWE-22 | 7 | 5 | 2 |
-| CWE-78 | 7 | 5 | 2 |
-| CWE-522 | 7 | 5 | 2 |
-| CWE-352 | 6 | 5 | 1 |
-| CWE-94 | 6 | 4 | 2 |
+| CWE-79 | 31 | 13 | 18 |
+| CWE-89 | 26 | 13 | 13 |
+| CWE-327 | 12 | 8 | 4 |
+| CWE-611 | 10 | 3 | 7 |
+| CWE-94 | 8 | 5 | 3 |
+| CWE-78 | 8 | 4 | 4 |
+| CWE-522 | 7 | 4 | 3 |
+| CWE-614 | 7 | 6 | 1 |
+| CWE-502 | 6 | 2 | 4 |
+| CWE-22 | 6 | 4 | 2 |
 
 ## Ejemplos
 
 ### Falsos positivos
 
-**semgrep:java/lang/security/audit/tainted-xpath-from-http-request.java:L236** · Java · CWE-643 · probabilidad 0.5014
-
-```
-javax.xml.xpath.XPathFactory xpf = javax.xml.xpath.XPathFactory.newInstance();
-            javax.xml.xpath.XPath xp = xpf.newXPath();
-
-            String expression = "/Employees/Employee[@emplid='1234']";
-            String result = xp.evaluate(expression, xmlDocument);
-...
-```
-
-**BenchmarkTest02049** · Java · CWE-79 · probabilidad 0.5027
+**BenchmarkTest02248** · Java · CWE-614 · probabilidad 0.5089
 
 ```
 import java.io.IOException;
@@ -85,7 +74,18 @@ import javax.servlet.http.HttpServletRequest;
 ...
 ```
 
-**BenchmarkTest00352** · Python · CWE-22 · probabilidad 0.5068
+**semgrep:javascript/jsonwebtoken/security/audit/jwt-decode-without-verify.js:L19** · JavaScript · CWE-345 · probabilidad 0.5130
+
+```
+}
+}
+
+const ok2 = (token, key) => {
+  const value = jwt.decode(token, key).param;
+...
+```
+
+**BenchmarkTest00349** · Python · CWE-502 · probabilidad 0.5148
 
 ```
 from flask import redirect, url_for, request, make_response, render_template
@@ -96,60 +96,60 @@ def init(app):
 ...
 ```
 
-**BenchmarkTest01018** · Python · CWE-79 · probabilidad 0.5128
+**BenchmarkTest02581** · Java · CWE-79 · probabilidad 0.5155
 
 ```
-from flask import redirect, url_for, request, make_response, render_template
-from helpers.utils import escape_for_html
-
-def init(app):
-
+import java.io.IOException;
+import javax.servlet.ServletException;
+import javax.servlet.annotation.WebServlet;
+import javax.servlet.http.HttpServlet;
+import javax.servlet.http.HttpServletRequest;
 ...
 ```
 
 ### Falsos negativos
 
-**semgrep:php/doctrine/security/audit/doctrine-orm-dangerous-query.php:L24** · PHP · CWE-89 · probabilidad 0.4997
+**semgrep:terraform/lang/security/eks-public-endpoint-enabled.tf:L11** · Terraform · CWE-200 · probabilidad 0.4957
 
 ```
-->select('id', 'name')
-        ->from('users')
-        ->where('email = ?')
-        ->setParameter(0, $email)
-        ->andWhere(sprintf('user = %s', $input))
+}
+
+}
+
+resource "aws_eks_cluster" "example" {
 ...
 ```
 
-**semgrep:python/django/security/injection/sql/sql-injection-using-db-cursor-execute.py:L10** · Python · CWE-89 · probabilidad 0.4977
+**semgrep:python/django/security/injection/code/user-exec.py:L42** · Python · CWE-95 · probabilidad 0.4906
 
 ```
-cursor.execute("SELECT foo FROM bar WHERE baz = %s" % request.data.get('baz'))
-      cursor.execute("SELECT foo FROM bar WHERE baz = %s".format(request.data.get('baz')))
-      row = cursor.fetchone()
-  return row
+loop = asyncio.get_running_loop()
+    await loop.run_in_executor(None, exec, code)
 
+async def run_exec_by_event_loop(request):
+    code = request.POST["code"]
 ...
 ```
 
-**semgrep:ruby/rails/security/brakeman/check-redirect-to.rb:L28** · Ruby · CWE-601 · probabilidad 0.4976
+**semgrep:ruby/lang/security/cookie-serialization.rb:L4** · Ruby · CWE-94 · probabilidad 0.4826
 
 ```
-redirect_to params
-  end
+Rails.application.config.action_dispatch.cookies_serializer = :hybrid
+  Rails.application.config.action_dispatch.cookies_serializer = :marshal
+end
 
-  def wrong_redirect_only_path
-    redirect_to(params.bla.merge(:only_path => true, :display => nil))
+class Cookie_serialization
 ...
 ```
 
-**BenchmarkTest00107** · Python · CWE-643 · probabilidad 0.4943
+**semgrep:java/lang/security/audit/xxe/documentbuilderfactory-disallow-doctype-decl-false.java:L58** · Java · CWE-611 · probabilidad 0.4756
 
 ```
-from flask import redirect, url_for, request, make_response, render_template
-from helpers.utils import escape_for_html
-
-def init(app):
-
+class BadDocumentBuilderFactory{
+    public void BadXMLInputFactory() throws  ParserConfigurationException {
+        DocumentBuilderFactory dbf = DocumentBuilderFactory.newInstance();
+        dbf.setFeature("http://apache.org/xml/features/disallow-doctype-decl", false);
+        //fix:documentbuilderfactory-disallow-doctype-decl-false
 ...
 ```
 

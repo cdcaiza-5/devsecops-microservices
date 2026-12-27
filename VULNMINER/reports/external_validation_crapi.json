@@ -1,1600 +1,50 @@
 {
   "project": "crapi",
-  "path": "/home/eluce/Projects/uni/SoftwareSeguro/Proyecto1/Laboratorio1DesarrolloSeguro/VULNMINER/.scratch-src/crapi",
+  "path": "crapi",
   "commit": "b5fc307f3e5f875809b095b771108ef342a33724",
-  "model_sha256": "499d2629ab6f8fcb1be43a4710d98c01226939c72a54c61684ce5abf92e20c7e",
-  "model_generated_at": "2026-11-30T22:30:34.908180+00:00",
-  "model_dataset_sha256": "e610c6e12de775eaeecb0697c42b3a664e519e48107e12d5e5f37937bd5e13b2",
+  "model_sha256": "2cabee34977e44467f120e81d91d6d27e2ae708d7edc9761dd9637414f1760ed",
+  "model_generated_at": "2026-12-27T16:03:17.068100+00:00",
+  "model_dataset_sha256": "c334935338693edc2da14bfb42ec45220b16fec4910984d714af16a186ff6d9e",
   "command": "vulnminer scan crapi --standards owasp2025,api2023 --format json,html --output ./reportes",
   "files_analyzed": 424,
-  "findings": 87,
+  "findings": 75,
   "microservices": 6,
   "categories_demonstrated": {
     "owasp_top10_2025": {
-      "A07:2025": 17,
-      "A02:2025": 2,
-      "A04:2025": 10,
-      "A01:2025": 48,
-      "A05:2025": 5
+      "A07:2025": 7,
+      "A04:2025": 12,
+      "A02:2025": 4,
+      "A05:2025": 6,
+      "A01:2025": 39,
+      "A09:2025": 4
     },
     "owasp_api_2023": {
-      "API2:2023": 17,
-      "API8:2023": 2,
+      "API2:2023": 8,
       "API10:2023": 10,
-      "API7:2023": 48
+      "API8:2023": 4,
+      "API7:2023": 39
     }
   },
   "true_positives": 6,
-  "false_positives": 6,
-  "uncertain": 75,
+  "false_positives": 2,
+  "uncertain": 67,
   "notes": "Revisión manual registrada en el CSV de revisión.",
   "details": [
     {
-      "id": "692ABBB0D451",
-      "microservice": "(raíz)",
-      "file": "deploy/docker/docker-compose.yml",
-      "line": 305,
-      "problem": "Referencia de dependencia o artefacto observada",
-      "cwe": "CWE-829",
-      "owasp": [],
-      "api": [],
-      "confidence": 0.7327,
-      "severity": "low",
-      "status": "unclassified_review_required",
-      "verdict": "fp",
-      "review_notes": "Referencia de imagen/dependencia en Compose; no es una debilidad explotable"
-    },
-    {
-      "id": "F8CD23287F66",
-      "microservice": "(raíz)",
-      "file": "deploy/k8s/base/chatbot/config.yaml",
-      "line": 14,
-      "problem": "Posible fallo de autenticación o de verificación de identidad. Posible autenticación incorrecta o verificación débil de tokens.",
-      "cwe": "CWE-798",
-      "owasp": [
-        "A07:2025"
-      ],
-      "api": [
-        "API2:2023"
-      ],
-      "confidence": 0.8407,
-      "severity": "high",
-      "status": "requires_manual_review",
-      "verdict": "pendiente",
-      "review_notes": ""
-    },
-    {
-      "id": "34335236EA7C",
-      "microservice": "(raíz)",
-      "file": "deploy/k8s/base/chatbot/config.yaml",
-      "line": 54,
-      "problem": "Posible fallo de autenticación o de verificación de identidad. Posible autenticación incorrecta o verificación débil de tokens.",
-      "cwe": "CWE-798",
-      "owasp": [
-        "A07:2025"
-      ],
-      "api": [
-        "API2:2023"
-      ],
-      "confidence": 0.69,
-      "severity": "high",
-      "status": "requires_manual_review",
-      "verdict": "pendiente",
-      "review_notes": ""
-    },
-    {
-      "id": "F859DC397F60",
-      "microservice": "services/chatbot",
-      "file": "services/chatbot/src/chatbot/app.py",
-      "line": 39,
-      "problem": "Posible configuración insegura en código, servicio o contenedor. Posible configuración de seguridad incorrecta en la API.",
-      "cwe": "CWE-16",
-      "owasp": [
-        "A02:2025"
-      ],
-      "api": [
-        "API8:2023"
-      ],
-      "confidence": 0.752,
-      "severity": "medium",
-      "status": "requires_manual_review",
-      "verdict": "pendiente",
-      "review_notes": ""
-    },
-    {
-      "id": "F90705179BB3",
-      "microservice": "services/chatbot",
-      "file": "services/chatbot/src/chatbot/langgraph_agent.py",
-      "line": 30,
-      "problem": "Referencia de dependencia o artefacto observada",
-      "cwe": "CWE-829",
-      "owasp": [],
-      "api": [],
-      "confidence": 0.7386,
-      "severity": "low",
-      "status": "unclassified_review_required",
-      "verdict": "fp",
-      "review_notes": "Import de agente; la señal de dependencia no respalda la categoría"
-    },
-    {
-      "id": "58AFAEA5957E",
-      "microservice": "services/chatbot",
-      "file": "services/chatbot/src/mcpserver/server.py",
-      "line": 48,
-      "problem": "Posible consumo inseguro de APIs o servicios de terceros. Posible criptografía débil o gestión insegura de secretos.",
-      "cwe": "CWE-295",
-      "owasp": [
-        "A04:2025"
-      ],
-      "api": [
-        "API10:2023"
-      ],
-      "confidence": 0.8571,
-      "severity": "high",
-      "status": "requires_manual_review",
-      "verdict": "tp",
-      "review_notes": "httpx.Client(verify=False): verificación TLS deshabilitada"
-    },
-    {
-      "id": "4111BEB3C54C",
-      "microservice": "services/chatbot",
-      "file": "services/chatbot/src/mcpserver/server.py",
-      "line": 91,
-      "problem": "Posible consumo inseguro de APIs o servicios de terceros. Posible criptografía débil o gestión insegura de secretos.",
-      "cwe": "CWE-295",
-      "owasp": [
-        "A04:2025"
-      ],
-      "api": [
-        "API10:2023"
-      ],
-      "confidence": 0.9062,
-      "severity": "high",
-      "status": "requires_manual_review",
-      "verdict": "tp",
-      "review_notes": "httpx.Client(verify=False): verificación TLS deshabilitada"
-    },
-    {
-      "id": "36B98939DD9E",
-      "microservice": "services/chatbot",
-      "file": "services/chatbot/src/mcpserver/server.py",
-      "line": 113,
-      "problem": "Posible consumo inseguro de APIs o servicios de terceros. Posible criptografía débil o gestión insegura de secretos.",
-      "cwe": "CWE-295",
-      "owasp": [
-        "A04:2025"
-      ],
-      "api": [
-        "API10:2023"
-      ],
-      "confidence": 0.8555,
-      "severity": "high",
-      "status": "requires_manual_review",
-      "verdict": "tp",
-      "review_notes": "httpx.Client(verify=False): verificación TLS deshabilitada"
-    },
-    {
-      "id": "62D01226E221",
-      "microservice": "services/chatbot",
-      "file": "services/chatbot/src/mcpserver/server.py",
-      "line": 153,
-      "problem": "Posible consumo inseguro de APIs o servicios de terceros.",
-      "cwe": "CWE-295",
-      "owasp": [],
-      "api": [
-        "API10:2023"
-      ],
-      "confidence": 0.8021,
-      "severity": "medium",
-      "status": "requires_manual_review",
-      "verdict": "pendiente",
-      "review_notes": ""
-    },
-    {
-      "id": "4B0742102EB3",
-      "microservice": "services/chatbot",
-      "file": "services/chatbot/src/mcpserver/auth/middleware.py",
-      "line": 74,
-      "problem": "Posible consumo inseguro de APIs o servicios de terceros. Posible criptografía débil o gestión insegura de secretos.",
-      "cwe": "CWE-295",
-      "owasp": [
-        "A04:2025"
-      ],
-      "api": [
-        "API10:2023"
-      ],
-      "confidence": 0.8403,
-      "severity": "high",
-      "status": "requires_manual_review",
-      "verdict": "tp",
-      "review_notes": "httpx.AsyncClient(verify=False): verificación TLS deshabilitada"
-    },
-    {
-      "id": "269D1EACB96D",
-      "microservice": "services/chatbot",
-      "file": "services/chatbot/src/mcpserver/auth/middleware.py",
-      "line": 107,
-      "problem": "Posible consumo inseguro de APIs o servicios de terceros. Posible criptografía débil o gestión insegura de secretos.",
-      "cwe": "CWE-295",
-      "owasp": [
-        "A04:2025"
-      ],
-      "api": [
-        "API10:2023"
-      ],
-      "confidence": 0.8262,
-      "severity": "high",
-      "status": "requires_manual_review",
-      "verdict": "tp",
-      "review_notes": "httpx.AsyncClient(verify=False): verificación TLS deshabilitada"
-    },
-    {
-      "id": "30DB3F552805",
-      "microservice": "services/gateway-service",
-      "file": "services/gateway-service/main.go",
-      "line": 102,
-      "problem": "Posible criptografía débil o gestión insegura de secretos.",
-      "cwe": "CWE-327",
-      "owasp": [
-        "A04:2025"
-      ],
-      "api": [],
-      "confidence": 0.9797,
-      "severity": "high",
-      "status": "requires_manual_review",
-      "verdict": "pendiente",
-      "review_notes": ""
-    },
-    {
-      "id": "71531DA0DB9B",
-      "microservice": "services/identity",
-      "file": "services/identity/src/main/java/com/crapi/config/JwtProvider.java",
-      "line": 134,
-      "problem": "Posible falsificación de solicitudes del lado del servidor (SSRF). Posible control de acceso insuficiente sobre un recurso o una función.",
-      "cwe": "CWE-918",
-      "owasp": [
-        "A01:2025"
-      ],
-      "api": [
-        "API7:2023"
-      ],
-      "confidence": 0.943,
-      "severity": "high",
-      "status": "requires_manual_review",
-      "verdict": "tp",
-      "review_notes": "Carga de JWK desde una URL JKU sin validar el origen (SSRF/JKU)"
-    },
-    {
-      "id": "053F3BEA121B",
-      "microservice": "services/identity",
-      "file": "services/identity/src/main/java/com/crapi/constant/UserMessage.java",
-      "line": 66,
-      "problem": "Posible fallo de autenticación o de verificación de identidad. Posible autenticación incorrecta o verificación débil de tokens.",
-      "cwe": "CWE-798",
-      "owasp": [
-        "A07:2025"
-      ],
-      "api": [
-        "API2:2023"
-      ],
-      "confidence": 0.7772,
-      "severity": "high",
-      "status": "requires_manual_review",
-      "verdict": "fp",
-      "review_notes": "Constante de mensaje; no es un secreto"
-    },
-    {
-      "id": "DADAF3CABBBB",
-      "microservice": "services/identity",
-      "file": "services/identity/src/main/java/com/crapi/constant/UserMessage.java",
-      "line": 74,
-      "problem": "Posible fallo de autenticación o de verificación de identidad. Posible autenticación incorrecta o verificación débil de tokens.",
-      "cwe": "CWE-798",
-      "owasp": [
-        "A07:2025"
-      ],
-      "api": [
-        "API2:2023"
-      ],
-      "confidence": 0.7336,
-      "severity": "high",
-      "status": "requires_manual_review",
-      "verdict": "pendiente",
-      "review_notes": ""
-    },
-    {
-      "id": "E587A6328548",
-      "microservice": "services/identity",
-      "file": "services/identity/src/main/java/com/crapi/constant/UserMessage.java",
-      "line": 75,
-      "problem": "Posible fallo de autenticación o de verificación de identidad. Posible autenticación incorrecta o verificación débil de tokens.",
-      "cwe": "CWE-798",
-      "owasp": [
-        "A07:2025"
-      ],
-      "api": [
-        "API2:2023"
-      ],
-      "confidence": 0.6975,
-      "severity": "high",
-      "status": "requires_manual_review",
-      "verdict": "pendiente",
-      "review_notes": ""
-    },
-    {
-      "id": "AFFDF7BDE3B0",
-      "microservice": "services/identity",
-      "file": "services/identity/src/main/java/com/crapi/constant/UserMessage.java",
-      "line": 76,
-      "problem": "Posible fallo de autenticación o de verificación de identidad. Posible autenticación incorrecta o verificación débil de tokens.",
-      "cwe": "CWE-798",
-      "owasp": [
-        "A07:2025"
-      ],
-      "api": [
-        "API2:2023"
-      ],
-      "confidence": 0.7151,
-      "severity": "high",
-      "status": "requires_manual_review",
-      "verdict": "pendiente",
-      "review_notes": ""
-    },
-    {
-      "id": "FBD4778791CB",
-      "microservice": "services/identity",
-      "file": "services/identity/src/test/java/com/crapi/service/Impl/UserServiceImplTest.java",
-      "line": 138,
-      "problem": "Posible fallo de autenticación o de verificación de identidad. Posible autenticación incorrecta o verificación débil de tokens.",
-      "cwe": "CWE-798",
-      "owasp": [
-        "A07:2025"
-      ],
-      "api": [
-        "API2:2023"
-      ],
-      "confidence": 0.7699,
-      "severity": "high",
-      "status": "requires_manual_review",
-      "verdict": "pendiente",
-      "review_notes": ""
-    },
-    {
-      "id": "F8D803F17CDA",
-      "microservice": "services/identity",
-      "file": "services/identity/src/test/java/com/crapi/service/Impl/UserServiceImplTest.java",
-      "line": 245,
-      "problem": "Posible fallo de autenticación o de verificación de identidad. Posible autenticación incorrecta o verificación débil de tokens.",
-      "cwe": "CWE-798",
-      "owasp": [
-        "A07:2025"
-      ],
-      "api": [
-        "API2:2023"
-      ],
-      "confidence": 0.5521,
-      "severity": "high",
-      "status": "requires_manual_review",
-      "verdict": "pendiente",
-      "review_notes": ""
-    },
-    {
-      "id": "B9317492380E",
-      "microservice": "services/web",
-      "file": "services/web/src/serviceWorker.js",
-      "line": 118,
-      "problem": "Posible control de acceso insuficiente sobre un recurso o una función. Posible falsificación de solicitudes del lado del servidor (SSRF).",
-      "cwe": "CWE-918",
-      "owasp": [
-        "A01:2025"
-      ],
-      "api": [
-        "API7:2023"
-      ],
-      "confidence": 0.7515,
-      "severity": "high",
-      "status": "requires_manual_review",
-      "verdict": "fp",
-      "review_notes": "fetch del service worker con URL fija del propio sitio"
-    },
-    {
-      "id": "530D9EA57BB0",
-      "microservice": "services/web",
-      "file": "services/web/src/constants/APIConstant.ts",
-      "line": 41,
-      "problem": "Posible fallo de autenticación o de verificación de identidad. Posible autenticación incorrecta o verificación débil de tokens.",
-      "cwe": "CWE-798",
-      "owasp": [
-        "A07:2025"
-      ],
-      "api": [
-        "API2:2023"
-      ],
-      "confidence": 0.6184,
-      "severity": "high",
-      "status": "requires_manual_review",
-      "verdict": "fp",
-      "review_notes": "Endpoint de API; no es una credencial"
-    },
-    {
-      "id": "DB900FE03A2D",
-      "microservice": "services/web",
-      "file": "services/web/src/constants/APIConstant.ts",
-      "line": 42,
-      "problem": "Posible fallo de autenticación o de verificación de identidad. Posible autenticación incorrecta o verificación débil de tokens.",
-      "cwe": "CWE-798",
-      "owasp": [
-        "A07:2025"
-      ],
-      "api": [
-        "API2:2023"
-      ],
-      "confidence": 0.6174,
-      "severity": "high",
-      "status": "requires_manual_review",
-      "verdict": "fp",
-      "review_notes": "Endpoint de API; no es una credencial"
-    },
-    {
-      "id": "761936B94CF2",
-      "microservice": "services/web",
-      "file": "services/web/src/constants/APIConstant.ts",
-      "line": 44,
-      "problem": "Posible fallo de autenticación o de verificación de identidad. Posible autenticación incorrecta o verificación débil de tokens.",
-      "cwe": "CWE-798",
-      "owasp": [
-        "A07:2025"
-      ],
-      "api": [
-        "API2:2023"
-      ],
-      "confidence": 0.6429,
-      "severity": "high",
-      "status": "requires_manual_review",
-      "verdict": "pendiente",
-      "review_notes": ""
-    },
-    {
-      "id": "D01A243B3363",
-      "microservice": "services/web",
-      "file": "services/web/src/constants/APIConstant.ts",
-      "line": 81,
-      "problem": "Posible fallo de autenticación o de verificación de identidad. Posible autenticación incorrecta o verificación débil de tokens.",
-      "cwe": "CWE-798",
-      "owasp": [
-        "A07:2025"
-      ],
-      "api": [
-        "API2:2023"
-      ],
-      "confidence": 0.6424,
-      "severity": "high",
-      "status": "requires_manual_review",
-      "verdict": "pendiente",
-      "review_notes": ""
-    },
-    {
-      "id": "1CF1E01E1313",
-      "microservice": "services/web",
-      "file": "services/web/src/constants/actionTypes.ts",
-      "line": 21,
-      "problem": "Posible fallo de autenticación o de verificación de identidad. Posible autenticación incorrecta o verificación débil de tokens.",
-      "cwe": "CWE-798",
-      "owasp": [
-        "A07:2025"
-      ],
-      "api": [
-        "API2:2023"
-      ],
-      "confidence": 0.7142,
-      "severity": "high",
-      "status": "requires_manual_review",
-      "verdict": "pendiente",
-      "review_notes": ""
-    },
-    {
-      "id": "F405B3290BFD",
-      "microservice": "services/web",
-      "file": "services/web/src/constants/actionTypes.ts",
-      "line": 33,
-      "problem": "Posible fallo de autenticación o de verificación de identidad. Posible autenticación incorrecta o verificación débil de tokens.",
-      "cwe": "CWE-798",
-      "owasp": [
-        "A07:2025"
-      ],
-      "api": [
-        "API2:2023"
-      ],
-      "confidence": 0.6317,
-      "severity": "high",
-      "status": "requires_manual_review",
-      "verdict": "pendiente",
-      "review_notes": ""
-    },
-    {
-      "id": "CF6C7037EE5F",
-      "microservice": "services/web",
-      "file": "services/web/src/constants/actionTypes.ts",
-      "line": 34,
-      "problem": "Posible fallo de autenticación o de verificación de identidad. Posible autenticación incorrecta o verificación débil de tokens.",
-      "cwe": "CWE-798",
-      "owasp": [
-        "A07:2025"
-      ],
-      "api": [
-        "API2:2023"
-      ],
-      "confidence": 0.6693,
-      "severity": "high",
-      "status": "requires_manual_review",
-      "verdict": "pendiente",
-      "review_notes": ""
-    },
-    {
-      "id": "10A6BA8F5AB6",
-      "microservice": "services/web",
-      "file": "services/web/src/constants/actionTypes.ts",
-      "line": 35,
-      "problem": "Posible fallo de autenticación o de verificación de identidad. Posible autenticación incorrecta o verificación débil de tokens.",
-      "cwe": "CWE-798",
-      "owasp": [
-        "A07:2025"
-      ],
-      "api": [
-        "API2:2023"
-      ],
-      "confidence": 0.6489,
-      "severity": "high",
-      "status": "requires_manual_review",
-      "verdict": "pendiente",
-      "review_notes": ""
-    },
-    {
-      "id": "64FD02A28F56",
-      "microservice": "services/web",
-      "file": "services/web/src/sagas/communitySaga.ts",
-      "line": 55,
-      "problem": "Posible control de acceso insuficiente sobre un recurso o una función. Posible falsificación de solicitudes del lado del servidor (SSRF).",
-      "cwe": "CWE-918",
-      "owasp": [
-        "A01:2025"
-      ],
-      "api": [
-        "API7:2023"
-      ],
-      "confidence": 0.6564,
-      "severity": "high",
-      "status": "requires_manual_review",
-      "verdict": "pendiente",
-      "review_notes": ""
-    },
-    {
-      "id": "83A02637B0B9",
-      "microservice": "services/web",
-      "file": "services/web/src/sagas/communitySaga.ts",
-      "line": 96,
-      "problem": "Posible falsificación de solicitudes del lado del servidor (SSRF). Posible control de acceso insuficiente sobre un recurso o una función.",
-      "cwe": "CWE-918",
-      "owasp": [
-        "A01:2025"
-      ],
-      "api": [
-        "API7:2023"
-      ],
-      "confidence": 0.6507,
-      "severity": "high",
-      "status": "requires_manual_review",
-      "verdict": "pendiente",
-      "review_notes": ""
-    },
-    {
-      "id": "B62133AE047F",
-      "microservice": "services/web",
-      "file": "services/web/src/sagas/communitySaga.ts",
-      "line": 138,
-      "problem": "Posible control de acceso insuficiente sobre un recurso o una función. Posible falsificación de solicitudes del lado del servidor (SSRF).",
-      "cwe": "CWE-918",
-      "owasp": [
-        "A01:2025"
-      ],
-      "api": [
-        "API7:2023"
-      ],
-      "confidence": 0.6709,
-      "severity": "high",
-      "status": "requires_manual_review",
-      "verdict": "pendiente",
-      "review_notes": ""
-    },
-    {
-      "id": "353CD8B9A024",
-      "microservice": "services/web",
-      "file": "services/web/src/sagas/communitySaga.ts",
-      "line": 177,
-      "problem": "Posible control de acceso insuficiente sobre un recurso o una función. Posible falsificación de solicitudes del lado del servidor (SSRF).",
-      "cwe": "CWE-918",
-      "owasp": [
-        "A01:2025"
-      ],
-      "api": [
-        "API7:2023"
-      ],
-      "confidence": 0.6761,
-      "severity": "high",
-      "status": "requires_manual_review",
-      "verdict": "pendiente",
-      "review_notes": ""
-    },
-    {
-      "id": "C851BEB413D7",
-      "microservice": "services/web",
-      "file": "services/web/src/sagas/mechanicSaga.ts",
-      "line": 48,
-      "problem": "Posible falsificación de solicitudes del lado del servidor (SSRF). Posible control de acceso insuficiente sobre un recurso o una función.",
-      "cwe": "CWE-918",
-      "owasp": [
-        "A01:2025"
-      ],
-      "api": [
-        "API7:2023"
-      ],
-      "confidence": 0.593,
-      "severity": "high",
-      "status": "requires_manual_review",
-      "verdict": "pendiente",
-      "review_notes": ""
-    },
-    {
-      "id": "024F6510F13E",
-      "microservice": "services/web",
-      "file": "services/web/src/sagas/mechanicSaga.ts",
-      "line": 94,
-      "problem": "Posible falsificación de solicitudes del lado del servidor (SSRF). Posible control de acceso insuficiente sobre un recurso o una función.",
-      "cwe": "CWE-918",
-      "owasp": [
-        "A01:2025"
-      ],
-      "api": [
-        "API7:2023"
-      ],
-      "confidence": 0.593,
-      "severity": "high",
-      "status": "requires_manual_review",
-      "verdict": "pendiente",
-      "review_notes": ""
-    },
-    {
-      "id": "6335243C09C5",
-      "microservice": "services/web",
-      "file": "services/web/src/sagas/mechanicSaga.ts",
-      "line": 127,
-      "problem": "Posible falsificación de solicitudes del lado del servidor (SSRF). Posible control de acceso insuficiente sobre un recurso o una función.",
-      "cwe": "CWE-918",
-      "owasp": [
-        "A01:2025"
-      ],
-      "api": [
-        "API7:2023"
-      ],
-      "confidence": 0.7088,
-      "severity": "high",
-      "status": "requires_manual_review",
-      "verdict": "pendiente",
-      "review_notes": ""
-    },
-    {
-      "id": "6CBCD68126FC",
-      "microservice": "services/web",
-      "file": "services/web/src/sagas/mechanicSaga.ts",
-      "line": 165,
-      "problem": "Posible falsificación de solicitudes del lado del servidor (SSRF). Posible control de acceso insuficiente sobre un recurso o una función.",
-      "cwe": "CWE-918",
-      "owasp": [
-        "A01:2025"
-      ],
-      "api": [
-        "API7:2023"
-      ],
-      "confidence": 0.7197,
-      "severity": "high",
-      "status": "requires_manual_review",
-      "verdict": "pendiente",
-      "review_notes": ""
-    },
-    {
-      "id": "2049C31C1DAE",
-      "microservice": "services/web",
-      "file": "services/web/src/sagas/profileSaga.ts",
-      "line": 53,
-      "problem": "Posible control de acceso insuficiente sobre un recurso o una función. Posible falsificación de solicitudes del lado del servidor (SSRF).",
-      "cwe": "CWE-918",
-      "owasp": [
-        "A01:2025"
-      ],
-      "api": [
-        "API7:2023"
-      ],
-      "confidence": 0.8215,
-      "severity": "high",
-      "status": "requires_manual_review",
-      "verdict": "pendiente",
-      "review_notes": ""
-    },
-    {
-      "id": "25CDDE226A7C",
-      "microservice": "services/web",
-      "file": "services/web/src/sagas/profileSaga.ts",
-      "line": 96,
-      "problem": "Posible control de acceso insuficiente sobre un recurso o una función. Posible falsificación de solicitudes del lado del servidor (SSRF).",
-      "cwe": "CWE-918",
-      "owasp": [
-        "A01:2025"
-      ],
-      "api": [
-        "API7:2023"
-      ],
-      "confidence": 0.8215,
-      "severity": "high",
-      "status": "requires_manual_review",
-      "verdict": "pendiente",
-      "review_notes": ""
-    },
-    {
-      "id": "AFE245C76C51",
-      "microservice": "services/web",
-      "file": "services/web/src/sagas/profileSaga.ts",
-      "line": 140,
-      "problem": "Posible falsificación de solicitudes del lado del servidor (SSRF). Posible control de acceso insuficiente sobre un recurso o una función.",
-      "cwe": "CWE-918",
-      "owasp": [
-        "A01:2025"
-      ],
-      "api": [
-        "API7:2023"
-      ],
-      "confidence": 0.7168,
-      "severity": "high",
-      "status": "requires_manual_review",
-      "verdict": "pendiente",
-      "review_notes": ""
-    },
-    {
-      "id": "7149A58697BE",
-      "microservice": "services/web",
-      "file": "services/web/src/sagas/profileSaga.ts",
-      "line": 181,
-      "problem": "Posible control de acceso insuficiente sobre un recurso o una función. Posible falsificación de solicitudes del lado del servidor (SSRF).",
-      "cwe": "CWE-918",
-      "owasp": [
-        "A01:2025"
-      ],
-      "api": [
-        "API7:2023"
-      ],
-      "confidence": 0.6384,
-      "severity": "high",
-      "status": "requires_manual_review",
-      "verdict": "pendiente",
-      "review_notes": ""
-    },
-    {
-      "id": "5E18C32F994D",
-      "microservice": "services/web",
-      "file": "services/web/src/sagas/profileSaga.ts",
-      "line": 213,
-      "problem": "Posible control de acceso insuficiente sobre un recurso o una función. Posible falsificación de solicitudes del lado del servidor (SSRF).",
-      "cwe": "CWE-918",
-      "owasp": [
-        "A01:2025"
-      ],
-      "api": [
-        "API7:2023"
-      ],
-      "confidence": 0.6564,
-      "severity": "high",
-      "status": "requires_manual_review",
-      "verdict": "pendiente",
-      "review_notes": ""
-    },
-    {
-      "id": "863F9CA3F865",
-      "microservice": "services/web",
-      "file": "services/web/src/sagas/shopSaga.ts",
-      "line": 81,
-      "problem": "Posible falsificación de solicitudes del lado del servidor (SSRF). Posible control de acceso insuficiente sobre un recurso o una función.",
-      "cwe": "CWE-918",
-      "owasp": [
-        "A01:2025"
-      ],
-      "api": [
-        "API7:2023"
-      ],
-      "confidence": 0.6126,
-      "severity": "high",
-      "status": "requires_manual_review",
-      "verdict": "pendiente",
-      "review_notes": ""
-    },
-    {
-      "id": "ED6AFAA631FE",
-      "microservice": "services/web",
-      "file": "services/web/src/sagas/shopSaga.ts",
-      "line": 131,
-      "problem": "Posible falsificación de solicitudes del lado del servidor (SSRF). Posible control de acceso insuficiente sobre un recurso o una función.",
-      "cwe": "CWE-918",
-      "owasp": [
-        "A01:2025"
-      ],
-      "api": [
-        "API7:2023"
-      ],
-      "confidence": 0.675,
-      "severity": "high",
-      "status": "requires_manual_review",
-      "verdict": "pendiente",
-      "review_notes": ""
-    },
-    {
-      "id": "7A79E4BF8B6C",
-      "microservice": "services/web",
-      "file": "services/web/src/sagas/shopSaga.ts",
-      "line": 177,
-      "problem": "Posible falsificación de solicitudes del lado del servidor (SSRF). Posible control de acceso insuficiente sobre un recurso o una función.",
-      "cwe": "CWE-918",
-      "owasp": [
-        "A01:2025"
-      ],
-      "api": [
-        "API7:2023"
-      ],
-      "confidence": 0.6336,
-      "severity": "high",
-      "status": "requires_manual_review",
-      "verdict": "pendiente",
-      "review_notes": ""
-    },
-    {
-      "id": "C9E1EB9C0293",
-      "microservice": "services/web",
-      "file": "services/web/src/sagas/shopSaga.ts",
-      "line": 222,
-      "problem": "Posible falsificación de solicitudes del lado del servidor (SSRF). Posible control de acceso insuficiente sobre un recurso o una función.",
-      "cwe": "CWE-918",
-      "owasp": [
-        "A01:2025"
-      ],
-      "api": [
-        "API7:2023"
-      ],
-      "confidence": 0.6538,
-      "severity": "high",
-      "status": "requires_manual_review",
-      "verdict": "pendiente",
-      "review_notes": ""
-    },
-    {
-      "id": "A3388DA90CFC",
-      "microservice": "services/web",
-      "file": "services/web/src/sagas/shopSaga.ts",
-      "line": 263,
-      "problem": "Posible control de acceso insuficiente sobre un recurso o una función. Posible falsificación de solicitudes del lado del servidor (SSRF).",
-      "cwe": "CWE-918",
-      "owasp": [
-        "A01:2025"
-      ],
-      "api": [
-        "API7:2023"
-      ],
-      "confidence": 0.6473,
-      "severity": "high",
-      "status": "requires_manual_review",
-      "verdict": "pendiente",
-      "review_notes": ""
-    },
-    {
-      "id": "6D7DDBDE314A",
-      "microservice": "services/web",
-      "file": "services/web/src/sagas/shopSaga.ts",
-      "line": 304,
-      "problem": "Posible control de acceso insuficiente sobre un recurso o una función. Posible falsificación de solicitudes del lado del servidor (SSRF).",
-      "cwe": "CWE-918",
-      "owasp": [
-        "A01:2025"
-      ],
-      "api": [
-        "API7:2023"
-      ],
-      "confidence": 0.6423,
-      "severity": "high",
-      "status": "requires_manual_review",
-      "verdict": "pendiente",
-      "review_notes": ""
-    },
-    {
-      "id": "F57074AF1D98",
-      "microservice": "services/web",
-      "file": "services/web/src/sagas/shopSaga.ts",
-      "line": 319,
-      "problem": "Posible falsificación de solicitudes del lado del servidor (SSRF). Posible control de acceso insuficiente sobre un recurso o una función.",
-      "cwe": "CWE-918",
-      "owasp": [
-        "A01:2025"
-      ],
-      "api": [
-        "API7:2023"
-      ],
-      "confidence": 0.8139,
-      "severity": "high",
-      "status": "requires_manual_review",
-      "verdict": "pendiente",
-      "review_notes": ""
-    },
-    {
-      "id": "BB35A76BD84D",
-      "microservice": "services/web",
-      "file": "services/web/src/sagas/shopSaga.ts",
-      "line": 367,
-      "problem": "Posible falsificación de solicitudes del lado del servidor (SSRF). Posible control de acceso insuficiente sobre un recurso o una función.",
-      "cwe": "CWE-918",
-      "owasp": [
-        "A01:2025"
-      ],
-      "api": [
-        "API7:2023"
-      ],
-      "confidence": 0.6465,
-      "severity": "high",
-      "status": "requires_manual_review",
-      "verdict": "pendiente",
-      "review_notes": ""
-    },
-    {
-      "id": "83139E4177CA",
-      "microservice": "services/web",
-      "file": "services/web/src/sagas/shopSaga.ts",
-      "line": 406,
-      "problem": "Posible control de acceso insuficiente sobre un recurso o una función. Posible falsificación de solicitudes del lado del servidor (SSRF).",
-      "cwe": "CWE-918",
-      "owasp": [
-        "A01:2025"
-      ],
-      "api": [
-        "API7:2023"
-      ],
-      "confidence": 0.7016,
-      "severity": "high",
-      "status": "requires_manual_review",
-      "verdict": "pendiente",
-      "review_notes": ""
-    },
-    {
-      "id": "8B4DD34F0529",
-      "microservice": "services/web",
-      "file": "services/web/src/sagas/userSaga.ts",
-      "line": 59,
-      "problem": "Posible falsificación de solicitudes del lado del servidor (SSRF). Posible control de acceso insuficiente sobre un recurso o una función.",
-      "cwe": "CWE-918",
-      "owasp": [
-        "A01:2025"
-      ],
-      "api": [
-        "API7:2023"
-      ],
-      "confidence": 0.7738,
-      "severity": "high",
-      "status": "requires_manual_review",
-      "verdict": "pendiente",
-      "review_notes": ""
-    },
-    {
-      "id": "D5BB9E87ACD5",
-      "microservice": "services/web",
-      "file": "services/web/src/sagas/userSaga.ts",
-      "line": 98,
-      "problem": "Posible falsificación de solicitudes del lado del servidor (SSRF). Posible control de acceso insuficiente sobre un recurso o una función.",
-      "cwe": "CWE-918",
-      "owasp": [
-        "A01:2025"
-      ],
-      "api": [
-        "API7:2023"
-      ],
-      "confidence": 0.7213,
-      "severity": "high",
-      "status": "requires_manual_review",
-      "verdict": "pendiente",
-      "review_notes": ""
-    },
-    {
-      "id": "65D5C07443F4",
-      "microservice": "services/web",
-      "file": "services/web/src/sagas/userSaga.ts",
-      "line": 130,
-      "problem": "Posible control de acceso insuficiente sobre un recurso o una función. Posible falsificación de solicitudes del lado del servidor (SSRF).",
-      "cwe": "CWE-918",
-      "owasp": [
-        "A01:2025"
-      ],
-      "api": [
-        "API7:2023"
-      ],
-      "confidence": 0.6597,
-      "severity": "high",
-      "status": "requires_manual_review",
-      "verdict": "pendiente",
-      "review_notes": ""
-    },
-    {
-      "id": "851B3D5D1F6E",
-      "microservice": "services/web",
-      "file": "services/web/src/sagas/userSaga.ts",
-      "line": 172,
-      "problem": "Posible falsificación de solicitudes del lado del servidor (SSRF). Posible control de acceso insuficiente sobre un recurso o una función.",
-      "cwe": "CWE-918",
-      "owasp": [
-        "A01:2025"
-      ],
-      "api": [
-        "API7:2023"
-      ],
-      "confidence": 0.6994,
-      "severity": "high",
-      "status": "requires_manual_review",
-      "verdict": "pendiente",
-      "review_notes": ""
-    },
-    {
-      "id": "309F6D499C58",
-      "microservice": "services/web",
-      "file": "services/web/src/sagas/userSaga.ts",
-      "line": 192,
-      "problem": "Posible control de acceso insuficiente sobre un recurso o una función. Posible falsificación de solicitudes del lado del servidor (SSRF).",
-      "cwe": "CWE-918",
-      "owasp": [
-        "A01:2025"
-      ],
-      "api": [
-        "API7:2023"
-      ],
-      "confidence": 0.6597,
-      "severity": "high",
-      "status": "requires_manual_review",
-      "verdict": "pendiente",
-      "review_notes": ""
-    },
-    {
-      "id": "64E31F7024B0",
-      "microservice": "services/web",
-      "file": "services/web/src/sagas/userSaga.ts",
-      "line": 237,
-      "problem": "Posible control de acceso insuficiente sobre un recurso o una función. Posible falsificación de solicitudes del lado del servidor (SSRF).",
-      "cwe": "CWE-918",
-      "owasp": [
-        "A01:2025"
-      ],
-      "api": [
-        "API7:2023"
-      ],
-      "confidence": 0.7127,
-      "severity": "high",
-      "status": "requires_manual_review",
-      "verdict": "pendiente",
-      "review_notes": ""
-    },
-    {
-      "id": "4043E4C9B140",
-      "microservice": "services/web",
-      "file": "services/web/src/sagas/userSaga.ts",
-      "line": 278,
-      "problem": "Posible falsificación de solicitudes del lado del servidor (SSRF). Posible control de acceso insuficiente sobre un recurso o una función.",
-      "cwe": "CWE-918",
-      "owasp": [
-        "A01:2025"
-      ],
-      "api": [
-        "API7:2023"
-      ],
-      "confidence": 0.75,
-      "severity": "high",
-      "status": "requires_manual_review",
-      "verdict": "pendiente",
-      "review_notes": ""
-    },
-    {
-      "id": "82879BCD12B2",
-      "microservice": "services/web",
-      "file": "services/web/src/sagas/userSaga.ts",
-      "line": 316,
-      "problem": "Posible falsificación de solicitudes del lado del servidor (SSRF). Posible control de acceso insuficiente sobre un recurso o una función.",
-      "cwe": "CWE-918",
-      "owasp": [
-        "A01:2025"
-      ],
-      "api": [
-        "API7:2023"
-      ],
-      "confidence": 0.7259,
-      "severity": "high",
-      "status": "requires_manual_review",
-      "verdict": "pendiente",
-      "review_notes": ""
-    },
-    {
-      "id": "9463E268E804",
-      "microservice": "services/web",
-      "file": "services/web/src/sagas/userSaga.ts",
-      "line": 359,
-      "problem": "Posible control de acceso insuficiente sobre un recurso o una función. Posible falsificación de solicitudes del lado del servidor (SSRF).",
-      "cwe": "CWE-918",
-      "owasp": [
-        "A01:2025"
-      ],
-      "api": [
-        "API7:2023"
-      ],
-      "confidence": 0.7649,
-      "severity": "high",
-      "status": "requires_manual_review",
-      "verdict": "pendiente",
-      "review_notes": ""
-    },
-    {
-      "id": "2C7469743EEC",
-      "microservice": "services/web",
-      "file": "services/web/src/sagas/userSaga.ts",
-      "line": 403,
-      "problem": "Posible control de acceso insuficiente sobre un recurso o una función. Posible falsificación de solicitudes del lado del servidor (SSRF).",
-      "cwe": "CWE-918",
-      "owasp": [
-        "A01:2025"
-      ],
-      "api": [
-        "API7:2023"
-      ],
-      "confidence": 0.7297,
-      "severity": "high",
-      "status": "requires_manual_review",
-      "verdict": "pendiente",
-      "review_notes": ""
-    },
-    {
-      "id": "A429245CCD82",
-      "microservice": "services/web",
-      "file": "services/web/src/sagas/userSaga.ts",
-      "line": 443,
-      "problem": "Posible control de acceso insuficiente sobre un recurso o una función. Posible falsificación de solicitudes del lado del servidor (SSRF).",
-      "cwe": "CWE-918",
-      "owasp": [
-        "A01:2025"
-      ],
-      "api": [
-        "API7:2023"
-      ],
-      "confidence": 0.7766,
-      "severity": "high",
-      "status": "requires_manual_review",
-      "verdict": "pendiente",
-      "review_notes": ""
-    },
-    {
-      "id": "3AE72B8C0ECE",
-      "microservice": "services/web",
-      "file": "services/web/src/sagas/userSaga.ts",
-      "line": 485,
-      "problem": "Posible control de acceso insuficiente sobre un recurso o una función. Posible falsificación de solicitudes del lado del servidor (SSRF).",
-      "cwe": "CWE-918",
-      "owasp": [
-        "A01:2025"
-      ],
-      "api": [
-        "API7:2023"
-      ],
-      "confidence": 0.7606,
-      "severity": "high",
-      "status": "requires_manual_review",
-      "verdict": "pendiente",
-      "review_notes": ""
-    },
-    {
-      "id": "7C796A11C760",
-      "microservice": "services/web",
-      "file": "services/web/src/sagas/userSaga.ts",
-      "line": 525,
-      "problem": "Posible falsificación de solicitudes del lado del servidor (SSRF). Posible control de acceso insuficiente sobre un recurso o una función.",
-      "cwe": "CWE-918",
-      "owasp": [
-        "A01:2025"
-      ],
-      "api": [
-        "API7:2023"
-      ],
-      "confidence": 0.781,
-      "severity": "high",
-      "status": "requires_manual_review",
-      "verdict": "pendiente",
-      "review_notes": ""
-    },
-    {
-      "id": "AEFF5385E219",
-      "microservice": "services/web",
-      "file": "services/web/src/sagas/vehicleSaga.ts",
-      "line": 54,
-      "problem": "Posible control de acceso insuficiente sobre un recurso o una función. Posible falsificación de solicitudes del lado del servidor (SSRF).",
-      "cwe": "CWE-918",
-      "owasp": [
-        "A01:2025"
-      ],
-      "api": [
-        "API7:2023"
-      ],
-      "confidence": 0.6568,
-      "severity": "high",
-      "status": "requires_manual_review",
-      "verdict": "pendiente",
-      "review_notes": ""
-    },
-    {
-      "id": "A2FBAA31BAEC",
-      "microservice": "services/web",
-      "file": "services/web/src/sagas/vehicleSaga.ts",
-      "line": 90,
-      "problem": "Posible control de acceso insuficiente sobre un recurso o una función. Posible falsificación de solicitudes del lado del servidor (SSRF).",
-      "cwe": "CWE-918",
-      "owasp": [
-        "A01:2025"
-      ],
-      "api": [
-        "API7:2023"
-      ],
-      "confidence": 0.6568,
-      "severity": "high",
-      "status": "requires_manual_review",
-      "verdict": "pendiente",
-      "review_notes": ""
-    },
-    {
-      "id": "EEC428F7B87E",
-      "microservice": "services/web",
-      "file": "services/web/src/sagas/vehicleSaga.ts",
-      "line": 128,
-      "problem": "Posible control de acceso insuficiente sobre un recurso o una función. Posible falsificación de solicitudes del lado del servidor (SSRF).",
-      "cwe": "CWE-918",
-      "owasp": [
-        "A01:2025"
-      ],
-      "api": [
-        "API7:2023"
-      ],
-      "confidence": 0.6612,
-      "severity": "high",
-      "status": "requires_manual_review",
-      "verdict": "pendiente",
-      "review_notes": ""
-    },
-    {
-      "id": "D177D8D932C0",
-      "microservice": "services/web",
-      "file": "services/web/src/sagas/vehicleSaga.ts",
-      "line": 166,
-      "problem": "Posible control de acceso insuficiente sobre un recurso o una función. Posible falsificación de solicitudes del lado del servidor (SSRF).",
-      "cwe": "CWE-918",
-      "owasp": [
-        "A01:2025"
-      ],
-      "api": [
-        "API7:2023"
-      ],
-      "confidence": 0.6359,
-      "severity": "high",
-      "status": "requires_manual_review",
-      "verdict": "pendiente",
-      "review_notes": ""
-    },
-    {
-      "id": "8AA82E3DF14C",
-      "microservice": "services/web",
-      "file": "services/web/src/sagas/vehicleSaga.ts",
-      "line": 182,
-      "problem": "Posible falsificación de solicitudes del lado del servidor (SSRF). Posible control de acceso insuficiente sobre un recurso o una función.",
-      "cwe": "CWE-918",
-      "owasp": [
-        "A01:2025"
-      ],
-      "api": [
-        "API7:2023"
-      ],
-      "confidence": 0.7205,
-      "severity": "high",
-      "status": "requires_manual_review",
-      "verdict": "pendiente",
-      "review_notes": ""
-    },
-    {
-      "id": "C5C031216707",
-      "microservice": "services/web",
-      "file": "services/web/src/sagas/vehicleSaga.ts",
-      "line": 222,
-      "problem": "Posible control de acceso insuficiente sobre un recurso o una función. Posible falsificación de solicitudes del lado del servidor (SSRF).",
-      "cwe": "CWE-918",
-      "owasp": [
-        "A01:2025"
-      ],
-      "api": [
-        "API7:2023"
-      ],
-      "confidence": 0.6564,
-      "severity": "high",
-      "status": "requires_manual_review",
-      "verdict": "pendiente",
-      "review_notes": ""
-    },
-    {
-      "id": "520BCEA43C54",
-      "microservice": "services/web",
-      "file": "services/web/src/sagas/vehicleSaga.ts",
-      "line": 267,
-      "problem": "Posible control de acceso insuficiente sobre un recurso o una función. Posible falsificación de solicitudes del lado del servidor (SSRF).",
-      "cwe": "CWE-918",
-      "owasp": [
-        "A01:2025"
-      ],
-      "api": [
-        "API7:2023"
-      ],
-      "confidence": 0.779,
-      "severity": "high",
-      "status": "requires_manual_review",
-      "verdict": "pendiente",
-      "review_notes": ""
-    },
-    {
-      "id": "1670469A4E90",
-      "microservice": "services/web",
-      "file": "services/web/src/sagas/vehicleSaga.ts",
-      "line": 316,
-      "problem": "Posible falsificación de solicitudes del lado del servidor (SSRF). Posible control de acceso insuficiente sobre un recurso o una función.",
-      "cwe": "CWE-918",
-      "owasp": [
-        "A01:2025"
-      ],
-      "api": [
-        "API7:2023"
-      ],
-      "confidence": 0.6513,
-      "severity": "high",
-      "status": "requires_manual_review",
-      "verdict": "pendiente",
-      "review_notes": ""
-    },
-    {
-      "id": "7F4ECC79B575",
-      "microservice": "services/web",
-      "file": "services/web/src/sagas/vehicleSaga.ts",
-      "line": 362,
-      "problem": "Posible falsificación de solicitudes del lado del servidor (SSRF). Posible control de acceso insuficiente sobre un recurso o una función.",
-      "cwe": "CWE-918",
-      "owasp": [
-        "A01:2025"
-      ],
-      "api": [
-        "API7:2023"
-      ],
-      "confidence": 0.593,
-      "severity": "high",
-      "status": "requires_manual_review",
-      "verdict": "pendiente",
-      "review_notes": ""
-    },
-    {
-      "id": "74151756C634",
-      "microservice": "services/web",
-      "file": "services/web/src/sagas/vehicleSaga.ts",
-      "line": 405,
-      "problem": "Posible control de acceso insuficiente sobre un recurso o una función. Posible falsificación de solicitudes del lado del servidor (SSRF).",
-      "cwe": "CWE-918",
-      "owasp": [
-        "A01:2025"
-      ],
-      "api": [
-        "API7:2023"
-      ],
-      "confidence": 0.7066,
-      "severity": "high",
-      "status": "requires_manual_review",
-      "verdict": "pendiente",
-      "review_notes": ""
-    },
-    {
-      "id": "0771C2421396",
+      "id": "E8C20D21657A",
       "microservice": "services/workshop",
-      "file": "services/workshop/core/management/commands/seed_database.py",
-      "line": 82,
-      "problem": "Posible inyección de datos no confiables en consultas, comandos o plantillas.",
-      "cwe": "CWE-89",
+      "file": "services/workshop/utils/messages.py",
+      "line": 22,
+      "problem": "Posible autenticación incorrecta o verificación débil de tokens. Posible fallo de autenticación o de verificación de identidad.",
+      "cwe": "CWE-798",
       "owasp": [
-        "A05:2025"
-      ],
-      "api": [],
-      "confidence": 0.6131,
-      "severity": "high",
-      "status": "requires_manual_review",
-      "verdict": "pendiente",
-      "review_notes": ""
-    },
-    {
-      "id": "F74775660EE1",
-      "microservice": "services/workshop",
-      "file": "services/workshop/core/management/commands/seed_database.py",
-      "line": 120,
-      "problem": "Posible inyección de datos no confiables en consultas, comandos o plantillas.",
-      "cwe": "CWE-89",
-      "owasp": [
-        "A05:2025"
-      ],
-      "api": [],
-      "confidence": 0.7015,
-      "severity": "high",
-      "status": "requires_manual_review",
-      "verdict": "pendiente",
-      "review_notes": ""
-    },
-    {
-      "id": "3332DED347CB",
-      "microservice": "services/workshop",
-      "file": "services/workshop/core/management/commands/seed_database.py",
-      "line": 220,
-      "problem": "Posible consumo inseguro de APIs o servicios de terceros. Posible criptografía débil o gestión insegura de secretos.",
-      "cwe": "CWE-295",
-      "owasp": [
-        "A04:2025"
+        "A07:2025"
       ],
       "api": [
-        "API10:2023"
+        "API2:2023"
       ],
-      "confidence": 0.8416,
+      "confidence": 0.7758,
       "severity": "high",
-      "status": "requires_manual_review",
-      "verdict": "pendiente",
-      "review_notes": ""
-    },
-    {
-      "id": "7B71C3826785",
-      "microservice": "services/workshop",
-      "file": "services/workshop/crapi/apps.py",
-      "line": 76,
-      "problem": "Posible inyección de datos no confiables en consultas, comandos o plantillas.",
-      "cwe": "CWE-89",
-      "owasp": [
-        "A05:2025"
-      ],
-      "api": [],
-      "confidence": 0.6131,
-      "severity": "high",
-      "status": "requires_manual_review",
-      "verdict": "pendiente",
-      "review_notes": ""
-    },
-    {
-      "id": "6161CD24D3AF",
-      "microservice": "services/workshop",
-      "file": "services/workshop/crapi/apps.py",
-      "line": 114,
-      "problem": "Posible inyección de datos no confiables en consultas, comandos o plantillas.",
-      "cwe": "CWE-89",
-      "owasp": [
-        "A05:2025"
-      ],
-      "api": [],
-      "confidence": 0.7015,
-      "severity": "high",
-      "status": "requires_manual_review",
-      "verdict": "pendiente",
-      "review_notes": ""
-    },
-    {
-      "id": "EEF615978ED4",
-      "microservice": "services/workshop",
-      "file": "services/workshop/crapi/mechanic/views.py",
-      "line": 428,
-      "problem": "Ruta/archivo construido con datos variables",
-      "cwe": "CWE-22",
-      "owasp": [],
-      "api": [],
-      "confidence": 0.7472,
-      "severity": "low",
-      "status": "unclassified_review_required",
-      "verdict": "pendiente",
-      "review_notes": ""
-    },
-    {
-      "id": "85527FB28B82",
-      "microservice": "services/workshop",
-      "file": "services/workshop/crapi/merchant/views.py",
-      "line": 87,
-      "problem": "Posible falsificación de solicitudes del lado del servidor (SSRF). Posible control de acceso insuficiente sobre un recurso o una función.",
-      "cwe": "CWE-918",
-      "owasp": [
-        "A01:2025"
-      ],
-      "api": [
-        "API7:2023"
-      ],
-      "confidence": 0.6576,
-      "severity": "high",
-      "status": "requires_manual_review",
-      "verdict": "pendiente",
-      "review_notes": ""
-    },
-    {
-      "id": "D24F954F8A49",
-      "microservice": "services/workshop",
-      "file": "services/workshop/crapi/merchant/views.py",
-      "line": 91,
-      "problem": "Posible consumo inseguro de APIs o servicios de terceros. Posible criptografía débil o gestión insegura de secretos.",
-      "cwe": "CWE-295",
-      "owasp": [
-        "A04:2025"
-      ],
-      "api": [
-        "API10:2023"
-      ],
-      "confidence": 0.7891,
-      "severity": "high",
-      "status": "requires_manual_review",
-      "verdict": "pendiente",
-      "review_notes": ""
-    },
-    {
-      "id": "A24D8691C821",
-      "microservice": "services/workshop",
-      "file": "services/workshop/crapi/shop/views.py",
-      "line": 148,
-      "problem": "Posible consumo inseguro de APIs o servicios de terceros. Posible criptografía débil o gestión insegura de secretos.",
-      "cwe": "CWE-295",
-      "owasp": [
-        "A04:2025"
-      ],
-      "api": [
-        "API10:2023"
-      ],
-      "confidence": 0.7586,
-      "severity": "high",
-      "status": "requires_manual_review",
-      "verdict": "pendiente",
-      "review_notes": ""
-    },
-    {
-      "id": "18B36654D5F3",
-      "microservice": "services/workshop",
-      "file": "services/workshop/crapi/user/tests.py",
-      "line": 81,
-      "problem": "Posible inyección de datos no confiables en consultas, comandos o plantillas.",
-      "cwe": "CWE-89",
-      "owasp": [
-        "A05:2025"
-      ],
-      "api": [],
-      "confidence": 0.6131,
-      "severity": "high",
-      "status": "requires_manual_review",
-      "verdict": "pendiente",
-      "review_notes": ""
-    },
-    {
-      "id": "9C620DD08893",
-      "microservice": "services/workshop",
-      "file": "services/workshop/crapi_site/settings.py",
-      "line": 62,
-      "problem": "Posible configuración insegura en código, servicio o contenedor. Posible configuración de seguridad incorrecta en la API.",
-      "cwe": "CWE-16",
-      "owasp": [
-        "A02:2025"
-      ],
-      "api": [
-        "API8:2023"
-      ],
-      "confidence": 0.8345,
-      "severity": "medium",
       "status": "requires_manual_review",
       "verdict": "pendiente",
       "review_notes": ""
@@ -1608,7 +58,7 @@
       "cwe": "CWE-918",
       "owasp": [],
       "api": [],
-      "confidence": 0.8129,
+      "confidence": 0.8553,
       "severity": "low",
       "status": "unclassified_review_required",
       "verdict": "pendiente",
@@ -1627,18 +77,950 @@
       "api": [
         "API10:2023"
       ],
-      "confidence": 0.7951,
+      "confidence": 0.8522,
       "severity": "high",
       "status": "requires_manual_review",
       "verdict": "pendiente",
       "review_notes": ""
     },
     {
-      "id": "5F6C63FD2CD1",
+      "id": "A553D361977A",
       "microservice": "services/workshop",
-      "file": "services/workshop/utils/messages.py",
-      "line": 22,
-      "problem": "Posible fallo de autenticación o de verificación de identidad. Posible autenticación incorrecta o verificación débil de tokens.",
+      "file": "services/workshop/crapi_site/settings.py",
+      "line": 62,
+      "problem": "Posible configuración de seguridad incorrecta en la API. Posible configuración insegura en código, servicio o contenedor.",
+      "cwe": "CWE-16",
+      "owasp": [
+        "A02:2025"
+      ],
+      "api": [
+        "API8:2023"
+      ],
+      "confidence": 0.9573,
+      "severity": "medium",
+      "status": "requires_manual_review",
+      "verdict": "pendiente",
+      "review_notes": ""
+    },
+    {
+      "id": "7B71C3826785",
+      "microservice": "services/workshop",
+      "file": "services/workshop/crapi/apps.py",
+      "line": 76,
+      "problem": "Posible inyección de datos no confiables en consultas, comandos o plantillas.",
+      "cwe": "CWE-89",
+      "owasp": [
+        "A05:2025"
+      ],
+      "api": [],
+      "confidence": 0.7265,
+      "severity": "high",
+      "status": "requires_manual_review",
+      "verdict": "pendiente",
+      "review_notes": ""
+    },
+    {
+      "id": "6161CD24D3AF",
+      "microservice": "services/workshop",
+      "file": "services/workshop/crapi/apps.py",
+      "line": 114,
+      "problem": "Posible inyección de datos no confiables en consultas, comandos o plantillas.",
+      "cwe": "CWE-89",
+      "owasp": [
+        "A05:2025"
+      ],
+      "api": [],
+      "confidence": 0.8741,
+      "severity": "high",
+      "status": "requires_manual_review",
+      "verdict": "pendiente",
+      "review_notes": ""
+    },
+    {
+      "id": "18B36654D5F3",
+      "microservice": "services/workshop",
+      "file": "services/workshop/crapi/user/tests.py",
+      "line": 81,
+      "problem": "Posible inyección de datos no confiables en consultas, comandos o plantillas.",
+      "cwe": "CWE-89",
+      "owasp": [
+        "A05:2025"
+      ],
+      "api": [],
+      "confidence": 0.7265,
+      "severity": "high",
+      "status": "requires_manual_review",
+      "verdict": "pendiente",
+      "review_notes": ""
+    },
+    {
+      "id": "A24D8691C821",
+      "microservice": "services/workshop",
+      "file": "services/workshop/crapi/shop/views.py",
+      "line": 148,
+      "problem": "Posible consumo inseguro de APIs o servicios de terceros. Posible criptografía débil o gestión insegura de secretos.",
+      "cwe": "CWE-295",
+      "owasp": [
+        "A04:2025"
+      ],
+      "api": [
+        "API10:2023"
+      ],
+      "confidence": 0.7475,
+      "severity": "high",
+      "status": "requires_manual_review",
+      "verdict": "pendiente",
+      "review_notes": ""
+    },
+    {
+      "id": "85527FB28B82",
+      "microservice": "services/workshop",
+      "file": "services/workshop/crapi/merchant/views.py",
+      "line": 87,
+      "problem": "Posible falsificación de solicitudes del lado del servidor (SSRF). Posible control de acceso insuficiente sobre un recurso o una función.",
+      "cwe": "CWE-918",
+      "owasp": [
+        "A01:2025"
+      ],
+      "api": [
+        "API7:2023"
+      ],
+      "confidence": 0.6602,
+      "severity": "high",
+      "status": "requires_manual_review",
+      "verdict": "pendiente",
+      "review_notes": ""
+    },
+    {
+      "id": "D24F954F8A49",
+      "microservice": "services/workshop",
+      "file": "services/workshop/crapi/merchant/views.py",
+      "line": 91,
+      "problem": "Posible consumo inseguro de APIs o servicios de terceros. Posible criptografía débil o gestión insegura de secretos.",
+      "cwe": "CWE-295",
+      "owasp": [
+        "A04:2025"
+      ],
+      "api": [
+        "API10:2023"
+      ],
+      "confidence": 0.8836,
+      "severity": "high",
+      "status": "requires_manual_review",
+      "verdict": "pendiente",
+      "review_notes": ""
+    },
+    {
+      "id": "EEF615978ED4",
+      "microservice": "services/workshop",
+      "file": "services/workshop/crapi/mechanic/views.py",
+      "line": 428,
+      "problem": "Ruta/archivo construido con datos variables",
+      "cwe": "CWE-22",
+      "owasp": [],
+      "api": [],
+      "confidence": 0.8175,
+      "severity": "low",
+      "status": "unclassified_review_required",
+      "verdict": "pendiente",
+      "review_notes": ""
+    },
+    {
+      "id": "0771C2421396",
+      "microservice": "services/workshop",
+      "file": "services/workshop/core/management/commands/seed_database.py",
+      "line": 82,
+      "problem": "Posible inyección de datos no confiables en consultas, comandos o plantillas.",
+      "cwe": "CWE-89",
+      "owasp": [
+        "A05:2025"
+      ],
+      "api": [],
+      "confidence": 0.7265,
+      "severity": "high",
+      "status": "requires_manual_review",
+      "verdict": "pendiente",
+      "review_notes": ""
+    },
+    {
+      "id": "F74775660EE1",
+      "microservice": "services/workshop",
+      "file": "services/workshop/core/management/commands/seed_database.py",
+      "line": 120,
+      "problem": "Posible inyección de datos no confiables en consultas, comandos o plantillas.",
+      "cwe": "CWE-89",
+      "owasp": [
+        "A05:2025"
+      ],
+      "api": [],
+      "confidence": 0.8741,
+      "severity": "high",
+      "status": "requires_manual_review",
+      "verdict": "pendiente",
+      "review_notes": ""
+    },
+    {
+      "id": "3332DED347CB",
+      "microservice": "services/workshop",
+      "file": "services/workshop/core/management/commands/seed_database.py",
+      "line": 220,
+      "problem": "Posible consumo inseguro de APIs o servicios de terceros. Posible criptografía débil o gestión insegura de secretos.",
+      "cwe": "CWE-295",
+      "owasp": [
+        "A04:2025"
+      ],
+      "api": [
+        "API10:2023"
+      ],
+      "confidence": 0.9854,
+      "severity": "high",
+      "status": "requires_manual_review",
+      "verdict": "pendiente",
+      "review_notes": ""
+    },
+    {
+      "id": "B9317492380E",
+      "microservice": "services/web",
+      "file": "services/web/src/serviceWorker.js",
+      "line": 118,
+      "problem": "Posible control de acceso insuficiente sobre un recurso o una función. Posible falsificación de solicitudes del lado del servidor (SSRF).",
+      "cwe": "CWE-918",
+      "owasp": [
+        "A01:2025"
+      ],
+      "api": [
+        "API7:2023"
+      ],
+      "confidence": 0.8979,
+      "severity": "high",
+      "status": "requires_manual_review",
+      "verdict": "fp",
+      "review_notes": "fetch del service worker con URL fija del propio sitio"
+    },
+    {
+      "id": "AEFF5385E219",
+      "microservice": "services/web",
+      "file": "services/web/src/sagas/vehicleSaga.ts",
+      "line": 54,
+      "problem": "Posible control de acceso insuficiente sobre un recurso o una función. Posible falsificación de solicitudes del lado del servidor (SSRF).",
+      "cwe": "CWE-918",
+      "owasp": [
+        "A01:2025"
+      ],
+      "api": [
+        "API7:2023"
+      ],
+      "confidence": 0.5696,
+      "severity": "high",
+      "status": "requires_manual_review",
+      "verdict": "pendiente",
+      "review_notes": ""
+    },
+    {
+      "id": "A2FBAA31BAEC",
+      "microservice": "services/web",
+      "file": "services/web/src/sagas/vehicleSaga.ts",
+      "line": 90,
+      "problem": "Posible control de acceso insuficiente sobre un recurso o una función. Posible falsificación de solicitudes del lado del servidor (SSRF).",
+      "cwe": "CWE-918",
+      "owasp": [
+        "A01:2025"
+      ],
+      "api": [
+        "API7:2023"
+      ],
+      "confidence": 0.5696,
+      "severity": "high",
+      "status": "requires_manual_review",
+      "verdict": "pendiente",
+      "review_notes": ""
+    },
+    {
+      "id": "D177D8D932C0",
+      "microservice": "services/web",
+      "file": "services/web/src/sagas/vehicleSaga.ts",
+      "line": 166,
+      "problem": "Posible control de acceso insuficiente sobre un recurso o una función. Posible falsificación de solicitudes del lado del servidor (SSRF).",
+      "cwe": "CWE-918",
+      "owasp": [
+        "A01:2025"
+      ],
+      "api": [
+        "API7:2023"
+      ],
+      "confidence": 0.5584,
+      "severity": "high",
+      "status": "requires_manual_review",
+      "verdict": "pendiente",
+      "review_notes": ""
+    },
+    {
+      "id": "8AA82E3DF14C",
+      "microservice": "services/web",
+      "file": "services/web/src/sagas/vehicleSaga.ts",
+      "line": 182,
+      "problem": "Posible falsificación de solicitudes del lado del servidor (SSRF). Posible control de acceso insuficiente sobre un recurso o una función.",
+      "cwe": "CWE-918",
+      "owasp": [
+        "A01:2025"
+      ],
+      "api": [
+        "API7:2023"
+      ],
+      "confidence": 0.7765,
+      "severity": "high",
+      "status": "requires_manual_review",
+      "verdict": "pendiente",
+      "review_notes": ""
+    },
+    {
+      "id": "D2E81B4ABACC",
+      "microservice": "services/web",
+      "file": "services/web/src/sagas/vehicleSaga.ts",
+      "line": 222,
+      "problem": "Posible falsificación de solicitudes del lado del servidor (SSRF). Posible control de acceso insuficiente sobre un recurso o una función.",
+      "cwe": "CWE-918",
+      "owasp": [
+        "A01:2025"
+      ],
+      "api": [
+        "API7:2023"
+      ],
+      "confidence": 0.5865,
+      "severity": "high",
+      "status": "requires_manual_review",
+      "verdict": "pendiente",
+      "review_notes": ""
+    },
+    {
+      "id": "520BCEA43C54",
+      "microservice": "services/web",
+      "file": "services/web/src/sagas/vehicleSaga.ts",
+      "line": 267,
+      "problem": "Posible control de acceso insuficiente sobre un recurso o una función. Posible falsificación de solicitudes del lado del servidor (SSRF).",
+      "cwe": "CWE-918",
+      "owasp": [
+        "A01:2025"
+      ],
+      "api": [
+        "API7:2023"
+      ],
+      "confidence": 0.7847,
+      "severity": "high",
+      "status": "requires_manual_review",
+      "verdict": "pendiente",
+      "review_notes": ""
+    },
+    {
+      "id": "1670469A4E90",
+      "microservice": "services/web",
+      "file": "services/web/src/sagas/vehicleSaga.ts",
+      "line": 316,
+      "problem": "Posible falsificación de solicitudes del lado del servidor (SSRF). Posible control de acceso insuficiente sobre un recurso o una función.",
+      "cwe": "CWE-918",
+      "owasp": [
+        "A01:2025"
+      ],
+      "api": [
+        "API7:2023"
+      ],
+      "confidence": 0.5732,
+      "severity": "high",
+      "status": "requires_manual_review",
+      "verdict": "pendiente",
+      "review_notes": ""
+    },
+    {
+      "id": "FD248F10BF00",
+      "microservice": "services/web",
+      "file": "services/web/src/sagas/vehicleSaga.ts",
+      "line": 405,
+      "problem": "Posible falsificación de solicitudes del lado del servidor (SSRF). Posible control de acceso insuficiente sobre un recurso o una función.",
+      "cwe": "CWE-918",
+      "owasp": [
+        "A01:2025"
+      ],
+      "api": [
+        "API7:2023"
+      ],
+      "confidence": 0.7377,
+      "severity": "high",
+      "status": "requires_manual_review",
+      "verdict": "pendiente",
+      "review_notes": ""
+    },
+    {
+      "id": "8B4DD34F0529",
+      "microservice": "services/web",
+      "file": "services/web/src/sagas/userSaga.ts",
+      "line": 59,
+      "problem": "Posible falsificación de solicitudes del lado del servidor (SSRF). Posible control de acceso insuficiente sobre un recurso o una función.",
+      "cwe": "CWE-918",
+      "owasp": [
+        "A01:2025"
+      ],
+      "api": [
+        "API7:2023"
+      ],
+      "confidence": 0.6946,
+      "severity": "high",
+      "status": "requires_manual_review",
+      "verdict": "pendiente",
+      "review_notes": ""
+    },
+    {
+      "id": "D5BB9E87ACD5",
+      "microservice": "services/web",
+      "file": "services/web/src/sagas/userSaga.ts",
+      "line": 98,
+      "problem": "Posible falsificación de solicitudes del lado del servidor (SSRF). Posible control de acceso insuficiente sobre un recurso o una función.",
+      "cwe": "CWE-918",
+      "owasp": [
+        "A01:2025"
+      ],
+      "api": [
+        "API7:2023"
+      ],
+      "confidence": 0.6042,
+      "severity": "high",
+      "status": "requires_manual_review",
+      "verdict": "pendiente",
+      "review_notes": ""
+    },
+    {
+      "id": "22802E92F34E",
+      "microservice": "services/web",
+      "file": "services/web/src/sagas/userSaga.ts",
+      "line": 130,
+      "problem": "Posible falsificación de solicitudes del lado del servidor (SSRF). Posible control de acceso insuficiente sobre un recurso o una función.",
+      "cwe": "CWE-918",
+      "owasp": [
+        "A01:2025"
+      ],
+      "api": [
+        "API7:2023"
+      ],
+      "confidence": 0.6619,
+      "severity": "high",
+      "status": "requires_manual_review",
+      "verdict": "pendiente",
+      "review_notes": ""
+    },
+    {
+      "id": "851B3D5D1F6E",
+      "microservice": "services/web",
+      "file": "services/web/src/sagas/userSaga.ts",
+      "line": 172,
+      "problem": "Posible falsificación de solicitudes del lado del servidor (SSRF). Posible control de acceso insuficiente sobre un recurso o una función.",
+      "cwe": "CWE-918",
+      "owasp": [
+        "A01:2025"
+      ],
+      "api": [
+        "API7:2023"
+      ],
+      "confidence": 0.5896,
+      "severity": "high",
+      "status": "requires_manual_review",
+      "verdict": "pendiente",
+      "review_notes": ""
+    },
+    {
+      "id": "78FBEC8E7EF4",
+      "microservice": "services/web",
+      "file": "services/web/src/sagas/userSaga.ts",
+      "line": 192,
+      "problem": "Posible falsificación de solicitudes del lado del servidor (SSRF). Posible control de acceso insuficiente sobre un recurso o una función.",
+      "cwe": "CWE-918",
+      "owasp": [
+        "A01:2025"
+      ],
+      "api": [
+        "API7:2023"
+      ],
+      "confidence": 0.6619,
+      "severity": "high",
+      "status": "requires_manual_review",
+      "verdict": "pendiente",
+      "review_notes": ""
+    },
+    {
+      "id": "19348572A6B2",
+      "microservice": "services/web",
+      "file": "services/web/src/sagas/userSaga.ts",
+      "line": 237,
+      "problem": "Posible falsificación de solicitudes del lado del servidor (SSRF). Posible control de acceso insuficiente sobre un recurso o una función.",
+      "cwe": "CWE-918",
+      "owasp": [
+        "A01:2025"
+      ],
+      "api": [
+        "API7:2023"
+      ],
+      "confidence": 0.6908,
+      "severity": "high",
+      "status": "requires_manual_review",
+      "verdict": "pendiente",
+      "review_notes": ""
+    },
+    {
+      "id": "4043E4C9B140",
+      "microservice": "services/web",
+      "file": "services/web/src/sagas/userSaga.ts",
+      "line": 278,
+      "problem": "Posible falsificación de solicitudes del lado del servidor (SSRF). Posible control de acceso insuficiente sobre un recurso o una función.",
+      "cwe": "CWE-918",
+      "owasp": [
+        "A01:2025"
+      ],
+      "api": [
+        "API7:2023"
+      ],
+      "confidence": 0.6988,
+      "severity": "high",
+      "status": "requires_manual_review",
+      "verdict": "pendiente",
+      "review_notes": ""
+    },
+    {
+      "id": "82879BCD12B2",
+      "microservice": "services/web",
+      "file": "services/web/src/sagas/userSaga.ts",
+      "line": 316,
+      "problem": "Posible falsificación de solicitudes del lado del servidor (SSRF). Posible control de acceso insuficiente sobre un recurso o una función.",
+      "cwe": "CWE-918",
+      "owasp": [
+        "A01:2025"
+      ],
+      "api": [
+        "API7:2023"
+      ],
+      "confidence": 0.613,
+      "severity": "high",
+      "status": "requires_manual_review",
+      "verdict": "pendiente",
+      "review_notes": ""
+    },
+    {
+      "id": "C866E530F944",
+      "microservice": "services/web",
+      "file": "services/web/src/sagas/userSaga.ts",
+      "line": 359,
+      "problem": "Posible falsificación de solicitudes del lado del servidor (SSRF). Posible control de acceso insuficiente sobre un recurso o una función.",
+      "cwe": "CWE-918",
+      "owasp": [
+        "A01:2025"
+      ],
+      "api": [
+        "API7:2023"
+      ],
+      "confidence": 0.7749,
+      "severity": "high",
+      "status": "requires_manual_review",
+      "verdict": "pendiente",
+      "review_notes": ""
+    },
+    {
+      "id": "19515DCC1FA8",
+      "microservice": "services/web",
+      "file": "services/web/src/sagas/userSaga.ts",
+      "line": 403,
+      "problem": "Posible falsificación de solicitudes del lado del servidor (SSRF). Posible control de acceso insuficiente sobre un recurso o una función.",
+      "cwe": "CWE-918",
+      "owasp": [
+        "A01:2025"
+      ],
+      "api": [
+        "API7:2023"
+      ],
+      "confidence": 0.7467,
+      "severity": "high",
+      "status": "requires_manual_review",
+      "verdict": "pendiente",
+      "review_notes": ""
+    },
+    {
+      "id": "416358D429A1",
+      "microservice": "services/web",
+      "file": "services/web/src/sagas/userSaga.ts",
+      "line": 443,
+      "problem": "Posible falsificación de solicitudes del lado del servidor (SSRF). Posible control de acceso insuficiente sobre un recurso o una función.",
+      "cwe": "CWE-918",
+      "owasp": [
+        "A01:2025"
+      ],
+      "api": [
+        "API7:2023"
+      ],
+      "confidence": 0.8201,
+      "severity": "high",
+      "status": "requires_manual_review",
+      "verdict": "pendiente",
+      "review_notes": ""
+    },
+    {
+      "id": "781A3F312D1E",
+      "microservice": "services/web",
+      "file": "services/web/src/sagas/userSaga.ts",
+      "line": 485,
+      "problem": "Posible falsificación de solicitudes del lado del servidor (SSRF). Posible control de acceso insuficiente sobre un recurso o una función.",
+      "cwe": "CWE-918",
+      "owasp": [
+        "A01:2025"
+      ],
+      "api": [
+        "API7:2023"
+      ],
+      "confidence": 0.7504,
+      "severity": "high",
+      "status": "requires_manual_review",
+      "verdict": "pendiente",
+      "review_notes": ""
+    },
+    {
+      "id": "7C796A11C760",
+      "microservice": "services/web",
+      "file": "services/web/src/sagas/userSaga.ts",
+      "line": 525,
+      "problem": "Posible falsificación de solicitudes del lado del servidor (SSRF). Posible control de acceso insuficiente sobre un recurso o una función.",
+      "cwe": "CWE-918",
+      "owasp": [
+        "A01:2025"
+      ],
+      "api": [
+        "API7:2023"
+      ],
+      "confidence": 0.7859,
+      "severity": "high",
+      "status": "requires_manual_review",
+      "verdict": "pendiente",
+      "review_notes": ""
+    },
+    {
+      "id": "C9E1EB9C0293",
+      "microservice": "services/web",
+      "file": "services/web/src/sagas/shopSaga.ts",
+      "line": 222,
+      "problem": "Posible falsificación de solicitudes del lado del servidor (SSRF). Posible control de acceso insuficiente sobre un recurso o una función.",
+      "cwe": "CWE-918",
+      "owasp": [
+        "A01:2025"
+      ],
+      "api": [
+        "API7:2023"
+      ],
+      "confidence": 0.5539,
+      "severity": "high",
+      "status": "requires_manual_review",
+      "verdict": "pendiente",
+      "review_notes": ""
+    },
+    {
+      "id": "A3388DA90CFC",
+      "microservice": "services/web",
+      "file": "services/web/src/sagas/shopSaga.ts",
+      "line": 263,
+      "problem": "Posible control de acceso insuficiente sobre un recurso o una función. Posible falsificación de solicitudes del lado del servidor (SSRF).",
+      "cwe": "CWE-918",
+      "owasp": [
+        "A01:2025"
+      ],
+      "api": [
+        "API7:2023"
+      ],
+      "confidence": 0.5938,
+      "severity": "high",
+      "status": "requires_manual_review",
+      "verdict": "pendiente",
+      "review_notes": ""
+    },
+    {
+      "id": "6D7DDBDE314A",
+      "microservice": "services/web",
+      "file": "services/web/src/sagas/shopSaga.ts",
+      "line": 304,
+      "problem": "Posible control de acceso insuficiente sobre un recurso o una función. Posible falsificación de solicitudes del lado del servidor (SSRF).",
+      "cwe": "CWE-918",
+      "owasp": [
+        "A01:2025"
+      ],
+      "api": [
+        "API7:2023"
+      ],
+      "confidence": 0.5589,
+      "severity": "high",
+      "status": "requires_manual_review",
+      "verdict": "pendiente",
+      "review_notes": ""
+    },
+    {
+      "id": "F57074AF1D98",
+      "microservice": "services/web",
+      "file": "services/web/src/sagas/shopSaga.ts",
+      "line": 319,
+      "problem": "Posible falsificación de solicitudes del lado del servidor (SSRF). Posible control de acceso insuficiente sobre un recurso o una función.",
+      "cwe": "CWE-918",
+      "owasp": [
+        "A01:2025"
+      ],
+      "api": [
+        "API7:2023"
+      ],
+      "confidence": 0.9144,
+      "severity": "high",
+      "status": "requires_manual_review",
+      "verdict": "pendiente",
+      "review_notes": ""
+    },
+    {
+      "id": "1E9DE6DC69F7",
+      "microservice": "services/web",
+      "file": "services/web/src/sagas/shopSaga.ts",
+      "line": 406,
+      "problem": "Posible falsificación de solicitudes del lado del servidor (SSRF). Posible control de acceso insuficiente sobre un recurso o una función.",
+      "cwe": "CWE-918",
+      "owasp": [
+        "A01:2025"
+      ],
+      "api": [
+        "API7:2023"
+      ],
+      "confidence": 0.6149,
+      "severity": "high",
+      "status": "requires_manual_review",
+      "verdict": "pendiente",
+      "review_notes": ""
+    },
+    {
+      "id": "2049C31C1DAE",
+      "microservice": "services/web",
+      "file": "services/web/src/sagas/profileSaga.ts",
+      "line": 53,
+      "problem": "Posible control de acceso insuficiente sobre un recurso o una función. Posible falsificación de solicitudes del lado del servidor (SSRF).",
+      "cwe": "CWE-918",
+      "owasp": [
+        "A01:2025"
+      ],
+      "api": [
+        "API7:2023"
+      ],
+      "confidence": 0.8773,
+      "severity": "high",
+      "status": "requires_manual_review",
+      "verdict": "pendiente",
+      "review_notes": ""
+    },
+    {
+      "id": "25CDDE226A7C",
+      "microservice": "services/web",
+      "file": "services/web/src/sagas/profileSaga.ts",
+      "line": 96,
+      "problem": "Posible control de acceso insuficiente sobre un recurso o una función. Posible falsificación de solicitudes del lado del servidor (SSRF).",
+      "cwe": "CWE-918",
+      "owasp": [
+        "A01:2025"
+      ],
+      "api": [
+        "API7:2023"
+      ],
+      "confidence": 0.8773,
+      "severity": "high",
+      "status": "requires_manual_review",
+      "verdict": "pendiente",
+      "review_notes": ""
+    },
+    {
+      "id": "AFE245C76C51",
+      "microservice": "services/web",
+      "file": "services/web/src/sagas/profileSaga.ts",
+      "line": 140,
+      "problem": "Posible falsificación de solicitudes del lado del servidor (SSRF). Posible control de acceso insuficiente sobre un recurso o una función.",
+      "cwe": "CWE-918",
+      "owasp": [
+        "A01:2025"
+      ],
+      "api": [
+        "API7:2023"
+      ],
+      "confidence": 0.6517,
+      "severity": "high",
+      "status": "requires_manual_review",
+      "verdict": "pendiente",
+      "review_notes": ""
+    },
+    {
+      "id": "7149A58697BE",
+      "microservice": "services/web",
+      "file": "services/web/src/sagas/profileSaga.ts",
+      "line": 181,
+      "problem": "Posible control de acceso insuficiente sobre un recurso o una función. Posible falsificación de solicitudes del lado del servidor (SSRF).",
+      "cwe": "CWE-918",
+      "owasp": [
+        "A01:2025"
+      ],
+      "api": [
+        "API7:2023"
+      ],
+      "confidence": 0.6465,
+      "severity": "high",
+      "status": "requires_manual_review",
+      "verdict": "pendiente",
+      "review_notes": ""
+    },
+    {
+      "id": "EAA72416D4DC",
+      "microservice": "services/web",
+      "file": "services/web/src/sagas/profileSaga.ts",
+      "line": 213,
+      "problem": "Posible falsificación de solicitudes del lado del servidor (SSRF). Posible control de acceso insuficiente sobre un recurso o una función.",
+      "cwe": "CWE-918",
+      "owasp": [
+        "A01:2025"
+      ],
+      "api": [
+        "API7:2023"
+      ],
+      "confidence": 0.5865,
+      "severity": "high",
+      "status": "requires_manual_review",
+      "verdict": "pendiente",
+      "review_notes": ""
+    },
+    {
+      "id": "6335243C09C5",
+      "microservice": "services/web",
+      "file": "services/web/src/sagas/mechanicSaga.ts",
+      "line": 127,
+      "problem": "Posible falsificación de solicitudes del lado del servidor (SSRF). Posible control de acceso insuficiente sobre un recurso o una función.",
+      "cwe": "CWE-918",
+      "owasp": [
+        "A01:2025"
+      ],
+      "api": [
+        "API7:2023"
+      ],
+      "confidence": 0.5897,
+      "severity": "high",
+      "status": "requires_manual_review",
+      "verdict": "pendiente",
+      "review_notes": ""
+    },
+    {
+      "id": "6CBCD68126FC",
+      "microservice": "services/web",
+      "file": "services/web/src/sagas/mechanicSaga.ts",
+      "line": 165,
+      "problem": "Posible falsificación de solicitudes del lado del servidor (SSRF). Posible control de acceso insuficiente sobre un recurso o una función.",
+      "cwe": "CWE-918",
+      "owasp": [
+        "A01:2025"
+      ],
+      "api": [
+        "API7:2023"
+      ],
+      "confidence": 0.6337,
+      "severity": "high",
+      "status": "requires_manual_review",
+      "verdict": "pendiente",
+      "review_notes": ""
+    },
+    {
+      "id": "D0EECDDDC154",
+      "microservice": "services/web",
+      "file": "services/web/src/sagas/communitySaga.ts",
+      "line": 55,
+      "problem": "Posible falsificación de solicitudes del lado del servidor (SSRF). Posible control de acceso insuficiente sobre un recurso o una función.",
+      "cwe": "CWE-918",
+      "owasp": [
+        "A01:2025"
+      ],
+      "api": [
+        "API7:2023"
+      ],
+      "confidence": 0.5865,
+      "severity": "high",
+      "status": "requires_manual_review",
+      "verdict": "pendiente",
+      "review_notes": ""
+    },
+    {
+      "id": "83A02637B0B9",
+      "microservice": "services/web",
+      "file": "services/web/src/sagas/communitySaga.ts",
+      "line": 96,
+      "problem": "Posible falsificación de solicitudes del lado del servidor (SSRF). Posible control de acceso insuficiente sobre un recurso o una función.",
+      "cwe": "CWE-918",
+      "owasp": [
+        "A01:2025"
+      ],
+      "api": [
+        "API7:2023"
+      ],
+      "confidence": 0.5558,
+      "severity": "high",
+      "status": "requires_manual_review",
+      "verdict": "pendiente",
+      "review_notes": ""
+    },
+    {
+      "id": "B62133AE047F",
+      "microservice": "services/web",
+      "file": "services/web/src/sagas/communitySaga.ts",
+      "line": 138,
+      "problem": "Posible control de acceso insuficiente sobre un recurso o una función. Posible falsificación de solicitudes del lado del servidor (SSRF).",
+      "cwe": "CWE-918",
+      "owasp": [
+        "A01:2025"
+      ],
+      "api": [
+        "API7:2023"
+      ],
+      "confidence": 0.5529,
+      "severity": "high",
+      "status": "requires_manual_review",
+      "verdict": "pendiente",
+      "review_notes": ""
+    },
+    {
+      "id": "8AF5C0FA2D0B",
+      "microservice": "services/web",
+      "file": "services/web/src/containers/vehicleServiceDashboard/vehicleServiceDashboard.tsx",
+      "line": 79,
+      "problem": "Posible ausencia de registro, alerta o monitoreo de seguridad.",
+      "cwe": "CWE-532",
+      "owasp": [
+        "A09:2025"
+      ],
+      "api": [],
+      "confidence": 0.4639,
+      "severity": "medium",
+      "status": "requires_manual_review",
+      "verdict": "pendiente",
+      "review_notes": ""
+    },
+    {
+      "id": "758FCBFED5DE",
+      "microservice": "services/web",
+      "file": "services/web/src/containers/serviceReport/serviceReport.tsx",
+      "line": 91,
+      "problem": "Posible ausencia de registro, alerta o monitoreo de seguridad.",
+      "cwe": "CWE-532",
+      "owasp": [
+        "A09:2025"
+      ],
+      "api": [],
+      "confidence": 0.4103,
+      "severity": "medium",
+      "status": "requires_manual_review",
+      "verdict": "pendiente",
+      "review_notes": ""
+    },
+    {
+      "id": "6263ED3B742C",
+      "microservice": "services/web",
+      "file": "services/web/src/constants/actionTypes.ts",
+      "line": 21,
+      "problem": "Posible autenticación incorrecta o verificación débil de tokens. Posible fallo de autenticación o de verificación de identidad.",
       "cwe": "CWE-798",
       "owasp": [
         "A07:2025"
@@ -1646,7 +1028,394 @@
       "api": [
         "API2:2023"
       ],
-      "confidence": 0.7891,
+      "confidence": 0.6239,
+      "severity": "high",
+      "status": "requires_manual_review",
+      "verdict": "pendiente",
+      "review_notes": ""
+    },
+    {
+      "id": "8FC55DD5365D",
+      "microservice": "services/identity",
+      "file": "services/identity/src/test/java/com/crapi/service/Impl/UserServiceImplTest.java",
+      "line": 138,
+      "problem": "Posible autenticación incorrecta o verificación débil de tokens. Posible fallo de autenticación o de verificación de identidad.",
+      "cwe": "CWE-798",
+      "owasp": [
+        "A07:2025"
+      ],
+      "api": [
+        "API2:2023"
+      ],
+      "confidence": 0.8605,
+      "severity": "high",
+      "status": "requires_manual_review",
+      "verdict": "pendiente",
+      "review_notes": ""
+    },
+    {
+      "id": "D8339588953D",
+      "microservice": "services/identity",
+      "file": "services/identity/src/main/java/com/crapi/utils/MailBody.java",
+      "line": 38,
+      "problem": "Posible inyección de datos no confiables en consultas, comandos o plantillas.",
+      "cwe": "CWE-79",
+      "owasp": [
+        "A05:2025"
+      ],
+      "api": [],
+      "confidence": 0.7114,
+      "severity": "medium",
+      "status": "requires_manual_review",
+      "verdict": "pendiente",
+      "review_notes": ""
+    },
+    {
+      "id": "BF4929185E87",
+      "microservice": "services/identity",
+      "file": "services/identity/src/main/java/com/crapi/constant/UserMessage.java",
+      "line": 66,
+      "problem": "Posible autenticación incorrecta o verificación débil de tokens. Posible fallo de autenticación o de verificación de identidad.",
+      "cwe": "CWE-798",
+      "owasp": [
+        "A07:2025"
+      ],
+      "api": [
+        "API2:2023"
+      ],
+      "confidence": 0.7179,
+      "severity": "high",
+      "status": "requires_manual_review",
+      "verdict": "fp",
+      "review_notes": "Constante de mensaje; no es un secreto"
+    },
+    {
+      "id": "26E67A427B98",
+      "microservice": "services/identity",
+      "file": "services/identity/src/main/java/com/crapi/constant/UserMessage.java",
+      "line": 74,
+      "problem": "Posible autenticación incorrecta o verificación débil de tokens. Posible fallo de autenticación o de verificación de identidad.",
+      "cwe": "CWE-798",
+      "owasp": [
+        "A07:2025"
+      ],
+      "api": [
+        "API2:2023"
+      ],
+      "confidence": 0.626,
+      "severity": "high",
+      "status": "requires_manual_review",
+      "verdict": "pendiente",
+      "review_notes": ""
+    },
+    {
+      "id": "8FD89F07128F",
+      "microservice": "services/identity",
+      "file": "services/identity/src/main/java/com/crapi/constant/UserMessage.java",
+      "line": 75,
+      "problem": "Posible autenticación incorrecta o verificación débil de tokens. Posible fallo de autenticación o de verificación de identidad.",
+      "cwe": "CWE-798",
+      "owasp": [
+        "A07:2025"
+      ],
+      "api": [
+        "API2:2023"
+      ],
+      "confidence": 0.5502,
+      "severity": "high",
+      "status": "requires_manual_review",
+      "verdict": "pendiente",
+      "review_notes": ""
+    },
+    {
+      "id": "521E6FD7F15F",
+      "microservice": "services/identity",
+      "file": "services/identity/src/main/java/com/crapi/constant/UserMessage.java",
+      "line": 76,
+      "problem": "Posible autenticación incorrecta o verificación débil de tokens. Posible fallo de autenticación o de verificación de identidad.",
+      "cwe": "CWE-798",
+      "owasp": [
+        "A07:2025"
+      ],
+      "api": [
+        "API2:2023"
+      ],
+      "confidence": 0.6047,
+      "severity": "high",
+      "status": "requires_manual_review",
+      "verdict": "pendiente",
+      "review_notes": ""
+    },
+    {
+      "id": "71531DA0DB9B",
+      "microservice": "services/identity",
+      "file": "services/identity/src/main/java/com/crapi/config/JwtProvider.java",
+      "line": 134,
+      "problem": "Posible falsificación de solicitudes del lado del servidor (SSRF). Posible control de acceso insuficiente sobre un recurso o una función.",
+      "cwe": "CWE-918",
+      "owasp": [
+        "A01:2025"
+      ],
+      "api": [
+        "API7:2023"
+      ],
+      "confidence": 0.9983,
+      "severity": "high",
+      "status": "requires_manual_review",
+      "verdict": "tp",
+      "review_notes": "Carga de JWK desde una URL JKU sin validar el origen (SSRF/JKU)"
+    },
+    {
+      "id": "30DB3F552805",
+      "microservice": "services/gateway-service",
+      "file": "services/gateway-service/main.go",
+      "line": 102,
+      "problem": "Posible criptografía débil o gestión insegura de secretos.",
+      "cwe": "CWE-327",
+      "owasp": [
+        "A04:2025"
+      ],
+      "api": [],
+      "confidence": 0.9995,
+      "severity": "high",
+      "status": "requires_manual_review",
+      "verdict": "pendiente",
+      "review_notes": ""
+    },
+    {
+      "id": "E777EDEC5A46",
+      "microservice": "services/community",
+      "file": "services/community/api/middlewares/middlewares.go",
+      "line": 30,
+      "problem": "Posible configuración insegura en código, servicio o contenedor. Posible configuración de seguridad incorrecta en la API.",
+      "cwe": "CWE-942",
+      "owasp": [
+        "A02:2025"
+      ],
+      "api": [
+        "API8:2023"
+      ],
+      "confidence": 0.7697,
+      "severity": "medium",
+      "status": "requires_manual_review",
+      "verdict": "pendiente",
+      "review_notes": ""
+    },
+    {
+      "id": "CF40B8E5B402",
+      "microservice": "services/community",
+      "file": "services/community/api/middlewares/middlewares.go",
+      "line": 43,
+      "problem": "Posible configuración insegura en código, servicio o contenedor. Posible configuración de seguridad incorrecta en la API.",
+      "cwe": "CWE-942",
+      "owasp": [
+        "A02:2025"
+      ],
+      "api": [
+        "API8:2023"
+      ],
+      "confidence": 0.8057,
+      "severity": "medium",
+      "status": "requires_manual_review",
+      "verdict": "pendiente",
+      "review_notes": ""
+    },
+    {
+      "id": "58AFAEA5957E",
+      "microservice": "services/chatbot",
+      "file": "services/chatbot/src/mcpserver/server.py",
+      "line": 48,
+      "problem": "Posible consumo inseguro de APIs o servicios de terceros. Posible criptografía débil o gestión insegura de secretos.",
+      "cwe": "CWE-295",
+      "owasp": [
+        "A04:2025"
+      ],
+      "api": [
+        "API10:2023"
+      ],
+      "confidence": 0.8915,
+      "severity": "high",
+      "status": "requires_manual_review",
+      "verdict": "tp",
+      "review_notes": "httpx.Client(verify=False): verificación TLS deshabilitada"
+    },
+    {
+      "id": "4111BEB3C54C",
+      "microservice": "services/chatbot",
+      "file": "services/chatbot/src/mcpserver/server.py",
+      "line": 91,
+      "problem": "Posible consumo inseguro de APIs o servicios de terceros. Posible criptografía débil o gestión insegura de secretos.",
+      "cwe": "CWE-295",
+      "owasp": [
+        "A04:2025"
+      ],
+      "api": [
+        "API10:2023"
+      ],
+      "confidence": 0.9725,
+      "severity": "high",
+      "status": "requires_manual_review",
+      "verdict": "tp",
+      "review_notes": "httpx.Client(verify=False): verificación TLS deshabilitada"
+    },
+    {
+      "id": "36B98939DD9E",
+      "microservice": "services/chatbot",
+      "file": "services/chatbot/src/mcpserver/server.py",
+      "line": 113,
+      "problem": "Posible consumo inseguro de APIs o servicios de terceros. Posible criptografía débil o gestión insegura de secretos.",
+      "cwe": "CWE-295",
+      "owasp": [
+        "A04:2025"
+      ],
+      "api": [
+        "API10:2023"
+      ],
+      "confidence": 0.9017,
+      "severity": "high",
+      "status": "requires_manual_review",
+      "verdict": "tp",
+      "review_notes": "httpx.Client(verify=False): verificación TLS deshabilitada"
+    },
+    {
+      "id": "FBA2F52BCB85",
+      "microservice": "services/chatbot",
+      "file": "services/chatbot/src/mcpserver/server.py",
+      "line": 153,
+      "problem": "Posible consumo inseguro de APIs o servicios de terceros. Posible criptografía débil o gestión insegura de secretos.",
+      "cwe": "CWE-295",
+      "owasp": [
+        "A04:2025"
+      ],
+      "api": [
+        "API10:2023"
+      ],
+      "confidence": 0.7178,
+      "severity": "high",
+      "status": "requires_manual_review",
+      "verdict": "pendiente",
+      "review_notes": ""
+    },
+    {
+      "id": "4B0742102EB3",
+      "microservice": "services/chatbot",
+      "file": "services/chatbot/src/mcpserver/auth/middleware.py",
+      "line": 74,
+      "problem": "Posible consumo inseguro de APIs o servicios de terceros. Posible criptografía débil o gestión insegura de secretos.",
+      "cwe": "CWE-295",
+      "owasp": [
+        "A04:2025"
+      ],
+      "api": [
+        "API10:2023"
+      ],
+      "confidence": 0.9166,
+      "severity": "high",
+      "status": "requires_manual_review",
+      "verdict": "tp",
+      "review_notes": "httpx.AsyncClient(verify=False): verificación TLS deshabilitada"
+    },
+    {
+      "id": "77CC1C9492D8",
+      "microservice": "services/chatbot",
+      "file": "services/chatbot/src/mcpserver/auth/middleware.py",
+      "line": 107,
+      "problem": "Posible criptografía débil o gestión insegura de secretos. Posible consumo inseguro de APIs o servicios de terceros.",
+      "cwe": "CWE-295",
+      "owasp": [
+        "A04:2025"
+      ],
+      "api": [
+        "API10:2023"
+      ],
+      "confidence": 0.9263,
+      "severity": "high",
+      "status": "requires_manual_review",
+      "verdict": "tp",
+      "review_notes": "httpx.AsyncClient(verify=False): verificación TLS deshabilitada"
+    },
+    {
+      "id": "44C9F4600AFE",
+      "microservice": "services/chatbot",
+      "file": "services/chatbot/src/chatbot/mcp_client.py",
+      "line": null,
+      "problem": "Posible criptografía débil o gestión insegura de secretos.",
+      "cwe": null,
+      "owasp": [
+        "A04:2025"
+      ],
+      "api": [],
+      "confidence": 0.8092,
+      "severity": "low",
+      "status": "requires_manual_review",
+      "verdict": "pendiente",
+      "review_notes": ""
+    },
+    {
+      "id": "02922723D56F",
+      "microservice": "services/chatbot",
+      "file": "services/chatbot/src/chatbot/app.py",
+      "line": 39,
+      "problem": "Posible configuración de seguridad incorrecta en la API. Posible configuración insegura en código, servicio o contenedor.",
+      "cwe": "CWE-16",
+      "owasp": [
+        "A02:2025"
+      ],
+      "api": [
+        "API8:2023"
+      ],
+      "confidence": 0.8436,
+      "severity": "medium",
+      "status": "requires_manual_review",
+      "verdict": "pendiente",
+      "review_notes": ""
+    },
+    {
+      "id": "2A00D69B8BCF",
+      "microservice": "(raíz)",
+      "file": "postman_collections/crAPI.postman_collection.json",
+      "line": 3903,
+      "problem": "Posible ausencia de registro, alerta o monitoreo de seguridad.",
+      "cwe": "CWE-532",
+      "owasp": [
+        "A09:2025"
+      ],
+      "api": [],
+      "confidence": 0.5611,
+      "severity": "medium",
+      "status": "requires_manual_review",
+      "verdict": "pendiente",
+      "review_notes": ""
+    },
+    {
+      "id": "E27CAD45FBA8",
+      "microservice": "(raíz)",
+      "file": "postman_collections/crAPI.postman_collection.json",
+      "line": 4305,
+      "problem": "Posible ausencia de registro, alerta o monitoreo de seguridad.",
+      "cwe": "CWE-532",
+      "owasp": [
+        "A09:2025"
+      ],
+      "api": [],
+      "confidence": 0.5611,
+      "severity": "medium",
+      "status": "requires_manual_review",
+      "verdict": "pendiente",
+      "review_notes": ""
+    },
+    {
+      "id": "D247F18449AC",
+      "microservice": "(raíz)",
+      "file": "deploy/k8s/base/chatbot/config.yaml",
+      "line": 14,
+      "problem": "Posible autenticación incorrecta o verificación débil de tokens.",
+      "cwe": "CWE-798",
+      "owasp": [],
+      "api": [
+        "API2:2023"
+      ],
+      "confidence": 0.9188,
       "severity": "high",
       "status": "requires_manual_review",
       "verdict": "pendiente",

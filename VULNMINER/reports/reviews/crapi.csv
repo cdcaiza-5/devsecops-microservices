@@ -5,9 +5,9 @@ F90705179BB3,fp,Import de agente; la señal de dependencia no respalda la catego
 4111BEB3C54C,tp,httpx.Client(verify=False): verificación TLS deshabilitada
 36B98939DD9E,tp,httpx.Client(verify=False): verificación TLS deshabilitada
 4B0742102EB3,tp,httpx.AsyncClient(verify=False): verificación TLS deshabilitada
-269D1EACB96D,tp,httpx.AsyncClient(verify=False): verificación TLS deshabilitada
+77CC1C9492D8,tp,httpx.AsyncClient(verify=False): verificación TLS deshabilitada
 71531DA0DB9B,tp,Carga de JWK desde una URL JKU sin validar el origen (SSRF/JKU)
-053F3BEA121B,fp,Constante de mensaje; no es un secreto
+BF4929185E87,fp,Constante de mensaje; no es un secreto
 B9317492380E,fp,fetch del service worker con URL fija del propio sitio
 530D9EA57BB0,fp,Endpoint de API; no es una credencial
 DB900FE03A2D,fp,Endpoint de API; no es una credencial

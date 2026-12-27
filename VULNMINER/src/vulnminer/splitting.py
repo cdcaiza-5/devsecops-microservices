@@ -9,7 +9,8 @@ import pandas as pd
 
 SEED = 42
 SPLITS = ("train", "val", "test")
-TRAIN_ONLY_PROVENANCE = {"Dataset profesor (muestra deduplicada)"}
+SAFE_PROJECTS_PROVENANCE = "Proyectos open source (asumidos seguros)"
+TRAIN_ONLY_PROVENANCE = {"Dataset profesor (muestra deduplicada)", SAFE_PROJECTS_PROVENANCE}
 
 
 def tags(value: object) -> list[str]:

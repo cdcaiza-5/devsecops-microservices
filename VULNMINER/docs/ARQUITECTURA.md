@@ -24,13 +24,16 @@ flowchart LR
 | `data/splits.csv` | Manifiesto `record_id → split` de la partición 70/15/15. |
 | `scripts/build_dataset.py` | Ingesta y normalización de las fuentes públicas. |
 | `scripts/clean_dataset.py` | Deduplicación por código canónico, exclusión de grupos ambiguos y regeneración de la partición. |
+| `scripts/add_safe_projects.py` | Añade código open source corriente como ejemplos seguros, solo para entrenamiento. |
 | `scripts/explore.py` | Estadísticas, tablas y visualizaciones exploratorias. |
 | `scripts/train.py` | Ajuste de hiperparámetros, selección, entrenamiento final, serialización y evaluación. |
+| `scripts/end_to_end.py` | Mide el escáner completo sobre la prueba y sobre proyectos, no solo el modelo. |
 | `scripts/analyze_errors.py` | Análisis de FP/FN por lenguaje, procedencia y CWE. |
 | `scripts/ablation.py` | Comparación contra señales estáticas y ablación de variables. |
 | `scripts/plots.py` | Matriz de confusión, F1 por categoría, particiones y sensibilidad al umbral. |
 | `scripts/build_report.py` | Informe técnico consolidado a partir de los artefactos. |
 | `src/vulnminer/scanner.py` | Descubrimiento, evidencia, inferencia y reportes. |
+| `src/vulnminer/rules.py` | Reglas directas: patrones inequívocos que no dependen del modelo. |
 | `src/vulnminer/cli.py` | Interfaz `vulnminer scan` y códigos de salida 0/1/2. |
 | `src/vulnminer/policy.py` | Política de bloqueo (`--fail-on-severity`), `result` y reporte de error. |
 | `src/vulnminer/features.py` | TF-IDF de palabras/caracteres y 24 variables numéricas. |
@@ -69,15 +72,30 @@ dependencias, cada URL `resolved` de un lockfile parecería un hallazgo CWE-829 
 solo mapea a A03, que el modelo declara no evaluada. Los manifiestos
 (`package.json`, `pom.xml`, `requirements.txt`, etc.) sí se analizan.
 
-Cada candidato usa una ventana de ±3 líneas. Si no hay señal, se evalúa el archivo
-completo solo con un umbral alto (0,95) y el hallazgo se marca como no localizado y
-severidad baja. La línea puede ser `null` cuando no se puede determinar.
+## Qué se reporta de un archivo
+
+`analyze_code` decide en este orden y deja como máximo un hallazgo por línea:
+
+1. **Línea con evidencia.** El modelo puntúa una ventana de ±3 líneas y se reporta si
+   llega a 0,55. Alta o media según la categoría.
+2. **Regla directa** (`rules.py`). Patrones inequívocos, como SQL concatenado o una
+   contraseña con MD5. Se reportan aunque el modelo puntúe bajo. Cada regla fija su
+   severidad; las que también aparecen en código legítimo son bajas y no bloquean.
+3. **Archivo completo.** Solo si lo anterior no encontró nada y el archivo es de código:
+   el modelo lo puntúa entero y se reporta desde `file_threshold`. Va sin línea
+   (`null`) y con severidad baja, así que avisa pero no bloquea.
+
+`file_threshold` viaja en el bundle. `train.py` elige el valor más bajo que mantiene los
+falsos positivos en 5 % o menos sobre la validación. Los modelos anteriores, que no lo
+traen, conservan 0,95.
 
 ## Modelo
 
-- Binario: regresión logística `C=4.0`, `class_weight="balanced"`, umbral 0,55.
-- OWASP 2025: One-vs-Rest con SVM calibrado, umbral 0,45 (6 categorías evaluadas).
-- API 2023: One-vs-Rest con regresión logística, umbral 0,40 (4 categorías
+- Binario: SVM lineal calibrado `C=2.0`, `class_weight="balanced"`, umbral 0,55 por línea
+  y 0,77 para el archivo completo.
+- OWASP 2025: One-vs-Rest con SVM lineal calibrado `C=0.5`, umbral 0,30 (6 categorías
+  evaluadas).
+- API 2023: One-vs-Rest con regresión logística `C=4.0`, umbral 0,45 (4 categorías
   evaluadas; API3 se excluyó por F1 cercano al azar).
 - Características: TF-IDF de palabras y caracteres + 24 variables numéricas.
 - Bundle: pipelines, clases, umbrales, hashes del dataset y partición, seed,

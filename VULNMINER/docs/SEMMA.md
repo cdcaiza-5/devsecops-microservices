@@ -1,6 +1,6 @@
 # SEMMA: ejecución, ajuste de hiperparámetros y resultados
 
-Ejecución sobre el corpus ampliado (`data/vulnerabilities.csv`, **10.899 registros**)
+Ejecución sobre el corpus ampliado (`data/vulnerabilities.csv`, **11.598 registros**)
 y la partición persistida en `data/splits.csv`. Artefactos completos en `reports/`;
 cobertura y estados de validación en `docs/COVERAGE.md` y
 `docs/VALIDATION_POLICY.md`.
@@ -17,13 +17,16 @@ muestras del docente y 9 pares de configuración. Después se amplió con:
 - **26 filas Rust** del corpus Semgrep.
 - **7 casos públicos** de FastAPI/Next.js (SSTI, autorización y versiones
   vulnerables de Next.js).
+- **699 fragmentos** de proyectos open source corrientes, asumidos seguros y solo para
+  entrenamiento (`docs/FUENTES.md`, sección 9).
 - La depuración descartó 178 + 44 filas ambiguas o duplicadas.
 
 Resultado:
 
-- **10.899 registros**: 5.749 vulnerables y 5.150 seguros; 0 códigos duplicados.
-- **Partición:** 7.700 train / 1.665 val / 1.534 test. El train incluye 7.675
-  públicos y 25 filas docente/sintéticas; no hay códigos compartidos.
+- **11.598 registros**: 5.749 vulnerables y 5.849 seguros; 0 códigos duplicados.
+- **Partición:** 8.399 train / 1.665 val / 1.534 test. El train incluye 7.675
+  públicos, 25 filas docente/sintéticas y 699 asumidas seguras; no hay códigos
+  compartidos.
 - La partición se genera con `scripts/clean_dataset.py`/los scripts de ampliación
   y se persiste en `data/splits.csv`.
 
@@ -33,9 +36,9 @@ Resultado:
 `split_distribution.csv`, `framework_distribution.csv` y gráficos de etiquetas,
 lenguajes, frameworks, soporte OWASP, señales, desbalance, longitud y partición.
 
-Lenguajes: Java 3.379; Python 2.756; C 1.165; JavaScript 708; Ruby 636; Go 510;
-C++ 389; PHP 290; Terraform 280; Configuration 266; C# 202; Scala 120; TypeScript
-87; Kotlin 47; Bash 32; Rust 26; Swift 6.
+Lenguajes: Java 3.545; Python 2.975; C 1.165; JavaScript 766; Ruby 636; Go 510;
+C++ 389; TypeScript 343; PHP 290; Terraform 280; Configuration 266; C# 202; Scala
+120; Kotlin 47; Bash 32; Rust 26; Swift 6.
 
 Frameworks inferidos: Java Servlet, Python Web, C, Python, JavaScript, Java, Go,
 C++, Rails, Ruby, Terraform, Django, Flask, Express, C#, Spring Boot, Scala,
@@ -60,9 +63,16 @@ en validación, desempate por recall vulnerable o F1 micro.
 
 | Tarea | Ganador | Hiperparámetros | Umbral | Validación |
 |---|---|---|---:|---:|
-| Binario | SVM lineal calibrado | `C=2.0`, `class_weight=balanced` | 0,55 | F1 macro 0,8558 |
-| OWASP 2025 | OvR regresión logística | `C=4.0`, `class_weight=balanced` | 0,45 | macro activo 0,8322 |
-| API 2023 | OvR regresión logística | `C=4.0`, `class_weight=balanced` | 0,45 | macro activo 0,7584 |
+| Binario | SVM lineal calibrado | `C=2.0`, `class_weight=balanced` | 0,55 | F1 macro 0,8478 |
+| OWASP 2025 | OvR SVM lineal calibrado | `C=0.5`, `class_weight=balanced` | 0,30 | macro activo 0,8409 |
+| API 2023 | OvR regresión logística | `C=4.0`, `class_weight=balanced` | 0,45 | macro activo 0,7677 |
+
+La calibración del SVM mezcla los pliegues con semilla fija. El corpus está ordenado por
+fuente: sin mezclar, las filas nuevas caían todas en un pliegue y el F1 de validación
+bajaba de 0,85 a 0,59.
+
+El **umbral de archivo completo** (0,77) es el más bajo que mantiene los falsos positivos
+de validación en 5 % o menos.
 
 El bundle incluye pipelines, clases, umbrales, hashes del dataset/partición, seed,
 versión de scikit-learn y estados de categorías. **API3:2023** se declara `no
@@ -74,20 +84,35 @@ evaluada` por F1 cercano al azar; las categorías con poco soporte también.
 
 | Partición | Registros | Accuracy | Precision macro | Recall macro | F1 macro | Recall vulnerable |
 |---|---:|---:|---:|---:|---:|---:|
-| Entrenamiento público | 7.675 | 0,9762 | — | — | 0,9762 | — |
-| Validación | 1.665 | 0,8558 | — | — | 0,8558 | — |
-| **Prueba** | **1.534** | **0,8827** | **0,8837** | **0,8804** | **0,8816** | **0,9114** |
+| Entrenamiento público | 7.675 | 0,9890 | — | — | 0,9889 | — |
+| Validación | 1.665 | 0,8486 | — | — | 0,8478 | — |
+| **Prueba** | **1.534** | **0,8853** | **0,8845** | **0,8848** | **0,8847** | **0,8908** |
 
-Matriz de confusión `[safe, vuln]`: `[[603, 107], [73, 751]]`; 180 errores
-(107 falsos positivos y 73 falsos negativos).
+Matriz de confusión `[safe, vuln]`: `[[624, 86], [90, 734]]`; 176 errores
+(86 falsos positivos y 90 falsos negativos).
+
+### Escáner completo
+
+`scripts/end_to_end.py` mide lo que decide un PR, no solo el modelo:
+
+| Misma partición de prueba | Antes | Ahora |
+|---|---:|---:|
+| Vulnerables señalados | 18,4 % | 72,2 % |
+| Vulnerables que bloquean | 16,5 % | 22,8 % |
+| Seguros señalados | 5,6 % | 13,0 % |
+| Seguros que bloquean | 5,6 % | 10,4 % |
+
+Antes, el modelo solo veía las líneas con una señal estática, y 671 de los 824 casos
+vulnerables no tienen ninguna. Buena parte de los seguros que ahora bloquean son casos de
+OWASP Benchmark que sí concatenan una variable en el SQL, aunque su valor sea constante.
 
 ### Multietiqueta en prueba
 
-- **OWASP Top 10:2025 (6 evaluadas):** F1 micro 0,9128; F1 macro activo 0,8577;
-  exact match 0,8811. A01 0,8426; A02 0,7778; A04 0,9483; A05 0,9531; A07 0,8667;
-  A08 0,7576. `no evaluada`: A03, A06, A09, A10.
-- **OWASP API Security 2023 (4 evaluadas):** F1 micro 0,8194; F1 macro activo
-  0,7521; exact match 0,9527. API2 0,8696; API7 0,5806; API8 0,8916; API10 0,6667.
+- **OWASP Top 10:2025 (6 evaluadas):** F1 micro 0,9104; F1 macro activo 0,8586;
+  exact match 0,8835. A01 0,8291; A02 0,8000; A04 0,9486; A05 0,9478; A07 0,8723;
+  A08 0,7541. `no evaluada`: A03, A06, A09, A10.
+- **OWASP API Security 2023 (4 evaluadas):** F1 micro 0,8261; F1 macro activo
+  0,7555; exact match 0,9539. API2 0,8936; API7 0,5806; API8 0,8810; API10 0,6667.
   `no evaluada`: API1, API3, API4, API5, API6, API9.
 
 ### Cobertura validada
@@ -97,20 +122,20 @@ bootstrap ≥ 0,50):
 
 | Lenguaje | Test | F1 | IC 95 % inf. | Estado |
 |---|---:|---:|---:|---|
-| Java | 497 | 0,9436 | 0,9235 | validated |
-| Python | 406 | 0,8539 | 0,8190 | validated |
-| C | 173 | 0,9873 | 0,9650 | validated |
-| JavaScript | 105 | 0,6701 | 0,5722 | validated |
-| Ruby | 86 | 0,8021 | 0,7171 | validated |
-| Go | 70 | 0,6764 | 0,5238 | validated |
+| Java | 497 | 0,9577 | 0,9396 | validated |
+| Python | 406 | 0,8545 | 0,8177 | validated |
+| C | 173 | 0,9809 | 0,9564 | validated |
+| JavaScript | 105 | 0,7199 | 0,6323 | validated |
+| Ruby | 86 | 0,7669 | 0,6700 | validated |
+| Go | 70 | 0,7486 | 0,6098 | validated |
 | C++ | 54 | 1,0000 | 1,0000 | validated |
 | PHP | 36 | 0,7500 | 0,5669 | validated |
 | Terraform | 41 | 0,7230 | 0,4605 | insufficient performance |
-| Configuration | 30 | 0,6827 | 0,4750 | insufficient performance |
-| C# | 17 | 0,7733 | 0,4333 | low support |
-| Scala | 12 | 0,5556 | 0,2500 | low support |
-| TypeScript | 3 | 0,4000 | 0,0000 | not validated |
-| Kotlin | 3 | 1,0000 | 1,0000 | not validated |
+| Configuration | 30 | 0,5928 | 0,4000 | insufficient performance |
+| C# | 17 | 0,7167 | 0,4138 | low support |
+| Scala | 12 | 0,6571 | 0,3333 | low support |
+| TypeScript | 3 | 0,2500 | 0,0000 | not validated |
+| Kotlin | 3 | 0,6667 | 0,0000 | not validated |
 | Rust | 1 | 1,0000 | 0,0000 | not validated |
 | Bash/Swift | 0 | — | — | not validated |
 
@@ -120,15 +145,15 @@ y los frameworks están en `docs/COVERAGE.md`.
 
 ### Errores, ablación y validación externa
 
-`reports/error_analysis.md` resume los 180 errores por lenguaje, procedencia y CWE.
+`reports/error_analysis.md` resume los 176 errores por lenguaje, procedencia y CWE.
 `reports/ablation.md` compara con la línea base de señales + CWE:
 
-- Binario: modelo 0,8816 vs señales 0,4536 (**+0,4279** de F1 macro).
-- OWASP: modelo 0,9128 vs señales 0,2968 (**+0,6160** de F1 micro).
-- API: modelo 0,8194 vs señales 0,3611 (**+0,4583** de F1 micro).
-- Sin las 24 variables estáticas: F1 binario 0,8379 (**−0,0437**).
+- Binario: modelo 0,8847 vs señales 0,4595 (**+0,4252** de F1 macro).
+- OWASP: modelo 0,9104 vs señales 0,3080 (**+0,6024** de F1 micro).
+- API: modelo 0,8261 vs señales 0,4267 (**+0,3994** de F1 micro).
+- Sin las 24 variables estáticas: F1 binario 0,8385 (**−0,0461**).
 
 La validación externa actual (`docs/VALIDACION_EXTERNA.md`) es: Spring PetClinic
-(3 candidatos, 3 FP) y crAPI (87 candidatos; muestra de 12: 6 TP, 6 FP, 75
-pendientes). El JSON lleva el hash del modelo. La demostración mantiene 5
-servicios, 14 archivos, 12 candidatos y 6 categorías OWASP + 4 API.
+(5 candidatos: 2 FP y 3 avisos sin revisar) y crAPI (75 candidatos; 8 revisados: 6 TP
+y 2 FP). El JSON lleva el hash del modelo. La demostración mantiene 5
+servicios, 14 archivos, 13 candidatos y 6 categorías OWASP + 4 API.

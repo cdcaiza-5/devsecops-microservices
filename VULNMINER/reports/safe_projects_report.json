@@ -1,0 +1,52 @@
+{
+  "projects": [
+    {
+      "project": "nestjs/nest",
+      "commit": "ae947f4d266fce1cc198a70fb145b73a69748d55",
+      "records": 200
+    },
+    {
+      "project": "fastapi/full-stack-fastapi-template",
+      "commit": "7578e890e346fad139e34ce8900fd6b72ef7ccb1",
+      "records": 97
+    },
+    {
+      "project": "fastapi/fastapi",
+      "commit": "0ec2409769f0e71e6e25d930ef9bd58bce56dd5c",
+      "records": 200
+    },
+    {
+      "project": "spring-projects/spring-data-examples",
+      "commit": "7747029e6157cb780862826b6ae87c88d7a4df3c",
+      "records": 167
+    },
+    {
+      "project": "expressjs/express",
+      "commit": "43fca52d28a422c8be48fd489cbd4f2d6152bab6",
+      "records": 56
+    }
+  ],
+  "added_records": 699,
+  "added_by_language": {
+    "TypeScript": 256,
+    "Python": 219,
+    "Java": 166,
+    "JavaScript": 58
+  },
+  "output_records": 11598,
+  "splits": {
+    "total": 11598,
+    "counts": {
+      "train": 8399,
+      "val": 1665,
+      "test": 1534
+    },
+    "proportions": {
+      "train": 0.7242,
+      "val": 0.1436,
+      "test": 0.1323
+    },
+    "codes_in_multiple_splits": 0,
+    "train_only_records": 724
+  }
+}
