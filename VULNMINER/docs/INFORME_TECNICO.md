@@ -2,8 +2,8 @@
 
 **Asignatura:** Desarrollo de Software Seguro · **Laboratorio 1**
 **Tema:** Minería de datos aplicada a la clasificación de vulnerabilidades en arquitecturas de microservicios
-**Repositorio:** VULNMINER · **Dataset:** `data/vulnerabilities.csv` · **Commit:** `c1678f374091504b01a65093ba5f3b2c18105988`
-**Generado:** `2026-11-30T22:30:34.412477+00:00` con Python `3.13.18` y scikit-learn `1.9.1`.
+**Repositorio:** VULNMINER · **Dataset:** `data/vulnerabilities.csv` · **Commit:** `4632f3467ca4b226a73996e91d011741fd6ff178`
+**Generado:** `2026-12-27T16:03:16.421510+00:00` con Python `3.14.10` y scikit-learn `1.9.1`.
 
 > Documento generado por `scripts/build_report.py` a partir de los artefactos de
 > `reports/`. Las cifras corresponden a la última ejecución registrada; vuelva a
@@ -14,16 +14,19 @@
 VULNMINER es una herramienta CLI que analiza proyectos de microservicios desde su
 directorio raíz y clasifica hallazgos potenciales según OWASP Top 10:2025 y OWASP
 API Security Top 10:2023. El componente central es un conjunto de clasificadores
-supervisados (regresión logística binaria y One-vs-Rest multietiqueta) entrenados
-con un corpus público etiquetado; las señales estáticas se usan como variables y
-para localizar evidencia, no como sustituto del modelo.
+supervisados (SVM lineal calibrado para el binario y
+One-vs-Rest multietiqueta con SVM lineal calibrado) entrenados
+con un corpus público etiquetado. Las señales estáticas se usan como variables y para
+localizar evidencia; un grupo pequeño de reglas directas cubre patrones inequívocos.
 
-En la ejecución de referencia, el clasificador binario obtuvo **F1 macro 0.8816**
-y **recall de la clase vulnerable 0.9114** sobre
+En la ejecución de referencia, el clasificador binario obtuvo **F1 macro 0.8847**
+y **recall de la clase vulnerable 0.8908** sobre
 1534 registros de prueba no vistos. Se evaluaron
 **6 categorías de OWASP Top 10:2025** y **4 de API Security 2023**;
 las categorías con soporte o capacidad de detección insuficiente se declaran
-`no evaluada`. La matriz de confusión de prueba es `[[603, 107], [73, 751]]`.
+`no evaluada`. La matriz de confusión de prueba es `[[624, 86], [90, 734]]`. El escáner completo,
+que es lo que decide un PR, señala **0.7221**
+de los casos vulnerables de prueba (sección 6.8).
 
 ## 1. Problema y pregunta orientadora
 
@@ -54,22 +57,22 @@ casos controlados de framework. Se normalizó el código, se agruparon los fragm
 canónica y se excluyeron los grupos con etiqueta o CWE contradictorios. El
 detalle de la limpieza queda en `reports/dataset_quality.json`.
 
-- Registros depurados: **10899**; en total se excluyeron **260
+- Registros depurados: **11598**; en total se excluyeron **260
   filas ambiguas o duplicadas** a lo largo de la limpieza inicial y las ampliaciones.
 - Lenguajes y frameworks: ver `docs/COVERAGE.md` y `docs/VALIDATION_POLICY.md`.
   Las fuentes ampliadas son Semgrep (incluido Rust), Juliet C/C++ y ejemplos públicos
   de FastAPI/Next.js; cada una tiene licencia y procedencia en `data/licenses/` y
   `docs/FUENTES.md`.
 - Duplicados por código: **0**.
-- Partición persistida en `data/splits.csv`: **7700
+- Partición persistida en `data/splits.csv`: **8399
   train / 1665 val /
   1534 test**.
 
 | Partición | Registros | Proporción |
 |---|---|---|
-| train | 7700 | 0.7065 |
-| val | 1665 | 0.1528 |
-| test | 1534 | 0.1407 |
+| train | 8399 | 0.7242 |
+| val | 1665 | 0.1436 |
+| test | 1534 | 0.1323 |
 
 ### 2.2 Explore
 
@@ -96,22 +99,22 @@ Las 38 pruebas quedan en `reports/model_comparison.csv`.
 
 | Algoritmo | Hiperparámetros | Accuracy | Precision macro | Recall macro | F1 macro | Recall vulnerable |
 |---|---|---|---|---|---|---|
-| logistic_regression | {'C': 4.0} | 0.8444 | 0.8426 | 0.8438 | 0.8431 | 0.8504 |
-| linear_svm | {'C': 2.0} | 0.8583 | 0.8596 | 0.8537 | 0.8558 | 0.8996 |
-| random_forest | {'n_estimators': 150, 'max_depth': 40} | 0.8378 | 0.8526 | 0.8267 | 0.8315 | 0.9378 |
-| complement_nb | {'alpha': 0.1} | 0.6781 | 0.6787 | 0.6651 | 0.6652 | 0.7948 |
+| logistic_regression | {'C': 4.0} | 0.8420 | 0.8403 | 0.8411 | 0.8406 | 0.8504 |
+| linear_svm | {'C': 2.0} | 0.8486 | 0.8471 | 0.8498 | 0.8478 | 0.8384 |
+| random_forest | {'n_estimators': 150, 'max_depth': 40} | 0.8396 | 0.8591 | 0.8272 | 0.8325 | 0.9509 |
+| complement_nb | {'alpha': 0.1} | 0.6565 | 0.6528 | 0.6469 | 0.6474 | 0.7424 |
 
 | Algoritmo | Hiperparámetros | Umbral | F1 micro | F1 macro activo | Exact match |
 |---|---|---|---|---|---|
-| ovr_logistic_regression | {'C': 4.0} | 0.45 | 0.8682 | 0.8322 | 0.8264 |
-| ovr_linear_svm | {'C': 1.0} | 0.50 | 0.8515 | 0.8163 | 0.8002 |
-| ovr_complement_nb | {'alpha': 0.1} | 0.55 | 0.7471 | 0.6610 | 0.6572 |
+| ovr_logistic_regression | {'C': 2.0} | 0.45 | 0.8695 | 0.8384 | 0.8242 |
+| ovr_linear_svm | {'C': 0.5} | 0.30 | 0.8775 | 0.8409 | 0.8362 |
+| ovr_complement_nb | {'alpha': 0.1} | 0.55 | 0.7500 | 0.6665 | 0.6638 |
 
 | Algoritmo | Hiperparámetros | Umbral | F1 micro | F1 macro activo | Exact match |
 |---|---|---|---|---|---|
-| ovr_logistic_regression | {'C': 4.0} | 0.45 | 0.8030 | 0.7584 | 0.9432 |
-| ovr_linear_svm | {'C': 1.0} | 0.40 | 0.7789 | 0.7433 | 0.9323 |
-| ovr_complement_nb | {'alpha': 1.0} | 0.35 | 0.5267 | 0.4314 | 0.8766 |
+| ovr_logistic_regression | {'C': 4.0} | 0.45 | 0.8165 | 0.7677 | 0.9465 |
+| ovr_linear_svm | {'C': 0.5} | 0.30 | 0.7968 | 0.6711 | 0.9454 |
+| ovr_complement_nb | {'alpha': 1.0} | 0.35 | 0.5267 | 0.4357 | 0.8788 |
 
 ### 2.5 Assess
 
@@ -130,7 +133,8 @@ categoría, exact match, matriz de confusión y análisis de errores.
 4. **Clasificación:** modelo binario para decidir si el contexto es potencialmente
    vulnerable; si lo es, modelos multietiqueta estiman categorías OWASP/API.
 5. **Evidencia:** ventana de ±3 líneas alrededor de una señal, CWE orientativo y
-   consistencia CWE–OWASP.
+   consistencia CWE–OWASP. Las reglas directas de `rules.py` se reportan aunque el
+   modelo puntúe bajo, y un archivo sin hallazgos se puntúa entero.
 6. **Salidas:** consola, `analysis.json` (13 campos) y `analysis.html` con vistas
    por servicio y cobertura por categoría.
 
@@ -147,6 +151,8 @@ La confianza del modelo no se usa como severidad. Todos los hallazgos quedan com
 - **Configuraciones controladas:** 9 pares de configuración y 6 casos de framework (Next.js/FastAPI), solo entrenamiento.
 - **Juliet Test Suite 1.3:** 1.554 funciones C/C++ etiquetadas por CWE, con licencia CC0.
 - **Rust de Semgrep:** 26 filas etiquetadas; soporte de prueba insuficiente.
+- **Proyectos open source:** 699 fragmentos de código corriente
+  asumidos seguros, solo entrenamiento.
 - **Ejemplos públicos FastAPI/Next.js:** 7 filas (SSTI, autorización y versiones vulnerables de Next.js).
 
 Procedencia, lenguaje, CWE, categorías y `split_group` se conservan para
@@ -169,13 +175,13 @@ dependencias y logging. La matriz es dispersa y se serializa con el modelo.
 
 | Partición | Registros | Accuracy | F1 macro |
 |---|---|---|---|
-| Entrenamiento | 7675 | 0.9763 | 0.9762 |
-| Validación | 1665 | 0.8583 | 0.8558 |
-| Prueba | 1534 | 0.8827 | 0.8816 |
+| Entrenamiento | 7675 | 0.9890 | 0.9889 |
+| Validación | 1665 | 0.8486 | 0.8478 |
+| Prueba | 1534 | 0.8853 | 0.8847 |
 
-Matriz de confusión de prueba `[safe, vuln]`: `[[603, 107], [73, 751]]`.
-Recall vulnerable: **0.9114**; precision macro:
-**0.8837**; F1 macro: **0.8816**.
+Matriz de confusión de prueba `[safe, vuln]`: `[[624, 86], [90, 734]]`.
+Recall vulnerable: **0.8908**; precision macro:
+**0.8845**; F1 macro: **0.8847**.
 
 ### 6.2 OWASP Top 10:2025
 
@@ -191,24 +197,24 @@ Categorías declaradas `no evaluada`: API1:2023, API3:2023, API4:2023, API5:2023
 
 | Estándar | Categoría | Nombre | Estado | Soporte test | Precision | Recall | F1 |
 |---|---|---|---|---|---|---|---|
-| OWASP Top 10:2025 | A01:2025 | Broken Access Control | evaluada | 113 | 0.8115 | 0.8761 | 0.8426 |
-| OWASP Top 10:2025 | A02:2025 | Security Misconfiguration | evaluada | 36 | 0.7778 | 0.7778 | 0.7778 |
+| OWASP Top 10:2025 | A01:2025 | Broken Access Control | evaluada | 113 | 0.8017 | 0.8584 | 0.8291 |
+| OWASP Top 10:2025 | A02:2025 | Security Misconfiguration | evaluada | 36 | 0.8235 | 0.7778 | 0.8000 |
 | OWASP Top 10:2025 | A03:2025 | Software Supply Chain Failures | no evaluada | 0 | — | — | — |
-| OWASP Top 10:2025 | A04:2025 | Cryptographic Failures | evaluada | 172 | 0.9375 | 0.9593 | 0.9483 |
-| OWASP Top 10:2025 | A05:2025 | Injection | evaluada | 350 | 0.9490 | 0.9571 | 0.9531 |
+| OWASP Top 10:2025 | A04:2025 | Cryptographic Failures | evaluada | 172 | 0.9326 | 0.9651 | 0.9486 |
+| OWASP Top 10:2025 | A05:2025 | Injection | evaluada | 350 | 0.9359 | 0.9600 | 0.9478 |
 | OWASP Top 10:2025 | A06:2025 | Insecure Design | no evaluada | 0 | — | — | — |
-| OWASP Top 10:2025 | A07:2025 | Authentication Failures | evaluada | 41 | 0.7959 | 0.9512 | 0.8667 |
-| OWASP Top 10:2025 | A08:2025 | Software or Data Integrity Failures | evaluada | 33 | 0.7576 | 0.7576 | 0.7576 |
+| OWASP Top 10:2025 | A07:2025 | Authentication Failures | evaluada | 41 | 0.7736 | 1.0000 | 0.8723 |
+| OWASP Top 10:2025 | A08:2025 | Software or Data Integrity Failures | evaluada | 33 | 0.8214 | 0.6970 | 0.7541 |
 | OWASP Top 10:2025 | A09:2025 | Security Logging and Alerting Failures | no evaluada | 3 | — | — | — |
 | OWASP Top 10:2025 | A10:2025 | Mishandling of Exceptional Conditions | no evaluada | 0 | — | — | — |
 | OWASP API Security Top 10:2023 | API1:2023 | Broken Object Level Authorization | no evaluada | 0 | — | — | — |
-| OWASP API Security Top 10:2023 | API2:2023 | Broken Authentication | evaluada | 42 | 0.8000 | 0.9524 | 0.8696 |
+| OWASP API Security Top 10:2023 | API2:2023 | Broken Authentication | evaluada | 42 | 0.8077 | 1.0000 | 0.8936 |
 | OWASP API Security Top 10:2023 | API3:2023 | Broken Object Property Level Authorization | no evaluada | 12 | — | — | — |
 | OWASP API Security Top 10:2023 | API4:2023 | Unrestricted Resource Consumption | no evaluada | 0 | — | — | — |
 | OWASP API Security Top 10:2023 | API5:2023 | Broken Function Level Authorization | no evaluada | 0 | — | — | — |
 | OWASP API Security Top 10:2023 | API6:2023 | Unrestricted Access to Sensitive Business Flows | no evaluada | 0 | — | — | — |
 | OWASP API Security Top 10:2023 | API7:2023 | Server Side Request Forgery | evaluada | 18 | 0.6923 | 0.5000 | 0.5806 |
-| OWASP API Security Top 10:2023 | API8:2023 | Security Misconfiguration | evaluada | 43 | 0.9250 | 0.8605 | 0.8916 |
+| OWASP API Security Top 10:2023 | API8:2023 | Security Misconfiguration | evaluada | 43 | 0.9024 | 0.8605 | 0.8810 |
 | OWASP API Security Top 10:2023 | API9:2023 | Improper Inventory Management | no evaluada | 0 | — | — | — |
 | OWASP API Security Top 10:2023 | API10:2023 | Unsafe Consumption of APIs | evaluada | 8 | 0.5385 | 0.8750 | 0.6667 |
 
@@ -216,25 +222,25 @@ Categorías declaradas `no evaluada`: API1:2023, API3:2023, API4:2023, API5:2023
 
 | Grupo | Registros | Accuracy | F1 macro | Recall vulnerable |
 |---|---|---|---|---|
-| C | 173 | 0.9884 | 0.9873 | 1.0000 |
-| C# | 17 | 0.8235 | 0.7733 | 1.0000 |
+| C | 173 | 0.9827 | 0.9809 | 0.9833 |
+| C# | 17 | 0.7647 | 0.7167 | 0.9091 |
 | C++ | 54 | 1.0000 | 1.0000 | 1.0000 |
-| Configuration | 30 | 0.7000 | 0.6827 | 0.7778 |
-| Go | 70 | 0.8286 | 0.6764 | 0.9815 |
-| Java | 497 | 0.9437 | 0.9436 | 0.9533 |
-| JavaScript | 105 | 0.6952 | 0.6701 | 0.8095 |
-| Kotlin | 3 | 1.0000 | 1.0000 | 1.0000 |
+| Configuration | 30 | 0.6000 | 0.5928 | 0.6111 |
+| Go | 70 | 0.8571 | 0.7486 | 0.9815 |
+| Java | 497 | 0.9577 | 0.9577 | 0.9455 |
+| JavaScript | 105 | 0.7333 | 0.7199 | 0.7937 |
+| Kotlin | 3 | 0.6667 | 0.6667 | 0.5000 |
 | PHP | 36 | 0.7778 | 0.7500 | 0.9091 |
-| Python | 406 | 0.8547 | 0.8539 | 0.8584 |
-| Ruby | 86 | 0.8023 | 0.8021 | 0.8571 |
+| Python | 406 | 0.8547 | 0.8544 | 0.8311 |
+| Ruby | 86 | 0.7674 | 0.7669 | 0.8333 |
 | Rust | 1 | 1.0000 | 1.0000 | 1.0000 |
-| Scala | 12 | 0.5833 | 0.5556 | 0.8333 |
+| Scala | 12 | 0.6667 | 0.6571 | 0.8333 |
 | Terraform | 41 | 0.9024 | 0.7230 | 0.9211 |
-| TypeScript | 3 | 0.6667 | 0.4000 | 0.6667 |
-| Juliet Test Suite 1.3 (procedencia) | 227 | 0.9912 | 0.9908 | 1.0000 |
-| OWASP Benchmark Java 1.2 (procedencia) | 409 | 0.9804 | 0.9804 | 0.9953 |
-| OWASP Benchmark Python 0.1 (procedencia) | 183 | 0.9235 | 0.9190 | 0.9545 |
-| Semgrep Community Rules (procedencia) | 715 | 0.7818 | 0.7588 | 0.8497 |
+| TypeScript | 3 | 0.3333 | 0.2500 | 0.3333 |
+| Juliet Test Suite 1.3 (procedencia) | 227 | 0.9868 | 0.9861 | 0.9886 |
+| OWASP Benchmark Java 1.2 (procedencia) | 409 | 0.9927 | 0.9927 | 0.9953 |
+| OWASP Benchmark Python 0.1 (procedencia) | 183 | 0.9454 | 0.9411 | 0.9394 |
+| Semgrep Community Rules (procedencia) | 715 | 0.7762 | 0.7582 | 0.8170 |
 
 ### 6.5.1 Cobertura de lenguajes y frameworks
 
@@ -243,20 +249,20 @@ La cobertura distingue **reconocido**, **con datos** y **validado**. El estado s
 ### Lenguajes
 | Lenguaje | Registros | Soporte test | F1 macro | IC 95% inf. | IC 95% sup. | Estado |
 |---|---|---|---|---|---|---|
-| Java | 3379 | 497 | 0.9436 | 0.9235 | 0.9637 | validated |
-| Python | 2756 | 406 | 0.8539 | 0.8190 | 0.8884 | validated |
-| C | 1165 | 173 | 0.9873 | 0.9650 | 1.0000 | validated |
-| JavaScript | 708 | 105 | 0.6701 | 0.5722 | 0.7576 | validated |
-| Ruby | 636 | 86 | 0.8021 | 0.7171 | 0.8835 | validated |
-| Go | 510 | 70 | 0.6764 | 0.5238 | 0.8111 | validated |
+| Java | 3545 | 497 | 0.9577 | 0.9396 | 0.9738 | validated |
+| Python | 2975 | 406 | 0.8544 | 0.8177 | 0.8867 | validated |
+| C | 1165 | 173 | 0.9809 | 0.9564 | 1.0000 | validated |
+| JavaScript | 766 | 105 | 0.7199 | 0.6323 | 0.8056 | validated |
+| Ruby | 636 | 86 | 0.7669 | 0.6700 | 0.8483 | validated |
+| Go | 510 | 70 | 0.7486 | 0.6098 | 0.8728 | validated |
 | C++ | 389 | 54 | 1.0000 | 1.0000 | 1.0000 | validated |
+| TypeScript | 343 | 3 | 0.2500 | 0.0000 | 1.0000 | not validated |
 | PHP | 290 | 36 | 0.7500 | 0.5669 | 0.8831 | validated |
 | Terraform | 280 | 41 | 0.7230 | 0.4605 | 0.9376 | insufficient performance |
-| Configuration | 266 | 30 | 0.6827 | 0.4750 | 0.8566 | insufficient performance |
-| C# | 202 | 17 | 0.7733 | 0.4333 | 1.0000 | low support |
-| Scala | 120 | 12 | 0.5556 | 0.2500 | 0.8286 | low support |
-| TypeScript | 87 | 3 | 0.4000 | 0.0000 | 1.0000 | not validated |
-| Kotlin | 47 | 3 | 1.0000 | 1.0000 | 1.0000 | not validated |
+| Configuration | 266 | 30 | 0.5928 | 0.4000 | 0.7643 | insufficient performance |
+| C# | 202 | 17 | 0.7167 | 0.4138 | 0.9247 | low support |
+| Scala | 120 | 12 | 0.6571 | 0.3333 | 0.9111 | low support |
+| Kotlin | 47 | 3 | 0.6667 | 0.0000 | 1.0000 | not validated |
 | Bash | 32 | 0 | — | — | — | not validated |
 | Rust | 26 | 1 | 1.0000 | 0.0000 | 0.0000 | not validated |
 | Swift | 6 | 0 | — | — | — | not validated |
@@ -264,29 +270,29 @@ La cobertura distingue **reconocido**, **con datos** y **validado**. El estado s
 ### Frameworks
 | Framework | Registros | Soporte test | F1 macro | IC 95% inf. | IC 95% sup. | Estado |
 |---|---|---|---|---|---|---|
-| Java Servlet | 2736 | 409 | 0.9804 | 0.9658 | 0.9926 | validated |
-| Python Web | 1230 | 183 | 0.9190 | 0.8780 | 0.9584 | validated |
-| C | 1165 | 173 | 0.9873 | 0.9650 | 1.0000 | validated |
-| Python | 927 | 115 | 0.8231 | 0.7523 | 0.8927 | validated |
-| JavaScript | 520 | 86 | 0.6720 | 0.5670 | 0.7770 | validated |
-| Java | 516 | 84 | 0.7857 | 0.6972 | 0.8681 | validated |
-| Go | 510 | 70 | 0.6764 | 0.5238 | 0.8111 | validated |
+| Java Servlet | 2736 | 409 | 0.9927 | 0.9851 | 1.0000 | validated |
+| Python Web | 1230 | 183 | 0.9411 | 0.9046 | 0.9752 | validated |
+| C | 1165 | 173 | 0.9809 | 0.9564 | 1.0000 | validated |
+| Python | 927 | 115 | 0.8154 | 0.7451 | 0.8861 | validated |
+| JavaScript | 520 | 86 | 0.7226 | 0.6267 | 0.8185 | validated |
+| Java | 516 | 84 | 0.7974 | 0.7116 | 0.8807 | validated |
+| Go | 510 | 70 | 0.7486 | 0.6098 | 0.8728 | validated |
 | C++ | 389 | 54 | 1.0000 | 1.0000 | 1.0000 | validated |
-| Rails | 343 | 39 | 0.7636 | 0.6144 | 0.8941 | validated |
-| Ruby | 293 | 47 | 0.8291 | 0.7151 | 0.9151 | validated |
+| Rails | 343 | 39 | 0.6750 | 0.5010 | 0.8261 | validated |
+| Ruby | 293 | 47 | 0.8278 | 0.7041 | 0.9252 | validated |
 | Terraform | 280 | 41 | 0.7230 | 0.4605 | 0.9376 | insufficient performance |
-| Django | 261 | 74 | 0.6329 | 0.5035 | 0.7465 | validated |
-| Configuration | 255 | 29 | 0.7071 | 0.5054 | 0.8752 | low support |
+| Django | 261 | 74 | 0.5996 | 0.4771 | 0.7193 | insufficient performance |
+| Configuration | 255 | 29 | 0.6133 | 0.4130 | 0.7805 | low support |
 | PHP | 248 | 36 | 0.7500 | 0.5669 | 0.8831 | validated |
 | Flask | 246 | 12 | 0.6975 | 0.3684 | 1.0000 | low support |
-| Express | 218 | 19 | 0.6316 | 0.3942 | 0.8403 | low support |
-| C# | 202 | 17 | 0.7733 | 0.4333 | 1.0000 | low support |
-| Spring Boot | 134 | 5 | 0.2857 | 0.0000 | 0.4444 | not validated |
-| Scala | 120 | 12 | 0.5556 | 0.2500 | 0.8286 | low support |
+| Express | 218 | 19 | 0.6833 | 0.4602 | 0.8869 | low support |
+| C# | 202 | 17 | 0.7167 | 0.4138 | 0.9247 | low support |
+| Spring Boot | 134 | 5 | 0.5833 | 0.1667 | 1.0000 | not validated |
+| Scala | 120 | 12 | 0.6571 | 0.3333 | 0.9111 | low support |
 | Pyramid | 77 | 22 | 0.8472 | 0.4762 | 1.0000 | low support |
-| Kotlin | 47 | 3 | 1.0000 | 1.0000 | 1.0000 | not validated |
+| Kotlin | 47 | 3 | 0.6667 | 0.0000 | 1.0000 | not validated |
 | Laravel | 42 | 0 | — | — | — | not validated |
-| TypeScript | 41 | 3 | 0.4000 | 0.0000 | 1.0000 | not validated |
+| TypeScript | 41 | 3 | 0.2500 | 0.0000 | 1.0000 | not validated |
 | Bash | 32 | 0 | — | — | — | not validated |
 | Rust | 26 | 1 | 1.0000 | 0.0000 | 0.0000 | not validated |
 | FastAPI | 10 | 0 | — | — | — | not validated |
@@ -334,14 +340,14 @@ El fixture de `examples/demo-microservices` se escaneó desde su raíz con la CL
 | product-service | 5 | Java, Spring Boot |
 | user-service | 2 | FastAPI, Python |
 
-Microservicios: **5** · Archivos: **14** · Hallazgos candidatos: **12**.
+Microservicios: **5** · Archivos: **14** · Hallazgos candidatos: **13**.
 
 | Estándar | Categoría demostrada | Hallazgos |
 |---|---|---|
 | OWASP 2025 | A01:2025 | 2 |
 | OWASP 2025 | A02:2025 | 4 |
 | OWASP 2025 | A04:2025 | 2 |
-| OWASP 2025 | A05:2025 | 2 |
+| OWASP 2025 | A05:2025 | 3 |
 | OWASP 2025 | A07:2025 | 1 |
 | OWASP 2025 | A08:2025 | 1 |
 | API 2023 | API10:2023 | 1 |
@@ -351,35 +357,53 @@ Microservicios: **5** · Archivos: **14** · Hallazgos candidatos: **12**.
 
 El guion de la demostración, los comandos y la cobertura esperada están en `docs/DEMO.md`. La ejecución satisface el mínimo de 5 categorías OWASP 2025 y 4 API 2023 exigido por el PDF.
 
+### 6.8 Escáner completo
+
+Las métricas anteriores miden el modelo sobre fragmentos aislados. Un PR lo decide el escáner completo: evidencia por línea, reglas directas y puntuación del archivo entero desde 0.77, umbral elegido en validación con un máximo de 5 % de falsos positivos. `scripts/end_to_end.py` mide ese resultado sobre la misma partición de prueba.
+
+| Resultado | Recall vulnerable | Falsos positivos |
+|---|---|---|
+| Reportado (bloquee o no) | 0.7221 | 0.1296 |
+| Bloquea el PR | 0.2282 | 0.1042 |
+
+Proyectos no usados en entrenamiento:
+
+| Proyecto | Archivos | Señalados | Con bloqueo |
+|---|---|---|---|
+| SecureShop (este repositorio) | 210 | 6 | 4 |
+| Spring PetClinic | 31 | 0 | 0 |
+
+**Ing. Cudco, PR #37:** 190 de 1000 muestras vulnerables señaladas, 122 con bloqueo. Son datos sintéticos sin ejemplos seguros, así que miden detección, no precisión. Las reglas directas se escribieron después de verlos: la cifra es optimista.
+
 ## 7. Análisis de errores
 
 | Métrica | Valor |
 |---|---|
 | Registros de prueba | 1534 |
-| F1 macro | 0.8816 |
-| Recall vulnerable | 0.9114 |
-| Errores | 180 |
-| Falsos positivos | 107 |
-| Falsos negativos | 73 |
-| Tasa de error | 0.1173 |
+| F1 macro | 0.8847 |
+| Recall vulnerable | 0.8908 |
+| Errores | 176 |
+| Falsos positivos | 86 |
+| Falsos negativos | 90 |
+| Tasa de error | 0.1147 |
 
 | Lenguaje | Soporte | F1 macro | FP | FN |
 |---|---|---|---|---|
-| C | 173 | 0.9873 | 2 | 0 |
-| C# | 17 | 0.7733 | 3 | 0 |
+| C | 173 | 0.9809 | 2 | 1 |
+| C# | 17 | 0.7167 | 3 | 1 |
 | C++ | 54 | 1.0000 | 0 | 0 |
-| Configuration | 30 | 0.6827 | 5 | 4 |
-| Go | 70 | 0.6764 | 11 | 1 |
-| Java | 497 | 0.9436 | 16 | 12 |
-| JavaScript | 105 | 0.6701 | 20 | 12 |
-| Kotlin | 3 | 1.0000 | 0 | 0 |
+| Configuration | 30 | 0.5928 | 5 | 7 |
+| Go | 70 | 0.7486 | 9 | 1 |
+| Java | 497 | 0.9577 | 7 | 14 |
+| JavaScript | 105 | 0.7199 | 15 | 13 |
+| Kotlin | 3 | 0.6667 | 0 | 1 |
 | PHP | 36 | 0.7500 | 6 | 2 |
-| Python | 406 | 0.8539 | 28 | 31 |
-| Ruby | 86 | 0.8021 | 11 | 6 |
+| Python | 406 | 0.8544 | 22 | 37 |
+| Ruby | 86 | 0.7669 | 13 | 7 |
 | Rust | 1 | 1.0000 | 0 | 0 |
-| Scala | 12 | 0.5556 | 4 | 1 |
+| Scala | 12 | 0.6571 | 3 | 1 |
 | Terraform | 41 | 0.7230 | 1 | 3 |
-| TypeScript | 3 | 0.4000 | 0 | 1 |
+| TypeScript | 3 | 0.2500 | 0 | 2 |
 
 Los falsos negativos concentran el riesgo operativo (vulnerabilidades no reportadas); los falsos positivos afectan la confianza y deben revisarse. La brecha entre OWASP Benchmark y Semgrep (0.98 vs 0.75 F1 macro en la ejecución de referencia) muestra que el rendimiento depende de la familia de datos; por eso se exige la validación externa.
 
@@ -389,24 +413,24 @@ La línea base aplica las señales estáticas y la tabla CWE–OWASP sobre el mi
 
 | Tarea | Método | F1 reportado | Recall reportado |
 |---|---|---|---|
-| Binario | Modelo | 0.8816 | 0.9114 |
-| Binario | Señales estáticas | 0.4536 | 0.1784 |
-| OWASP 2025 | Modelo | 0.9128 | 0.8577 |
-| OWASP 2025 | Señales estáticas | 0.2968 | 0.3127 |
-| API 2023 | Modelo | 0.8194 | 0.7521 |
-| API 2023 | Señales estáticas | 0.3611 | 0.2093 |
+| Binario | Modelo | 0.8847 | 0.8908 |
+| Binario | Señales estáticas | 0.4595 | 0.1857 |
+| OWASP 2025 | Modelo | 0.9104 | 0.8586 |
+| OWASP 2025 | Señales estáticas | 0.3080 | 0.3303 |
+| API 2023 | Modelo | 0.8261 | 0.7555 |
+| API 2023 | Señales estáticas | 0.4267 | 0.2356 |
 
-Sin las 24 variables estáticas, el F1 macro binario es `0.8379` (delta frente al modelo completo: `-0.0437`).
+Sin las 24 variables estáticas, el F1 macro binario es `0.8385` (delta frente al modelo completo: `-0.0461`).
 
 ## 9. Validación externa
 
 | Proyecto | Commit | Archivos | Candidatos | TP | FP | Pendientes | Revisión |
 |---|---|---|---|---|---|---|---|
-| spring-petclinic | 388d37d5d3cce226533390f700ccbfde332b4abe | 175 | 3 | 0 | 3 | 0 | 3 revisados |
-| crapi | b5fc307f3e5f875809b095b771108ef342a33724 | 424 | 87 | 6 | 6 | 75 | 12 revisados |
+| spring-petclinic | 388d37d5d3cce226533390f700ccbfde332b4abe | 175 | 5 | 0 | 2 | 3 | 2 revisados |
+| crapi | b5fc307f3e5f875809b095b771108ef342a33724 | 424 | 75 | 6 | 2 | 67 | 8 revisados |
 
 
-Se revisaron 15 candidatos: 6 TP y 9 FP; quedan 75 pendientes. Spring PetClinic es el control seguro; crAPI es el proyecto deliberadamente vulnerable. La muestra no permite afirmar precisión global, pero muestra que el modelo recupera debilidades reales (TLS sin verificación y JKU remoto) y que las señales producen falsos positivos en constantes y endpoints. El JSON incluye el hash del modelo; el informe advierte si no coincide.
+Se revisaron 10 candidatos: 6 TP y 4 FP; quedan 70 pendientes. Spring PetClinic es el control seguro; crAPI es el proyecto deliberadamente vulnerable. La muestra no permite afirmar precisión global, pero muestra que el modelo recupera debilidades reales (TLS sin verificación y JKU remoto) y que las señales producen falsos positivos en constantes y endpoints. El JSON incluye el hash del modelo; el informe advierte si no coincide.
 
 ## 10. Limitaciones
 
@@ -429,8 +453,8 @@ Se revisaron 15 candidatos: 6 TP y 9 FP; quedan 75 pendientes. Spring PetClinic 
 
 ## 11. Conclusiones
 
-El modelo obtiene **0.8816 de F1 macro** en prueba y
-**0.4279** de diferencia frente a la
+El modelo obtiene **0.8847 de F1 macro** en prueba y
+**0.4252** de diferencia frente a la
 línea base de reglas; la ablación sin las 24 variables estáticas queda documentada en
 `reports/ablation.json`. La herramienta integra el modelo serializado en una CLI que
 analiza un proyecto desde su raíz, descubre servicios, localiza evidencia y genera
@@ -456,7 +480,8 @@ cd Laboratorio1DesarrolloSeguro/VULNMINER
 python -m pip install -e .
 python scripts/clean_dataset.py
 python scripts/explore.py
-python scripts/train.py
+python scripts/train.py --jobs 4
+python scripts/end_to_end.py --jobs 4
 python scripts/analyze_errors.py
 python scripts/ablation.py --train-no-signals
 python scripts/plots.py
