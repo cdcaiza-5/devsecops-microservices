@@ -106,6 +106,32 @@ Antes, el modelo solo veía las líneas con una señal estática, y 671 de los 8
 vulnerables no tienen ninguna. Buena parte de los seguros que ahora bloquean son casos de
 OWASP Benchmark que sí concatenan una variable en el SQL, aunque su valor sea constante.
 
+### Controles ausentes
+
+El modelo no distingue una función que comprueba al dueño de otra que no lo hace: el código
+es casi igual. Con 34 pares del mismo código con y sin la comprobación
+(`tests/fixtures/missing_checks`), señalaba 6 versiones vulnerables y 6 seguras. Las reglas
+de `controls.py` y otras seis de `rules.py` cubren parte de ese hueco:
+
+| Medida | Antes | Ahora |
+|---|---:|---:|
+| Pares: versiones vulnerables señaladas (de 34) | 6 | 22 |
+| Pares: versiones vulnerables que bloquean (de 34) | 1 | 18 |
+| Pares: versiones seguras señaladas (de 34) | 6 | 6 |
+| Pares: versiones seguras que bloquean (de 34) | 0 | 0 |
+| Muestras del Ing. Cudco señaladas (de 1.000) | 190 | 515 |
+| Muestras del Ing. Cudco que bloquean (de 1.000) | 122 | 382 |
+| Seguros señalados en la partición de prueba | 13,0 % | 13,0 % |
+
+Las 6 versiones seguras las señala el modelo, no las reglas, y son avisos bajos. Las reglas
+se escribieron después de ver las muestras del Ing. Cudco, y los pares son propios: ambas
+cifras son optimistas. La medida independiente está en `docs/VALIDACION_EXTERNA.md`.
+
+También se probó entrenar con los pares y se descartó. Al ocultar un escenario completo, el
+modelo señalaba como archivo completo hasta el 40 % de sus versiones seguras, y el F1 de
+validación apenas cambiaba (0,850 a 0,857 como máximo). Los pares quedan solo como prueba de
+regresión.
+
 ### Multietiqueta en prueba
 
 - **OWASP Top 10:2025 (6 evaluadas):** F1 micro 0,9104; F1 macro activo 0,8586;
@@ -154,6 +180,6 @@ y los frameworks están en `docs/COVERAGE.md`.
 - Sin las 24 variables estáticas: F1 binario 0,8385 (**−0,0461**).
 
 La validación externa actual (`docs/VALIDACION_EXTERNA.md`) es: Spring PetClinic
-(5 candidatos: 2 FP y 3 avisos sin revisar) y crAPI (75 candidatos; 8 revisados: 6 TP
-y 2 FP). El JSON lleva el hash del modelo. La demostración mantiene 5
+(5 candidatos: 2 FP y 3 avisos sin revisar) y crAPI (85 candidatos; 18 revisados: 13 TP,
+3 FP y 2 dudosos). El JSON lleva el hash del modelo. La demostración mantiene 5
 servicios, 14 archivos, 13 candidatos y 6 categorías OWASP + 4 API.

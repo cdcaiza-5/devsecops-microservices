@@ -101,30 +101,47 @@
       "files": 31,
       "reported": 0,
       "blocking": 0
+    },
+    "RealWorld (seis frameworks)": {
+      "files": 490,
+      "reported": 24,
+      "blocking": 7
+    },
+    "nestjs-boilerplate": {
+      "files": 228,
+      "reported": 7,
+      "blocking": 7
+    },
+    "node-express-boilerplate": {
+      "files": 62,
+      "reported": 8,
+      "blocking": 6
     }
   },
   "labeled_sets": {
     "Ing. Cudco, PR #37": {
       "samples": 1000,
-      "reported": 190,
-      "blocking": 122,
+      "reported": 515,
+      "blocking": 382,
       "reported_by_category": {
         "A05:2025": 47,
-        "A09:2025": 10,
-        "A02:2025": 12,
+        "A09:2025": 20,
+        "A02:2025": 32,
         "A10:2025": 27,
+        "A01:2025": 50,
         "API10:2023": 17,
+        "API1:2023": 50,
+        "A08:2025": 30,
         "API9:2023": 2,
-        "API2:2023": 3,
-        "A04:2025": 30,
-        "API8:2023": 14,
-        "A07:2025": 8,
+        "API5:2023": 48,
+        "A07:2025": 38,
+        "API3:2023": 40,
+        "A04:2025": 40,
+        "API2:2023": 23,
+        "API8:2023": 24,
         "API7:2023": 9,
-        "A03:2025": 6,
-        "API4:2023": 2,
-        "A01:2025": 1,
-        "API5:2023": 1,
-        "A08:2025": 1
+        "API4:2023": 12,
+        "A03:2025": 6
       }
     }
   }

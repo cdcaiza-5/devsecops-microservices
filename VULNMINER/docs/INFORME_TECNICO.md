@@ -17,7 +17,8 @@ API Security Top 10:2023. El componente central es un conjunto de clasificadores
 supervisados (SVM lineal calibrado para el binario y
 One-vs-Rest multietiqueta con SVM lineal calibrado) entrenados
 con un corpus público etiquetado. Las señales estáticas se usan como variables y para
-localizar evidencia; un grupo pequeño de reglas directas cubre patrones inequívocos.
+localizar evidencia; un grupo pequeño de reglas directas cubre patrones inequívocos y
+funciones que ignoran el usuario, la credencial o la firma que reciben.
 
 En la ejecución de referencia, el clasificador binario obtuvo **F1 macro 0.8847**
 y **recall de la clase vulnerable 0.8908** sobre
@@ -133,8 +134,9 @@ categoría, exact match, matriz de confusión y análisis de errores.
 4. **Clasificación:** modelo binario para decidir si el contexto es potencialmente
    vulnerable; si lo es, modelos multietiqueta estiman categorías OWASP/API.
 5. **Evidencia:** ventana de ±3 líneas alrededor de una señal, CWE orientativo y
-   consistencia CWE–OWASP. Las reglas directas de `rules.py` se reportan aunque el
-   modelo puntúe bajo, y un archivo sin hallazgos se puntúa entero.
+   consistencia CWE–OWASP. Las reglas directas de `rules.py` y los controles ausentes de
+   `controls.py` se reportan aunque el modelo puntúe bajo, y un archivo sin hallazgos se
+   puntúa entero.
 6. **Salidas:** consola, `analysis.json` (13 campos) y `analysis.html` con vistas
    por servicio y cobertura por categoría.
 
@@ -372,8 +374,11 @@ Proyectos no usados en entrenamiento:
 |---|---|---|---|
 | SecureShop (este repositorio) | 210 | 6 | 4 |
 | Spring PetClinic | 31 | 0 | 0 |
+| RealWorld (seis frameworks) | 490 | 24 | 7 |
+| nestjs-boilerplate | 228 | 7 | 7 |
+| node-express-boilerplate | 62 | 8 | 6 |
 
-**Ing. Cudco, PR #37:** 190 de 1000 muestras vulnerables señaladas, 122 con bloqueo. Son datos sintéticos sin ejemplos seguros, así que miden detección, no precisión. Las reglas directas se escribieron después de verlos: la cifra es optimista.
+**Ing. Cudco, PR #37:** 515 de 1000 muestras vulnerables señaladas, 382 con bloqueo. Son datos sintéticos sin ejemplos seguros, así que miden detección, no precisión. Las reglas directas se escribieron después de verlos: la cifra es optimista.
 
 ## 7. Análisis de errores
 
@@ -427,17 +432,18 @@ Sin las 24 variables estáticas, el F1 macro binario es `0.8385` (delta frente a
 | Proyecto | Commit | Archivos | Candidatos | TP | FP | Pendientes | Revisión |
 |---|---|---|---|---|---|---|---|
 | spring-petclinic | 388d37d5d3cce226533390f700ccbfde332b4abe | 175 | 5 | 0 | 2 | 3 | 2 revisados |
-| crapi | b5fc307f3e5f875809b095b771108ef342a33724 | 424 | 75 | 6 | 2 | 67 | 8 revisados |
+| crapi | b5fc307f3e5f875809b095b771108ef342a33724 | 424 | 85 | 13 | 3 | 69 | 16 revisados |
 
 
-Se revisaron 10 candidatos: 6 TP y 4 FP; quedan 70 pendientes. Spring PetClinic es el control seguro; crAPI es el proyecto deliberadamente vulnerable. La muestra no permite afirmar precisión global, pero muestra que el modelo recupera debilidades reales (TLS sin verificación y JKU remoto) y que las señales producen falsos positivos en constantes y endpoints. El JSON incluye el hash del modelo; el informe advierte si no coincide.
+Se revisaron 18 candidatos: 13 TP y 5 FP; quedan 72 pendientes. Spring PetClinic es el control seguro; crAPI es el proyecto deliberadamente vulnerable. La muestra no permite afirmar precisión global, pero muestra que el modelo recupera debilidades reales (TLS sin verificación y JKU remoto) y que las señales producen falsos positivos en constantes y endpoints. El JSON incluye el hash del modelo; el informe advierte si no coincide.
 
 ## 10. Limitaciones
 
 - **Alcance textual:** analiza ventanas o archivos de forma independiente; no
   resuelve flujo de datos interprocedural ni contexto entre servicios.
-- **Categorías contextuales:** autorización a nivel de objeto/función, lógica de
-  negocio, inventario y monitoreo requieren revisión dinámica o de arquitectura.
+- **Categorías contextuales:** la falta de autorización solo se detecta si la función
+  recibe al usuario y no lo usa. Lo que depende de middleware, lógica de negocio,
+  inventario o monitoreo requiere revisión dinámica o de arquitectura.
 - **Soporte desigual:** TypeScript y Configuration tienen pocos casos de prueba;
   sus métricas no deben presentarse como equivalencia con Java/Python.
 - **Independencia de proyecto:** la prueba comparte proyectos de origen con el

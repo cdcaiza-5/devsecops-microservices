@@ -11,3 +11,13 @@ BF4929185E87,fp,Constante de mensaje; no es un secreto
 B9317492380E,fp,fetch del service worker con URL fija del propio sitio
 530D9EA57BB0,fp,Endpoint de API; no es una credencial
 DB900FE03A2D,fp,Endpoint de API; no es una credencial
+FF740AC6E995,tp,OrderControlView.get reemplaza al usuario recibido por el dueño del pedido; cualquiera lee pedidos ajenos (BOLA)
+194F038666EE,tp,GetReportView.get busca el informe por report_id sin comprobar a quién pertenece (BOLA)
+C13A7BA80E8B,tp,Devuelve los comentarios de cualquier service_request_id sin comprobar al usuario (BOLA)
+A9514627B322,tp,Cambia el estado de cualquier service_request_id sin comprobar al usuario (BOLA)
+C4E367B297F1,tp,Devuelve cualquier service_request_id sin comprobar al usuario (BOLA)
+54E3EA376F9E,tp,Vista «admin» que lista a todos los usuarios sin comprobar el rol
+D034867518B7,tp,Cualquier usuario con sesión crea productos; no se comprueba el rol
+7F5743C37ED1,fp,El usuario no interviene en la operación; el problema de esa función es otro (SSRF)
+E9D90E63125D,uncertain,Lista de mecánicos para cualquier usuario con sesión; puede ser intencional
+025966F5AF02,uncertain,isAccessTokenValid siempre devuelve true pero solo en la interfaz; el servidor valida el JWT

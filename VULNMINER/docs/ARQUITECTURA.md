@@ -33,7 +33,8 @@ flowchart LR
 | `scripts/plots.py` | Matriz de confusión, F1 por categoría, particiones y sensibilidad al umbral. |
 | `scripts/build_report.py` | Informe técnico consolidado a partir de los artefactos. |
 | `src/vulnminer/scanner.py` | Descubrimiento, evidencia, inferencia y reportes. |
-| `src/vulnminer/rules.py` | Reglas directas: patrones inequívocos que no dependen del modelo. |
+| `src/vulnminer/rules.py` | Reglas directas: hallazgos que no dependen del modelo. |
+| `src/vulnminer/controls.py` | Controles ausentes: funciones que reciben un usuario, una credencial o una firma y no lo usan. |
 | `src/vulnminer/cli.py` | Interfaz `vulnminer scan` y códigos de salida 0/1/2. |
 | `src/vulnminer/policy.py` | Política de bloqueo (`--fail-on-severity`), `result` y reporte de error. |
 | `src/vulnminer/features.py` | TF-IDF de palabras/caracteres y 24 variables numéricas. |
@@ -79,8 +80,9 @@ solo mapea a A03, que el modelo declara no evaluada. Los manifiestos
 1. **Línea con evidencia.** El modelo puntúa una ventana de ±3 líneas y se reporta si
    llega a 0,55. Alta o media según la categoría.
 2. **Regla directa** (`rules.py`). Patrones inequívocos, como SQL concatenado o una
-   contraseña con MD5. Se reportan aunque el modelo puntúe bajo. Cada regla fija su
-   severidad; las que también aparecen en código legítimo son bajas y no bloquean.
+   contraseña con MD5, y controles ausentes. Se reportan aunque el modelo puntúe bajo.
+   Cada regla fija su severidad; las que también aparecen en código legítimo son bajas y
+   no bloquean.
 3. **Archivo completo.** Solo si lo anterior no encontró nada y el archivo es de código:
    el modelo lo puntúa entero y se reporta desde `file_threshold`. Va sin línea
    (`null`) y con severidad baja, así que avisa pero no bloquea.
@@ -88,6 +90,32 @@ solo mapea a A03, que el modelo declara no evaluada. Los manifiestos
 `file_threshold` viaja en el bundle. `train.py` elige el valor más bajo que mantiene los
 falsos positivos en 5 % o menos sobre la validación. Los modelos anteriores, que no lo
 traen, conservan 0,95.
+
+## Controles ausentes
+
+Un `get_invoice(actor, id)` que nunca mira `actor` no contiene ningún patrón peligroso: lo
+que falta es la comprobación. `controls.py` lo busca por estructura, comparando los
+parámetros que recibe una función con los que usa.
+
+| La función ignora… | CWE | Severidad |
+|---|---|---|
+| una contraseña, un token o un código | 287 | alta |
+| al usuario, y recibe el id de un objeto | 639 | alta |
+| al usuario, pero no se ve un id o hay una anotación de permisos | 639 | baja |
+| una firma o un resumen | 345 | media |
+
+No se señala una función si:
+
+- el nombre del parámetro empieza por `_`, la convención para «sin usar a propósito»;
+- siempre deniega (`return false`, `throw`);
+- otro impone su firma: `@Override`, políticas de Laravel, fixtures de pytest;
+- comprueba el permiso con la sesión: `$this->authorize(...)`, `req.user`.
+
+Cubre Python (con `ast`), Java, JavaScript, TypeScript y PHP. No ve los controles que están
+fuera de la función: middleware, guards o configuración de rutas.
+
+El autor del PR elige el código que se analiza, así que ninguna entrada debe colgar el
+escáner: las líneas largas se miran por tramos y el trabajo por archivo está acotado.
 
 ## Modelo
 

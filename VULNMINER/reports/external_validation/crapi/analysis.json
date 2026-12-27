@@ -1,7 +1,7 @@
 {
   "tool": "VULNMINER",
   "version": "0.3.0",
-  "generated_at": "2026-12-27T16:08:30.328701+00:00",
+  "generated_at": "2026-12-27T17:05:18.920089+00:00",
   "project_root": "crapi",
   "project_name": "crapi",
   "pr": {},
@@ -12,20 +12,21 @@
   "summary": {
     "microservices": 6,
     "files_analyzed": 424,
-    "potential_findings": 75,
+    "potential_findings": 85,
     "categories_demonstrated": {
       "owasp_top10_2025": {
-        "A07:2025": 7,
+        "A07:2025": 8,
         "A04:2025": 12,
         "A02:2025": 4,
         "A05:2025": 6,
-        "A01:2025": 39,
+        "A01:2025": 48,
         "A09:2025": 4
       },
       "owasp_api_2023": {
-        "API2:2023": 8,
+        "API2:2023": 9,
         "API10:2023": 10,
         "API8:2023": 4,
+        "API1:2023": 9,
         "API7:2023": 39
       }
     }
@@ -101,11 +102,11 @@
         "A10:2025"
       ],
       "demonstrated": {
-        "A07:2025": 7,
+        "A07:2025": 8,
         "A04:2025": 12,
         "A02:2025": 4,
         "A05:2025": 6,
-        "A01:2025": 39,
+        "A01:2025": 48,
         "A09:2025": 4
       }
     },
@@ -125,9 +126,10 @@
         "API9:2023"
       ],
       "demonstrated": {
-        "API2:2023": 8,
+        "API2:2023": 9,
         "API10:2023": 10,
         "API8:2023": 4,
+        "API1:2023": 9,
         "API7:2023": 39
       }
     }
@@ -361,6 +363,44 @@
       "classification_basis": "Modelo supervisado sobre ventana de contexto; evidencia estática y consistencia CWE-OWASP."
     },
     {
+      "id": "54E3EA376F9E",
+      "microservice": "services/workshop",
+      "file": "services/workshop/crapi/user/views.py",
+      "language": "Python",
+      "line": 41,
+      "problem": "Posible control de acceso insuficiente sobre un recurso o una función. Posible autorización insuficiente a nivel de objeto.",
+      "cwe": "CWE-639",
+      "evidence": {
+        "description": "Recibe al usuario y no lo usa; revise si falta comprobar su permiso",
+        "line_excerpt": "def get(self, request, user=None):",
+        "cwe": "CWE-639"
+      },
+      "owasp_top10_2025": [
+        {
+          "code": "A01:2025",
+          "name": "Broken Access Control",
+          "confidence": null
+        }
+      ],
+      "owasp_api_2023": [
+        {
+          "code": "API1:2023",
+          "name": "Broken Object Level Authorization",
+          "confidence": null
+        }
+      ],
+      "confidence": 0.802,
+      "category_confidence": 0.0,
+      "severity_estimate": "low",
+      "severity_basis": "Severidad fija de la regla «unused_identity_review»; no es CVSS ni la probabilidad del modelo.",
+      "recommendations": [
+        "Aplicar autorización en servidor para cada recurso y normalizar rutas antes de usarlas.",
+        "Comprobar que el usuario autenticado puede acceder al objeto solicitado."
+      ],
+      "status": "requires_manual_review",
+      "classification_basis": "Regla directa «unused_identity_review»: no depende del modelo."
+    },
+    {
       "id": "18B36654D5F3",
       "microservice": "services/workshop",
       "file": "services/workshop/crapi/user/tests.py",
@@ -390,6 +430,82 @@
       ],
       "status": "requires_manual_review",
       "classification_basis": "Modelo supervisado sobre ventana de contexto; evidencia estática y consistencia CWE-OWASP."
+    },
+    {
+      "id": "D034867518B7",
+      "microservice": "services/workshop",
+      "file": "services/workshop/crapi/shop/views.py",
+      "language": "Python",
+      "line": 83,
+      "problem": "Posible control de acceso insuficiente sobre un recurso o una función. Posible autorización insuficiente a nivel de objeto.",
+      "cwe": "CWE-639",
+      "evidence": {
+        "description": "Recibe al usuario y no lo usa; revise si falta comprobar su permiso",
+        "line_excerpt": "def post(self, request, user):",
+        "cwe": "CWE-639"
+      },
+      "owasp_top10_2025": [
+        {
+          "code": "A01:2025",
+          "name": "Broken Access Control",
+          "confidence": null
+        }
+      ],
+      "owasp_api_2023": [
+        {
+          "code": "API1:2023",
+          "name": "Broken Object Level Authorization",
+          "confidence": null
+        }
+      ],
+      "confidence": 0.3726,
+      "category_confidence": 0.0,
+      "severity_estimate": "low",
+      "severity_basis": "Severidad fija de la regla «unused_identity_review»; no es CVSS ni la probabilidad del modelo.",
+      "recommendations": [
+        "Aplicar autorización en servidor para cada recurso y normalizar rutas antes de usarlas.",
+        "Comprobar que el usuario autenticado puede acceder al objeto solicitado."
+      ],
+      "status": "requires_manual_review",
+      "classification_basis": "Regla directa «unused_identity_review»: no depende del modelo."
+    },
+    {
+      "id": "FF740AC6E995",
+      "microservice": "services/workshop",
+      "file": "services/workshop/crapi/shop/views.py",
+      "language": "Python",
+      "line": 109,
+      "problem": "Posible control de acceso insuficiente sobre un recurso o una función. Posible autorización insuficiente a nivel de objeto.",
+      "cwe": "CWE-639",
+      "evidence": {
+        "description": "Accede a un objeto por su id sin usar al usuario que recibe",
+        "line_excerpt": "def get(self, request, order_id=None, user=None):",
+        "cwe": "CWE-639"
+      },
+      "owasp_top10_2025": [
+        {
+          "code": "A01:2025",
+          "name": "Broken Access Control",
+          "confidence": null
+        }
+      ],
+      "owasp_api_2023": [
+        {
+          "code": "API1:2023",
+          "name": "Broken Object Level Authorization",
+          "confidence": null
+        }
+      ],
+      "confidence": 0.6371,
+      "category_confidence": 0.0,
+      "severity_estimate": "high",
+      "severity_basis": "Severidad fija de la regla «unused_identity»; no es CVSS ni la probabilidad del modelo.",
+      "recommendations": [
+        "Aplicar autorización en servidor para cada recurso y normalizar rutas antes de usarlas.",
+        "Comprobar que el usuario autenticado puede acceder al objeto solicitado."
+      ],
+      "status": "requires_manual_review",
+      "classification_basis": "Regla directa «unused_identity»: no depende del modelo."
     },
     {
       "id": "A24D8691C821",
@@ -428,6 +544,44 @@
       ],
       "status": "requires_manual_review",
       "classification_basis": "Modelo supervisado sobre ventana de contexto; evidencia estática y consistencia CWE-OWASP."
+    },
+    {
+      "id": "7F5743C37ED1",
+      "microservice": "services/workshop",
+      "file": "services/workshop/crapi/merchant/views.py",
+      "language": "Python",
+      "line": 46,
+      "problem": "Posible control de acceso insuficiente sobre un recurso o una función. Posible autorización insuficiente a nivel de objeto.",
+      "cwe": "CWE-639",
+      "evidence": {
+        "description": "Recibe al usuario y no lo usa; revise si falta comprobar su permiso",
+        "line_excerpt": "def post(self, request, user=None):",
+        "cwe": "CWE-639"
+      },
+      "owasp_top10_2025": [
+        {
+          "code": "A01:2025",
+          "name": "Broken Access Control",
+          "confidence": null
+        }
+      ],
+      "owasp_api_2023": [
+        {
+          "code": "API1:2023",
+          "name": "Broken Object Level Authorization",
+          "confidence": null
+        }
+      ],
+      "confidence": 0.4283,
+      "category_confidence": 0.0,
+      "severity_estimate": "low",
+      "severity_basis": "Severidad fija de la regla «unused_identity_review»; no es CVSS ni la probabilidad del modelo.",
+      "recommendations": [
+        "Aplicar autorización en servidor para cada recurso y normalizar rutas antes de usarlas.",
+        "Comprobar que el usuario autenticado puede acceder al objeto solicitado."
+      ],
+      "status": "requires_manual_review",
+      "classification_basis": "Regla directa «unused_identity_review»: no depende del modelo."
     },
     {
       "id": "85527FB28B82",
@@ -504,6 +658,196 @@
       ],
       "status": "requires_manual_review",
       "classification_basis": "Modelo supervisado sobre ventana de contexto; evidencia estática y consistencia CWE-OWASP."
+    },
+    {
+      "id": "E9D90E63125D",
+      "microservice": "services/workshop",
+      "file": "services/workshop/crapi/mechanic/views.py",
+      "language": "Python",
+      "line": 131,
+      "problem": "Posible control de acceso insuficiente sobre un recurso o una función. Posible autorización insuficiente a nivel de objeto.",
+      "cwe": "CWE-639",
+      "evidence": {
+        "description": "Recibe al usuario y no lo usa; revise si falta comprobar su permiso",
+        "line_excerpt": "def get(self, request, user=None):",
+        "cwe": "CWE-639"
+      },
+      "owasp_top10_2025": [
+        {
+          "code": "A01:2025",
+          "name": "Broken Access Control",
+          "confidence": null
+        }
+      ],
+      "owasp_api_2023": [
+        {
+          "code": "API1:2023",
+          "name": "Broken Object Level Authorization",
+          "confidence": null
+        }
+      ],
+      "confidence": 0.5262,
+      "category_confidence": 0.0,
+      "severity_estimate": "low",
+      "severity_basis": "Severidad fija de la regla «unused_identity_review»; no es CVSS ni la probabilidad del modelo.",
+      "recommendations": [
+        "Aplicar autorización en servidor para cada recurso y normalizar rutas antes de usarlas.",
+        "Comprobar que el usuario autenticado puede acceder al objeto solicitado."
+      ],
+      "status": "requires_manual_review",
+      "classification_basis": "Regla directa «unused_identity_review»: no depende del modelo."
+    },
+    {
+      "id": "194F038666EE",
+      "microservice": "services/workshop",
+      "file": "services/workshop/crapi/mechanic/views.py",
+      "language": "Python",
+      "line": 214,
+      "problem": "Posible control de acceso insuficiente sobre un recurso o una función. Posible autorización insuficiente a nivel de objeto.",
+      "cwe": "CWE-639",
+      "evidence": {
+        "description": "Accede a un objeto por su id sin usar al usuario que recibe",
+        "line_excerpt": "def get(self, request, user=None):",
+        "cwe": "CWE-639"
+      },
+      "owasp_top10_2025": [
+        {
+          "code": "A01:2025",
+          "name": "Broken Access Control",
+          "confidence": null
+        }
+      ],
+      "owasp_api_2023": [
+        {
+          "code": "API1:2023",
+          "name": "Broken Object Level Authorization",
+          "confidence": null
+        }
+      ],
+      "confidence": 0.7235,
+      "category_confidence": 0.0,
+      "severity_estimate": "high",
+      "severity_basis": "Severidad fija de la regla «unused_identity»; no es CVSS ni la probabilidad del modelo.",
+      "recommendations": [
+        "Aplicar autorización en servidor para cada recurso y normalizar rutas antes de usarlas.",
+        "Comprobar que el usuario autenticado puede acceder al objeto solicitado."
+      ],
+      "status": "requires_manual_review",
+      "classification_basis": "Regla directa «unused_identity»: no depende del modelo."
+    },
+    {
+      "id": "C13A7BA80E8B",
+      "microservice": "services/workshop",
+      "file": "services/workshop/crapi/mechanic/views.py",
+      "language": "Python",
+      "line": 331,
+      "problem": "Posible control de acceso insuficiente sobre un recurso o una función. Posible autorización insuficiente a nivel de objeto.",
+      "cwe": "CWE-639",
+      "evidence": {
+        "description": "Accede a un objeto por su id sin usar al usuario que recibe",
+        "line_excerpt": "def get(self, request, user=None, service_request_id=None):",
+        "cwe": "CWE-639"
+      },
+      "owasp_top10_2025": [
+        {
+          "code": "A01:2025",
+          "name": "Broken Access Control",
+          "confidence": null
+        }
+      ],
+      "owasp_api_2023": [
+        {
+          "code": "API1:2023",
+          "name": "Broken Object Level Authorization",
+          "confidence": null
+        }
+      ],
+      "confidence": 0.5621,
+      "category_confidence": 0.0,
+      "severity_estimate": "high",
+      "severity_basis": "Severidad fija de la regla «unused_identity»; no es CVSS ni la probabilidad del modelo.",
+      "recommendations": [
+        "Aplicar autorización en servidor para cada recurso y normalizar rutas antes de usarlas.",
+        "Comprobar que el usuario autenticado puede acceder al objeto solicitado."
+      ],
+      "status": "requires_manual_review",
+      "classification_basis": "Regla directa «unused_identity»: no depende del modelo."
+    },
+    {
+      "id": "A9514627B322",
+      "microservice": "services/workshop",
+      "file": "services/workshop/crapi/mechanic/views.py",
+      "language": "Python",
+      "line": 348,
+      "problem": "Posible control de acceso insuficiente sobre un recurso o una función. Posible autorización insuficiente a nivel de objeto.",
+      "cwe": "CWE-639",
+      "evidence": {
+        "description": "Accede a un objeto por su id sin usar al usuario que recibe",
+        "line_excerpt": "def put(self, request, user=None, service_request_id=None):",
+        "cwe": "CWE-639"
+      },
+      "owasp_top10_2025": [
+        {
+          "code": "A01:2025",
+          "name": "Broken Access Control",
+          "confidence": null
+        }
+      ],
+      "owasp_api_2023": [
+        {
+          "code": "API1:2023",
+          "name": "Broken Object Level Authorization",
+          "confidence": null
+        }
+      ],
+      "confidence": 0.6646,
+      "category_confidence": 0.0,
+      "severity_estimate": "high",
+      "severity_basis": "Severidad fija de la regla «unused_identity»; no es CVSS ni la probabilidad del modelo.",
+      "recommendations": [
+        "Aplicar autorización en servidor para cada recurso y normalizar rutas antes de usarlas.",
+        "Comprobar que el usuario autenticado puede acceder al objeto solicitado."
+      ],
+      "status": "requires_manual_review",
+      "classification_basis": "Regla directa «unused_identity»: no depende del modelo."
+    },
+    {
+      "id": "C4E367B297F1",
+      "microservice": "services/workshop",
+      "file": "services/workshop/crapi/mechanic/views.py",
+      "language": "Python",
+      "line": 368,
+      "problem": "Posible control de acceso insuficiente sobre un recurso o una función. Posible autorización insuficiente a nivel de objeto.",
+      "cwe": "CWE-639",
+      "evidence": {
+        "description": "Accede a un objeto por su id sin usar al usuario que recibe",
+        "line_excerpt": "def get(self, request, user=None, service_request_id=None):",
+        "cwe": "CWE-639"
+      },
+      "owasp_top10_2025": [
+        {
+          "code": "A01:2025",
+          "name": "Broken Access Control",
+          "confidence": null
+        }
+      ],
+      "owasp_api_2023": [
+        {
+          "code": "API1:2023",
+          "name": "Broken Object Level Authorization",
+          "confidence": null
+        }
+      ],
+      "confidence": 0.6546,
+      "category_confidence": 0.0,
+      "severity_estimate": "high",
+      "severity_basis": "Severidad fija de la regla «unused_identity»; no es CVSS ni la probabilidad del modelo.",
+      "recommendations": [
+        "Aplicar autorización en servidor para cada recurso y normalizar rutas antes de usarlas.",
+        "Comprobar que el usuario autenticado puede acceder al objeto solicitado."
+      ],
+      "status": "requires_manual_review",
+      "classification_basis": "Regla directa «unused_identity»: no depende del modelo."
     },
     {
       "id": "EEF615978ED4",
@@ -629,6 +973,44 @@
       ],
       "status": "requires_manual_review",
       "classification_basis": "Modelo supervisado sobre ventana de contexto; evidencia estática y consistencia CWE-OWASP."
+    },
+    {
+      "id": "025966F5AF02",
+      "microservice": "services/web",
+      "file": "services/web/src/utils.ts",
+      "language": "TypeScript",
+      "line": 19,
+      "problem": "Posible fallo de autenticación o de verificación de identidad. Posible autenticación incorrecta o verificación débil de tokens.",
+      "cwe": "CWE-287",
+      "evidence": {
+        "description": "La función recibe una credencial y nunca la comprueba",
+        "line_excerpt": "export const isAccessTokenValid = (token: string): boolean => {",
+        "cwe": "CWE-287"
+      },
+      "owasp_top10_2025": [
+        {
+          "code": "A07:2025",
+          "name": "Authentication Failures",
+          "confidence": null
+        }
+      ],
+      "owasp_api_2023": [
+        {
+          "code": "API2:2023",
+          "name": "Broken Authentication",
+          "confidence": null
+        }
+      ],
+      "confidence": 0.0153,
+      "category_confidence": 0.0,
+      "severity_estimate": "high",
+      "severity_basis": "Severidad fija de la regla «unused_credential»; no es CVSS ni la probabilidad del modelo.",
+      "recommendations": [
+        "Usar autenticación estándar, verificación robusta de identidad y gestión segura de sesión.",
+        "Aplicar controles de autenticación robustos y verificar tokens y credenciales."
+      ],
+      "status": "requires_manual_review",
+      "classification_basis": "Regla directa «unused_credential»: no depende del modelo."
     },
     {
       "id": "B9317492380E",
@@ -2065,7 +2447,7 @@
         "Registrar eventos relevantes sin secretos y configurar alertas con cobertura verificable."
       ],
       "status": "requires_manual_review",
-      "classification_basis": "Regla directa «secret_logged»: patrón inequívoco, no depende del modelo."
+      "classification_basis": "Regla directa «secret_logged»: no depende del modelo."
     },
     {
       "id": "758FCBFED5DE",
@@ -2096,7 +2478,7 @@
         "Registrar eventos relevantes sin secretos y configurar alertas con cobertura verificable."
       ],
       "status": "requires_manual_review",
-      "classification_basis": "Regla directa «secret_logged»: patrón inequívoco, no depende del modelo."
+      "classification_basis": "Regla directa «secret_logged»: no depende del modelo."
     },
     {
       "id": "6263ED3B742C",
@@ -2203,7 +2585,7 @@
         "Validar entradas y preferir consultas parametrizadas, codificación de salida y APIs seguras."
       ],
       "status": "requires_manual_review",
-      "classification_basis": "Regla directa «html_concatenation»: patrón inequívoco, no depende del modelo."
+      "classification_basis": "Regla directa «html_concatenation»: no depende del modelo."
     },
     {
       "id": "BF4929185E87",
@@ -2462,7 +2844,7 @@
         "Aplicar configuración segura y desactivar funcionalidades expuestas innecesarias."
       ],
       "status": "requires_manual_review",
-      "classification_basis": "Regla directa «cors_wildcard»: patrón inequívoco, no depende del modelo."
+      "classification_basis": "Regla directa «cors_wildcard»: no depende del modelo."
     },
     {
       "id": "CF40B8E5B402",
@@ -2500,7 +2882,7 @@
         "Aplicar configuración segura y desactivar funcionalidades expuestas innecesarias."
       ],
       "status": "requires_manual_review",
-      "classification_basis": "Regla directa «cors_wildcard»: patrón inequívoco, no depende del modelo."
+      "classification_basis": "Regla directa «cors_wildcard»: no depende del modelo."
     },
     {
       "id": "58AFAEA5957E",
@@ -2828,7 +3210,7 @@
         "Registrar eventos relevantes sin secretos y configurar alertas con cobertura verificable."
       ],
       "status": "requires_manual_review",
-      "classification_basis": "Regla directa «secret_logged»: patrón inequívoco, no depende del modelo."
+      "classification_basis": "Regla directa «secret_logged»: no depende del modelo."
     },
     {
       "id": "E27CAD45FBA8",
@@ -2859,7 +3241,7 @@
         "Registrar eventos relevantes sin secretos y configurar alertas con cobertura verificable."
       ],
       "status": "requires_manual_review",
-      "classification_basis": "Regla directa «secret_logged»: patrón inequívoco, no depende del modelo."
+      "classification_basis": "Regla directa «secret_logged»: no depende del modelo."
     },
     {
       "id": "D247F18449AC",

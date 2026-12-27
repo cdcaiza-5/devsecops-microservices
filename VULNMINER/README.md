@@ -145,6 +145,10 @@ escáner decide qué fragmentos le muestra y qué se reporta. La mayoría de eso
 de archivo completo: avisan con severidad baja y no bloquean (bloquea el 23 %). El detalle
 está en [`reports/end_to_end.json`](reports/end_to_end.json).
 
+También señala funciones que reciben un usuario, una credencial o una firma y no lo usan
+(IDOR, login sin contraseña, webhook sin verificar). Qué cubre y qué no está en
+[`docs/ARQUITECTURA.md`](docs/ARQUITECTURA.md#controles-ausentes).
+
 `API3:2023` se declara `no evaluada` porque su F1 fue 0,13 en validación y 0,12 en
 prueba; no se presenta una categoría cercana al azar. Los detalles están en
 [`reports/assessment.json`](reports/assessment.json),
@@ -154,7 +158,7 @@ prueba; no se presenta una categoría cercana al azar. Los detalles están en
 
 La validación externa está en [`docs/VALIDACION_EXTERNA.md`](docs/VALIDACION_EXTERNA.md):
 Spring PetClinic (control seguro) produjo 5 candidatos (2 FP y 3 avisos sin revisar); en
-OWASP crAPI quedan 75 candidatos, de los que se han revisado 8 (6 TP y 2 FP). El JSON
+OWASP crAPI produjo 85, de los que se han revisado 18 (13 TP, 3 FP y 2 dudosos). El JSON
 lleva el hash del modelo. La herramienta es útil como triaje, no como confirmación
 automática.
 
@@ -202,15 +206,17 @@ python -m unittest discover -s tests -v
 
 Cubren catálogos, mínimos del dataset, integridad de la partición, cobertura de
 categorías y lenguajes, evidencia/CWE, descubrimiento de servicios con Compose,
-tecnologías, reglas directas, umbral de archivo completo, campos obligatorios del reporte, escaneo de archivos cambiados,
+tecnologías, reglas directas, controles ausentes, entradas hostiles, umbral de archivo completo,
+campos obligatorios del reporte, escaneo de archivos cambiados,
 Markdown de PR, nuevas fuentes C/C++/Rust/FastAPI/Next.js y la demostración 5 + 4.
 
 ## Límites
 
 - Análisis textual por ventanas; no resuelve flujo de datos entre archivos o
   servicios.
-- Autorización por objeto/función, lógica de negocio, inventario y monitoreo
-  requieren revisión contextual o dinámica.
+- La falta de autorización solo se detecta si la función recibe al usuario y no lo usa. Lo
+  que depende de middleware, lógica de negocio, inventario o monitoreo requiere revisión
+  contextual o dinámica.
 - TypeScript y Configuration tienen menos soporte de prueba que Java/Python.
 - La prueba comparte proyectos de origen con el entrenamiento; la generalización
   se apoya en la validación externa.

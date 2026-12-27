@@ -563,7 +563,8 @@ API Security Top 10:2023. El componente central es un conjunto de clasificadores
 supervisados ({_algorithm(assessment.get("selected_binary_model", "—"))} para el binario y
 One-vs-Rest multietiqueta con {_algorithm(assessment.get("selected_owasp_model", "—"))}) entrenados
 con un corpus público etiquetado. Las señales estáticas se usan como variables y para
-localizar evidencia; un grupo pequeño de reglas directas cubre patrones inequívocos.
+localizar evidencia; un grupo pequeño de reglas directas cubre patrones inequívocos y
+funciones que ignoran el usuario, la credencial o la firma que reciben.
 
 En la ejecución de referencia, el clasificador binario obtuvo **F1 macro {_fmt(binary.get("f1_macro"))}**
 y **recall de la clase vulnerable {_fmt(binary.get("recall_vulnerable"))}** sobre
@@ -662,8 +663,9 @@ categoría, exact match, matriz de confusión y análisis de errores.
 4. **Clasificación:** modelo binario para decidir si el contexto es potencialmente
    vulnerable; si lo es, modelos multietiqueta estiman categorías OWASP/API.
 5. **Evidencia:** ventana de ±3 líneas alrededor de una señal, CWE orientativo y
-   consistencia CWE–OWASP. Las reglas directas de `rules.py` se reportan aunque el
-   modelo puntúe bajo, y un archivo sin hallazgos se puntúa entero.
+   consistencia CWE–OWASP. Las reglas directas de `rules.py` y los controles ausentes de
+   `controls.py` se reportan aunque el modelo puntúe bajo, y un archivo sin hallazgos se
+   puntúa entero.
 6. **Salidas:** consola, `analysis.json` (13 campos) y `analysis.html` con vistas
    por servicio y cobertura por categoría.
 
@@ -758,8 +760,9 @@ Categorías declaradas `no evaluada`: {", ".join(not_evaluated_api) or "ninguna"
 
 - **Alcance textual:** analiza ventanas o archivos de forma independiente; no
   resuelve flujo de datos interprocedural ni contexto entre servicios.
-- **Categorías contextuales:** autorización a nivel de objeto/función, lógica de
-  negocio, inventario y monitoreo requieren revisión dinámica o de arquitectura.
+- **Categorías contextuales:** la falta de autorización solo se detecta si la función
+  recibe al usuario y no lo usa. Lo que depende de middleware, lógica de negocio,
+  inventario o monitoreo requiere revisión dinámica o de arquitectura.
 - **Soporte desigual:** TypeScript y Configuration tienen pocos casos de prueba;
   sus métricas no deben presentarse como equivalencia con Java/Python.
 - **Independencia de proyecto:** la prueba comparte proyectos de origen con el

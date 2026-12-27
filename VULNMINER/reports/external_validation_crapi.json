@@ -7,27 +7,28 @@
   "model_dataset_sha256": "c334935338693edc2da14bfb42ec45220b16fec4910984d714af16a186ff6d9e",
   "command": "vulnminer scan crapi --standards owasp2025,api2023 --format json,html --output ./reportes",
   "files_analyzed": 424,
-  "findings": 75,
+  "findings": 85,
   "microservices": 6,
   "categories_demonstrated": {
     "owasp_top10_2025": {
-      "A07:2025": 7,
+      "A07:2025": 8,
       "A04:2025": 12,
       "A02:2025": 4,
       "A05:2025": 6,
-      "A01:2025": 39,
+      "A01:2025": 48,
       "A09:2025": 4
     },
     "owasp_api_2023": {
-      "API2:2023": 8,
+      "API2:2023": 9,
       "API10:2023": 10,
       "API8:2023": 4,
+      "API1:2023": 9,
       "API7:2023": 39
     }
   },
-  "true_positives": 6,
-  "false_positives": 2,
-  "uncertain": 67,
+  "true_positives": 13,
+  "false_positives": 3,
+  "uncertain": 69,
   "notes": "Revisión manual registrada en el CSV de revisión.",
   "details": [
     {
@@ -137,6 +138,25 @@
       "review_notes": ""
     },
     {
+      "id": "54E3EA376F9E",
+      "microservice": "services/workshop",
+      "file": "services/workshop/crapi/user/views.py",
+      "line": 41,
+      "problem": "Posible control de acceso insuficiente sobre un recurso o una función. Posible autorización insuficiente a nivel de objeto.",
+      "cwe": "CWE-639",
+      "owasp": [
+        "A01:2025"
+      ],
+      "api": [
+        "API1:2023"
+      ],
+      "confidence": 0.802,
+      "severity": "low",
+      "status": "requires_manual_review",
+      "verdict": "tp",
+      "review_notes": "Vista «admin» que lista a todos los usuarios sin comprobar el rol"
+    },
+    {
       "id": "18B36654D5F3",
       "microservice": "services/workshop",
       "file": "services/workshop/crapi/user/tests.py",
@@ -152,6 +172,44 @@
       "status": "requires_manual_review",
       "verdict": "pendiente",
       "review_notes": ""
+    },
+    {
+      "id": "D034867518B7",
+      "microservice": "services/workshop",
+      "file": "services/workshop/crapi/shop/views.py",
+      "line": 83,
+      "problem": "Posible control de acceso insuficiente sobre un recurso o una función. Posible autorización insuficiente a nivel de objeto.",
+      "cwe": "CWE-639",
+      "owasp": [
+        "A01:2025"
+      ],
+      "api": [
+        "API1:2023"
+      ],
+      "confidence": 0.3726,
+      "severity": "low",
+      "status": "requires_manual_review",
+      "verdict": "tp",
+      "review_notes": "Cualquier usuario con sesión crea productos; no se comprueba el rol"
+    },
+    {
+      "id": "FF740AC6E995",
+      "microservice": "services/workshop",
+      "file": "services/workshop/crapi/shop/views.py",
+      "line": 109,
+      "problem": "Posible control de acceso insuficiente sobre un recurso o una función. Posible autorización insuficiente a nivel de objeto.",
+      "cwe": "CWE-639",
+      "owasp": [
+        "A01:2025"
+      ],
+      "api": [
+        "API1:2023"
+      ],
+      "confidence": 0.6371,
+      "severity": "high",
+      "status": "requires_manual_review",
+      "verdict": "tp",
+      "review_notes": "OrderControlView.get reemplaza al usuario recibido por el dueño del pedido; cualquiera lee pedidos ajenos (BOLA)"
     },
     {
       "id": "A24D8691C821",
@@ -171,6 +229,25 @@
       "status": "requires_manual_review",
       "verdict": "pendiente",
       "review_notes": ""
+    },
+    {
+      "id": "7F5743C37ED1",
+      "microservice": "services/workshop",
+      "file": "services/workshop/crapi/merchant/views.py",
+      "line": 46,
+      "problem": "Posible control de acceso insuficiente sobre un recurso o una función. Posible autorización insuficiente a nivel de objeto.",
+      "cwe": "CWE-639",
+      "owasp": [
+        "A01:2025"
+      ],
+      "api": [
+        "API1:2023"
+      ],
+      "confidence": 0.4283,
+      "severity": "low",
+      "status": "requires_manual_review",
+      "verdict": "fp",
+      "review_notes": "El usuario no interviene en la operación; el problema de esa función es otro (SSRF)"
     },
     {
       "id": "85527FB28B82",
@@ -209,6 +286,101 @@
       "status": "requires_manual_review",
       "verdict": "pendiente",
       "review_notes": ""
+    },
+    {
+      "id": "E9D90E63125D",
+      "microservice": "services/workshop",
+      "file": "services/workshop/crapi/mechanic/views.py",
+      "line": 131,
+      "problem": "Posible control de acceso insuficiente sobre un recurso o una función. Posible autorización insuficiente a nivel de objeto.",
+      "cwe": "CWE-639",
+      "owasp": [
+        "A01:2025"
+      ],
+      "api": [
+        "API1:2023"
+      ],
+      "confidence": 0.5262,
+      "severity": "low",
+      "status": "requires_manual_review",
+      "verdict": "uncertain",
+      "review_notes": "Lista de mecánicos para cualquier usuario con sesión; puede ser intencional"
+    },
+    {
+      "id": "194F038666EE",
+      "microservice": "services/workshop",
+      "file": "services/workshop/crapi/mechanic/views.py",
+      "line": 214,
+      "problem": "Posible control de acceso insuficiente sobre un recurso o una función. Posible autorización insuficiente a nivel de objeto.",
+      "cwe": "CWE-639",
+      "owasp": [
+        "A01:2025"
+      ],
+      "api": [
+        "API1:2023"
+      ],
+      "confidence": 0.7235,
+      "severity": "high",
+      "status": "requires_manual_review",
+      "verdict": "tp",
+      "review_notes": "GetReportView.get busca el informe por report_id sin comprobar a quién pertenece (BOLA)"
+    },
+    {
+      "id": "C13A7BA80E8B",
+      "microservice": "services/workshop",
+      "file": "services/workshop/crapi/mechanic/views.py",
+      "line": 331,
+      "problem": "Posible control de acceso insuficiente sobre un recurso o una función. Posible autorización insuficiente a nivel de objeto.",
+      "cwe": "CWE-639",
+      "owasp": [
+        "A01:2025"
+      ],
+      "api": [
+        "API1:2023"
+      ],
+      "confidence": 0.5621,
+      "severity": "high",
+      "status": "requires_manual_review",
+      "verdict": "tp",
+      "review_notes": "Devuelve los comentarios de cualquier service_request_id sin comprobar al usuario (BOLA)"
+    },
+    {
+      "id": "A9514627B322",
+      "microservice": "services/workshop",
+      "file": "services/workshop/crapi/mechanic/views.py",
+      "line": 348,
+      "problem": "Posible control de acceso insuficiente sobre un recurso o una función. Posible autorización insuficiente a nivel de objeto.",
+      "cwe": "CWE-639",
+      "owasp": [
+        "A01:2025"
+      ],
+      "api": [
+        "API1:2023"
+      ],
+      "confidence": 0.6646,
+      "severity": "high",
+      "status": "requires_manual_review",
+      "verdict": "tp",
+      "review_notes": "Cambia el estado de cualquier service_request_id sin comprobar al usuario (BOLA)"
+    },
+    {
+      "id": "C4E367B297F1",
+      "microservice": "services/workshop",
+      "file": "services/workshop/crapi/mechanic/views.py",
+      "line": 368,
+      "problem": "Posible control de acceso insuficiente sobre un recurso o una función. Posible autorización insuficiente a nivel de objeto.",
+      "cwe": "CWE-639",
+      "owasp": [
+        "A01:2025"
+      ],
+      "api": [
+        "API1:2023"
+      ],
+      "confidence": 0.6546,
+      "severity": "high",
+      "status": "requires_manual_review",
+      "verdict": "tp",
+      "review_notes": "Devuelve cualquier service_request_id sin comprobar al usuario (BOLA)"
     },
     {
       "id": "EEF615978ED4",
@@ -277,6 +449,25 @@
       "status": "requires_manual_review",
       "verdict": "pendiente",
       "review_notes": ""
+    },
+    {
+      "id": "025966F5AF02",
+      "microservice": "services/web",
+      "file": "services/web/src/utils.ts",
+      "line": 19,
+      "problem": "Posible fallo de autenticación o de verificación de identidad. Posible autenticación incorrecta o verificación débil de tokens.",
+      "cwe": "CWE-287",
+      "owasp": [
+        "A07:2025"
+      ],
+      "api": [
+        "API2:2023"
+      ],
+      "confidence": 0.0153,
+      "severity": "high",
+      "status": "requires_manual_review",
+      "verdict": "uncertain",
+      "review_notes": "isAccessTokenValid siempre devuelve true pero solo en la interfaz; el servidor valida el JWT"
     },
     {
       "id": "B9317492380E",

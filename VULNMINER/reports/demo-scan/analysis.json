@@ -1,7 +1,7 @@
 {
   "tool": "VULNMINER",
   "version": "0.3.0",
-  "generated_at": "2026-12-27T16:08:11.852469+00:00",
+  "generated_at": "2026-12-27T17:08:35.907594+00:00",
   "repository": "",
   "commit": "",
   "run_url": "",
@@ -416,7 +416,7 @@
         "Validar entradas y preferir consultas parametrizadas, codificación de salida y APIs seguras."
       ],
       "status": "requires_manual_review",
-      "classification_basis": "Regla directa «sql_concatenation»: patrón inequívoco, no depende del modelo.",
+      "classification_basis": "Regla directa «sql_concatenation»: no depende del modelo.",
       "blocking": true
     },
     {
