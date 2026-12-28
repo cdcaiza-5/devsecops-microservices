@@ -1,6 +1,11 @@
 # Fuentes y muestreo
 
-El conjunto de datos (`data/vulnerabilities.csv`) integra múltiples repositorios públicos etiquetados con CWE para cubrir varios lenguajes de programación (Java, Python, JavaScript, TypeScript) y archivos de configuración, además de ejemplos controlados trazables. **No se ejecuta ninguna herramienta SAST externa ni LLM en el flujo de clasificación.**
+El modelo aprende de dos conjuntos:
+
+- `data/vulnerabilities.csv` (secciones 1 a 9): fragmentos curados de repositorios públicos etiquetados con CWE, en varios lenguajes y archivos de configuración, más código corriente y ejemplos controlados trazables.
+- `data/real_code.csv` (sección 10): código de proyectos reales antes y después de arreglar un fallo, y alertas de análisis marcadas como reales o falsas.
+
+**No se ejecuta ninguna herramienta SAST externa ni LLM en el flujo de clasificación.**
 
 ## 1. OWASP Benchmark Java 1.2
 
@@ -41,27 +46,29 @@ El conjunto de datos (`data/vulnerabilities.csv`) integra múltiples repositorio
 
 ## Distribución actual (verificada en los reportes de expansión y `data/splits.csv`)
 
-- **Total depurado:** 11.598 registros (`5.749` vulnerables, `5.849` seguros; `0` códigos duplicados).
+Cifras de `data/vulnerabilities.csv`; las de `data/real_code.csv` están en la sección 10.
+
+- **Total depurado:** 14.085 registros (`5.749` vulnerables, `8.336` seguros; `0` códigos duplicados).
 - **Limpieza inicial:** 19 grupos (38 filas) del corpus original se excluyeron por etiquetas o CWE contradictorios (`reports/dataset_quality.json`).
 - **Ampliaciones:** 2.307 filas del corpus Semgrep, 1.554 funciones de Juliet C/C++, 26 filas Rust y 7 casos públicos de FastAPI/Next.js. La depuración descartó 178 + 44 filas ambiguas o duplicadas (`reports/expansion_report.json`, `reports/juliet_report.json`, `reports/rust_report.json`, `reports/framework_public_report.json`).
 - **Por fuente:**
   - `Semgrep Community Rules`: 5.347 (incluye Rust)
+  - `Proyectos open source (asumidos seguros)`: 3.186
   - `OWASP Benchmark Java 1.2`: 2.736
   - `Juliet Test Suite 1.3`: 1.554
   - `OWASP Benchmark Python 0.1`: 1.230
-  - `Proyectos open source (asumidos seguros)`: 699
   - `synthetic-controlled`: 15 (9 configuraciones + 6 casos Next.js/FastAPI)
   - `Dataset profesor (muestra deduplicada)`: 10
   - `Public framework examples`: 7
 - **Por lenguaje:**
-  - `Java`: 3.545 · `Python`: 2.975 · `C`: 1.165 · `JavaScript`: 766 · `Ruby`: 636 · `Go`: 510 · `C++`: 389 · `TypeScript`: 343 · `PHP`: 290 · `Terraform`: 280 · `Configuration`: 266 · `C#`: 202 · `Scala`: 120 · `Kotlin`: 47 · `Bash`: 32 · `Rust`: 26 · `Swift`: 6
+  - `Java`: 3.806 · `Python`: 3.468 · `TypeScript`: 1.209 · `C`: 1.165 · `Ruby`: 826 · `JavaScript`: 820 · `Go`: 710 · `PHP`: 519 · `C#`: 396 · `C++`: 389 · `Terraform`: 280 · `Configuration`: 266 · `Scala`: 120 · `Kotlin`: 47 · `Bash`: 32 · `Rust`: 26 · `Swift`: 6
 
 Los frameworks se infieren de la ruta de la regla o del manifiesto: Flask, Django, Express, Spring Boot, Rails, Laravel, Next.js, FastAPI, NestJS, Angular, etc. La cobertura y su estado de validación se detallan en `docs/COVERAGE.md` y `docs/VALIDATION_POLICY.md`.
 
 ## Procedimiento de muestreo y partición
 
 1. Los registros se normalizan por código canónico, se agrupan y se fusionan si coinciden etiqueta y CWE; los grupos contradictorios se excluyen y quedan registrados.
-2. Los registros públicos se dividen en **70% entrenamiento (7.675 públicos + 25 filas docente/sintéticas + 699 asumidas seguras = 8.399 en el manifiesto) / 15% validación (1.665) / 15% prueba (1.534)** mediante partición estratificada por `(fuente, lenguaje, categoría)` y **agrupada por `split_group`** (`random_state=42`). La asignación se persiste en `data/splits.csv`; no comparte códigos entre conjuntos.
+2. Los registros públicos se dividen en **70% entrenamiento (7.675 públicos + 25 filas docente/sintéticas + 3.186 asumidas seguras = 10.886 en el manifiesto) / 15% validación (1.665) / 15% prueba (1.534)** mediante partición estratificada por `(fuente, lenguaje, categoría)` y **agrupada por `split_group`** (`random_state=42`). La asignación se persiste en `data/splits.csv`; no comparte códigos entre conjuntos.
 3. Las 10 muestras del docente y los 15 casos controlados se agregan exclusivamente a entrenamiento; la validación y la prueba contienen únicamente datos públicos no vistos.
 4. Solo se entrenan y evalúan categorías con soporte suficiente y capacidad de discriminación demostrada: **6 categorías de OWASP Top 10:2025** (`A01, A02, A04, A05, A07, A08`) y **4 de OWASP API Security Top 10:2023** (`API2, API7, API8, API10`). `API3:2023` se excluye por F1 cercano al azar; las demás se declaran **`no evaluada`**. La partición es por archivo/regla, no por proyecto de origen.
 
@@ -88,16 +95,55 @@ Los frameworks se infieren de la ruta de la regla o del manifiesto: Flask, Djang
 ## 9. Proyectos open source (asumidos seguros)
 
 - **Motivo:** las demás fuentes son fragmentos cortos escritos para mostrar un fallo o su arreglo. Sin código de aplicación corriente, el modelo marcaba como vulnerable buena parte de los archivos normales.
-- **Proyectos y commits fijados:** [nestjs/nest](https://github.com/nestjs/nest) `sample/` (`ae947f4d`), [fastapi/fastapi](https://github.com/fastapi/fastapi) `docs_src/` (`0ec24097`), [fastapi/full-stack-fastapi-template](https://github.com/fastapi/full-stack-fastapi-template) (`7578e890`), [spring-projects/spring-data-examples](https://github.com/spring-projects/spring-data-examples) `jpa/`, `web/`, `rest/` (`7747029e`) y [expressjs/express](https://github.com/expressjs/express) `examples/`, `lib/` (`43fca52d`).
-- **Licencias:** MIT y Apache 2.0 (`data/licenses/`).
-- **Extracción:** `scripts/add_safe_projects.py` toma hasta 200 ventanas de 60 líneas por proyecto, sin pruebas ni cabeceras de licencia, y descarta todo archivo con una señal de riesgo o una regla directa.
-- **Aporte:** 699 filas (TypeScript 256, Python 219, Java 166, JavaScript 58).
+- **Proyectos:** 18, con su commit, licencia y carpetas en `data/safe_projects.csv`. Cubren Express, NestJS, Vue, React, FastAPI, Django, Spring, .NET, Symfony, Laravel, Rails y Go.
+- **Licencias:** MIT, Apache 2.0 y BSD (`data/licenses/`).
+- **Extracción:** `scripts/add_safe_projects.py --sources DIR` lee cada proyecto en `DIR/dueño/nombre` y toma hasta 200 ventanas de 60 líneas, sin comentarios, pruebas ni código minificado. Descarta todo archivo con una señal de riesgo o una regla directa.
+- **Aporte:** 3.186 filas (TypeScript 1.122, Python 712, Java 427, PHP 229, Go 200, C# 194, Ruby 190, JavaScript 112).
 - **Límite:** la etiqueta «seguro» es un supuesto, nadie auditó estos archivos. Por eso se usan **solo en entrenamiento** y nunca cuentan en validación ni en prueba.
+- **Umbrales:** con estos fragmentos, puntuados por un modelo que no vio su proyecto, se eligen los umbrales de aviso y de bloqueo.
 - El código de este repositorio y los proyectos de `docs/VALIDACION_EXTERNA.md` quedan fuera del corpus, para poder medir falsas alarmas sobre código no visto.
+
+## 10. Código real: arreglos y alertas (`data/real_code.csv`)
+
+- **Motivo:** los fragmentos curados son cortos, regulares y a menudo anuncian su etiqueta (`badSink`, `ok1`, comentarios). Con ellos el modelo acertaba 0,88 en su propia prueba y casi al azar en arreglos de proyectos reales.
+- **Aporte:** 33.007 fragmentos de 3.588 proyectos, en ventanas de hasta 7 líneas como las que puntúa el escáner:
+
+| Fuente | Qué aporta | Fragmentos | Licencia |
+|---|---|---:|---|
+| [CVEfixes 1.0.8](https://github.com/secureIT-project/CVEfixes) | 6.939 cambios de arreglos de CVE, antes y después | 13.878 | CC BY 4.0 |
+| [GitHub Advisory Database](https://github.com/github/advisory-database) | 2.195 cambios de arreglos con aviso que CVEfixes no trae | 4.390 | CC BY 4.0 |
+| [JsVul](https://zenodo.org/records/18195839) | 1.107 cambios en funciones JavaScript y TypeScript | 2.214 | CC BY 4.0 |
+| [Alertas etiquetadas](https://huggingface.co/datasets/moayadterro/ghsa-semgrep-alerts-2023-2025) | 817 alertas de Semgrep reales y 10.745 falsas alarmas | 11.562 | CC BY 4.0 |
+| Señales propias | 279 señales de VULNMINER reales y 684 falsas alarmas, sobre los mismos arreglos | 963 | — |
+
+- **Etiquetas:** lo que había antes del arreglo es vulnerable y lo que quedó es seguro. Una alerta es real si el arreglo la eliminó, y falsa si sigue ahí. Ninguna etiqueta la puso un LLM. Los autores de las alertas estiman que cerca de una cuarta parte de las «reales» son ruido.
+- **Limpieza:** se quitan comentarios, pruebas, cambios que solo suben un número de versión y arreglos con más de 6 cambios, que suelen mezclar otras tareas. Los correos y las claves se enmascaran.
+- **Partición por proyecto:** 55 / 15 / 30 según el hash del nombre; un fork cuenta como su original. Ningún proyecto ni código está en dos particiones. Quedan 62 fragmentos de prueba muy parecidos a otros de entrenamiento, de proyectos hermanos con otro nombre; sin ellos, el acierto en pares es 0,631 en vez de 0,632. JsVul y GitHub Advisory Database solo entrenan. Los proyectos con los que se miden falsas alarmas (`docs/VALIDACION_EXTERNA.md`) no entrenan.
+- **Licencias:** cada fragmento conserva la de su proyecto; `source_id` indica repositorio, commit y archivo (`data/licenses/Real_Code_Public_Notice`).
+
+Para reconstruirlo, descargue en una carpeta fuera del repositorio:
+
+| Ruta en `DIR` | Origen |
+|---|---|
+| `cvefixes/*.parquet` | [hitoshura25/cvefixes](https://huggingface.co/datasets/hitoshura25/cvefixes), revisión `d4f5c4ea` |
+| `js_vul_pairs_only.zip` | [Zenodo 18195839](https://zenodo.org/records/18195839), sha256 `f83b2416…` |
+| `alerts/*.gz` | `v2/alerts_2023_2025_clean.jsonl.gz` y `v2/alerts_2026_clean_test.jsonl.gz`, revisión `b6fc7b6b` |
+| `advisory_fix_commits_2023_2025.json` | `scripts/` del mismo repositorio de alertas |
+| `advisories/<commit>.diff` | GitHub, con el segundo comando |
+
+```bash
+python -m pip install pyarrow
+mkdir -p DIR/advisories
+python scripts/add_real_code.py --sources DIR --list-advisories |
+  xargs -L 1 sh -c 'gh api -H "Accept: application/vnd.github.diff" \
+    "repos/$0/commits/$1" > "DIR/advisories/$1.diff"'
+python scripts/add_real_code.py --sources DIR --jobs 4
+```
 
 ## Limitaciones de las fuentes
 
 - Los benchmarks OWASP y los archivos de prueba de `semgrep-rules` consisten en casos curados más cortos y regulares que repositorios productivos completos; por ello la evaluación sobre proyectos de microservicios externos sigue siendo indispensable.
-- TypeScript (87 registros etiquetados), Configuration (262), Kotlin (47), Bash (32) y Swift (6) tienen poco volumen; sus métricas de prueba no deben generalizarse.
+- En la prueba curada, TypeScript (87 registros etiquetados), Configuration (262), Kotlin (47), Bash (32) y Swift (6) tienen poco volumen; sus métricas no deben generalizarse.
+- `data/real_code.csv` no trae C, C++, Terraform ni archivos de configuración: ahí el modelo solo conoce ejemplos curados.
 - Los frameworks Next.js y FastAPI incluyen casos controlados de entrenamiento sin contraparte de prueba independiente; la cobertura de framework no equivale a validación.
 - Categorías dependientes de autorización por objeto/función (`API1`, `API5`), lógica de negocio (`A06`, `API6`), inventario (`API9`), cadena de suministro (`A03`), logging (`A09`), condiciones excepcionales (`A10`) o límites de consumo (`API4`) quedan declaradas como `no evaluada` al no contar con soporte público suficiente en prueba.

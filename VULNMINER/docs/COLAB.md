@@ -22,16 +22,15 @@ ZIP:
 Luego abra `notebooks/SEMMA.ipynb` y ejecútelo. El notebook detecta la raíz aunque
 el kernel esté en `/content`; si falla, fije `ROOT_OVERRIDE` en la primera celda.
 
-1. Suba el repositorio a Colab (o clónelo desde su Git remoto) y entre a
-   `Laboratorio1DesarrolloSeguro/VULNMINER`.
+1. Suba el repositorio a Colab (o clónelo desde su Git remoto) y entre a `VULNMINER`.
 2. Instale el paquete y las dependencias:
 
 ```bash
 python -m pip install -q -e .
 ```
 
-`data/vulnerabilities.csv` y `data/splits.csv` ya están versionados y depurados.
-No hace falta descargar OWASP Benchmark ni Semgrep para entrenar. Solo ejecute
+`data/vulnerabilities.csv`, `data/splits.csv` y `data/real_code.csv` ya están versionados y
+depurados. No hace falta descargar ninguna fuente para entrenar. Solo ejecute
 `python scripts/clean_dataset.py` si reconstruye el dataset desde las fuentes.
 
 ## Ejecución completa
@@ -45,13 +44,14 @@ El script ejecuta, en orden:
 1. `scripts/explore.py`: estadísticas, tablas y gráficos exploratorios.
 2. `scripts/train.py`: 38 pruebas de validación, modelos finales y serialización
    en `models/vulnminer.joblib`.
-3. `scripts/analyze_errors.py`: análisis de falsos positivos/negativos.
-4. `scripts/ablation.py --train-no-signals`: comparación contra la línea base de
-   señales y ablación de las 24 variables estáticas.
-5. `scripts/coverage_report.py`: matriz de cobertura por lenguaje y framework.
-6. `scripts/plots.py`: matrices, F1 por categoría, particiones y sensibilidad al umbral.
-7. `scripts/build_report.py`: genera `docs/INFORME_TECNICO.md` con las métricas reales.
-8. `python -m unittest discover -s tests`: verifica dataset, particiones, reportes,
+3. `scripts/end_to_end.py`: mide el escáner completo sobre la prueba curada y arreglos reales.
+4. `scripts/analyze_errors.py`: análisis de falsos positivos/negativos.
+5. `scripts/ablation.py --retrain`: comparación contra la línea base de
+   señales y ablación de las variables estáticas y del código real.
+6. `scripts/coverage_report.py`: matriz de cobertura por lenguaje y framework.
+7. `scripts/plots.py`: matrices, F1 por categoría, particiones y sensibilidad al umbral.
+8. `scripts/build_report.py`: genera `docs/INFORME_TECNICO.md` con las métricas reales.
+9. `python -m unittest discover -s tests`: verifica dataset, particiones, reportes,
    descubrimiento de servicios y cobertura 5 + 4.
 
 ## Ejecución por pasos
@@ -61,8 +61,9 @@ Si la sesión se interrumpe, ejecute cada paso por separado:
 ```bash
 python scripts/explore.py
 python scripts/train.py
+python scripts/end_to_end.py
 python scripts/analyze_errors.py
-python scripts/ablation.py --train-no-signals
+python scripts/ablation.py --retrain
 python scripts/coverage_report.py
 python scripts/plots.py
 python scripts/build_report.py

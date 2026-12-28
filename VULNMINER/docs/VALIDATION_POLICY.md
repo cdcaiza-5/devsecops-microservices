@@ -25,6 +25,9 @@ garantía de generalización.
   entrenamiento; no entran en la prueba independiente.
 - Los lenguajes/frameworks con pocos casos se reportan, pero no se usan para
   afirmar calidad comparable a Java/Python.
+- El estado sale solo de la prueba curada. El resultado sobre código real, mucho más bajo, se
+  reporta aparte (`real_code_test` en `reports/assessment.json`): `validated` no significa que el
+  modelo acierte igual en proyectos reales.
 - La validación externa se reporta aparte y lleva el hash del modelo que la produjo.
   Si el hash no coincide, el informe la marca como obsoleta.
 - No se mueven casos de entrenamiento a prueba para alcanzar el umbral.

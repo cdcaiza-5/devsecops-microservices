@@ -4,11 +4,15 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import sys
+from collections import Counter
 from pathlib import Path
 
 import pandas as pd
 
 ROOT = Path(__file__).resolve().parents[1]
+sys.path[:0] = [str(ROOT / "src"), str(ROOT / "scripts")]
+from ablation import ingredients_table
 
 
 def _read_json(path: Path) -> dict:
@@ -52,11 +56,10 @@ def _comparison_table(comparison: dict, kind: str) -> str:
                 [
                     algorithm,
                     metrics.get("best_hyperparameters", {}),
-                    _fmt(metrics.get("accuracy")),
-                    _fmt(metrics.get("precision_macro")),
-                    _fmt(metrics.get("recall_macro")),
                     _fmt(metrics.get("f1_macro")),
-                    _fmt(metrics.get("recall_vulnerable")),
+                    _fmt(metrics.get("real_code", {}).get("fix_pairs", {}).get("accuracy")),
+                    _fmt(metrics.get("real_code", {}).get("semgrep_alerts", {}).get("auc")),
+                    _fmt(metrics.get("selection_score")),
                 ]
             )
         else:
@@ -72,7 +75,7 @@ def _comparison_table(comparison: dict, kind: str) -> str:
             )
     if kind == "binary":
         return _table(
-            ["Algoritmo", "Hiperparámetros", "Accuracy", "Precision macro", "Recall macro", "F1 macro", "Recall vulnerable"],
+            ["Algoritmo", "Hiperparámetros", "F1 macro", "Pares reales", "AUC alertas", "Promedio"],
             rows,
         )
     return _table(
@@ -255,7 +258,7 @@ def _errors_section(errors: dict) -> str:
 
 def _ablation_section(ablation: dict) -> str:
     if not ablation:
-        return "Pendiente: ejecutar `python scripts/ablation.py --train-no-signals`."
+        return "Pendiente: ejecutar `python scripts/ablation.py --retrain`."
     binary = ablation.get("binary", {})
     rows = [
         ["Binario", "Modelo", _fmt(binary.get("model", {}).get("f1_macro")), _fmt(binary.get("model", {}).get("recall_vulnerable"))],
@@ -267,22 +270,62 @@ def _ablation_section(ablation: dict) -> str:
             continue
         rows.append([label, "Modelo", _fmt(entry.get("model", {}).get("f1_micro")), _fmt(entry.get("model", {}).get("f1_macro_active"))])
         rows.append([label, "Señales estáticas", _fmt(entry.get("signal_baseline", {}).get("f1_micro")), _fmt(entry.get("signal_baseline", {}).get("f1_macro_active"))])
-    missing = ablation.get("binary_without_signal_features")
     text = [
         "La línea base aplica las señales estáticas y la tabla CWE–OWASP sobre el mismo fragmento. "
         "La ablación mide si el modelo supera esa heurística.",
         "",
         _table(["Tarea", "Método", "F1 reportado", "Recall reportado"], rows),
     ]
-    if missing:
+    if ablation.get("ingredients"):
         text.extend(
             [
                 "",
-                f"Sin las 24 variables estáticas, el F1 macro binario es `{_fmt(missing.get('f1_macro'))}` "
-                f"(delta frente al modelo completo: `{missing.get('delta_f1_macro_vs_full_model', '—')}`).",
+                "El mismo algoritmo, reentrenado sin un ingrediente cada vez (en código real, 0,5 "
+                "equivale al azar):",
+                "",
+                ingredients_table(ablation["ingredients"]),
             ]
         )
     return "\n".join(text)
+
+
+def _real_code_section(results: dict, records: dict) -> str:
+    if not results:
+        return "Pendiente: reentrene con `data/real_code.csv`."
+    pairs, alerts, own = (results[key] for key in ("fix_pairs", "semgrep_alerts", "own_alerts"))
+    rows = [
+        [
+            f"Arreglos reales: {pairs['pairs']} pares, {pairs['projects']} proyectos",
+            "Puntúa más la versión vulnerable",
+            _fmt(pairs["accuracy"]),
+            _interval(pairs["ci95"]),
+        ],
+        *(
+            [
+                f"{name}: {result['real']} reales, {result['false']} falsas alarmas",
+                "AUC",
+                _fmt(result["auc"]),
+                _interval(result["ci95"]),
+            ]
+            for name, result in (("Alertas de Semgrep", alerts), ("Señales propias", own))
+        ),
+    ]
+    return "\n".join(
+        [
+            f"`data/real_code.csv` reúne {_int(sum(records.values()))} fragmentos de proyectos "
+            "reales, repartidos por proyecto: ninguno de los de prueba aparece en entrenamiento. "
+            "Aquí 0,5 equivale al azar.",
+            "",
+            _table(["Conjunto", "Medida", "Resultado", "IC 95 %"], rows),
+            "",
+            "Las dos versiones de un arreglo son casi iguales, así que esta medida es mucho más "
+            "exigente que la partición curada y más parecida a revisar un PR.",
+        ]
+    )
+
+
+def _interval(bounds: list[float]) -> str:
+    return " a ".join(_fmt(bound) for bound in bounds)
 
 
 def _demo_section(demo: dict) -> str:
@@ -333,19 +376,14 @@ def _external_section(externals: list[dict], current_model_sha: str = "") -> str
         )
     rows = []
     for external in externals:
-        reviewed = int(external.get("true_positives", 0)) + int(
-            external.get("false_positives", 0)
-        )
+        verdicts = Counter(item["verdict"] for item in external.get("details", []))
         rows.append(
             [
                 external.get("project", "—"),
                 external.get("commit", "—"),
                 _int(external.get("files_analyzed")),
                 _int(external.get("findings")),
-                _int(external.get("true_positives")),
-                _int(external.get("false_positives")),
-                _int(external.get("uncertain")),
-                f"{reviewed} revisados",
+                *(_int(verdicts[verdict]) for verdict in ("tp", "fp", "uncertain", "pendiente")),
             ]
         )
     stale = [
@@ -373,22 +411,19 @@ def _external_section(externals: list[dict], current_model_sha: str = "") -> str
                     "Candidatos",
                     "TP",
                     "FP",
-                    "Pendientes",
-                    "Revisión",
+                    "Dudosos",
+                    "Sin revisar",
                 ],
                 rows,
             ),
             stale_note,
             "",
-            f"Se revisaron {sum(int(item.get('true_positives', 0)) + int(item.get('false_positives', 0)) for item in externals)} "
-            f"candidatos: {sum(int(item.get('true_positives', 0)) for item in externals)} TP y "
-            f"{sum(int(item.get('false_positives', 0)) for item in externals)} FP; quedan "
-            f"{sum(int(item.get('uncertain', 0)) for item in externals)} pendientes. "
-            "Spring PetClinic es el control seguro; crAPI es el proyecto deliberadamente "
-            "vulnerable. La muestra no permite afirmar precisión global, pero muestra que el "
-            "modelo recupera debilidades reales (TLS sin verificación y JKU remoto) y que las "
-            "señales producen falsos positivos en constantes y endpoints. El JSON incluye el "
-            "hash del modelo; el informe advierte si no coincide.",
+            "Spring PetClinic es el control seguro; crAPI es el proyecto deliberadamente vulnerable. "
+            "En crAPI la herramienta recupera debilidades reales (TLS sin verificar, SSRF y "
+            "objetos sin control de acceso). La mayoría de sus falsos positivos son el mismo caso: un "
+            "`fetch` del cliente web a su propio servicio. El detalle está en "
+            "`docs/VALIDACION_EXTERNA.md`. El JSON incluye el hash del modelo; el informe "
+            "advierte si no coincide.",
         ]
     )
 
@@ -446,13 +481,21 @@ def _end_to_end_section(data: dict, assessment: dict, current_model_sha: str) ->
     ]
     parts = [
         "Las métricas anteriores miden el modelo sobre fragmentos aislados. Un PR lo decide el "
-        "escáner completo: evidencia por línea, reglas directas y puntuación del archivo entero "
-        f"desde {_fmt(assessment.get('file_threshold'), 2)}, umbral elegido en validación con un "
-        "máximo de 5 % de falsos positivos. `scripts/end_to_end.py` mide ese resultado sobre la "
-        "misma partición de prueba.",
+        "escáner completo: evidencia por línea, reglas directas y puntuación del archivo entero. "
+        f"El modelo avisa desde {_fmt(assessment.get('warning_threshold'), 2)} y bloquea desde "
+        f"{_fmt(assessment.get('blocking_threshold'), 2)}, los puntajes que solo superan el 5 % y "
+        "el 1 % del código corriente de proyectos que no vio. `scripts/end_to_end.py` mide ese "
+        "resultado sobre la misma partición de prueba.",
         "",
         _table(["Resultado", "Recall vulnerable", "Falsos positivos"], rows),
     ]
+    if fixes := data.get("real_fixes"):
+        parts += [
+            "",
+            f"En {_int(fixes['vulnerable'])} arreglos reales de prueba bloquea "
+            f"{_fmt(fixes['blocking_recall'])} de las versiones vulnerables y "
+            f"{_fmt(fixes['blocking_false_positive_rate'])} de las ya corregidas.",
+        ]
     if data.get("projects"):
         parts += [
             "",
@@ -503,6 +546,8 @@ def build(reports: Path = ROOT / "reports", output: Path = ROOT / "docs/INFORME_
     model_sha = _sha256(model_path) if model_path.is_file() else ""
 
     binary = assessment.get("binary_test", {})
+    real_test = assessment.get("real_code_test", {})
+    real_records = assessment.get("real_code_records", {})
     splits = assessment.get("splits", {})
     evaluated_owasp = assessment.get("evaluated_owasp", [])
     evaluated_api = assessment.get("evaluated_api", [])
@@ -573,7 +618,9 @@ y **recall de la clase vulnerable {_fmt(binary.get("recall_vulnerable"))}** sobr
 las categorías con soporte o capacidad de detección insuficiente se declaran
 `no evaluada`. La matriz de confusión de prueba es {confusion_text}. El escáner completo,
 que es lo que decide un PR, señala **{_fmt(end_to_end.get("test_partition", {}).get("reported_recall"))}**
-de los casos vulnerables de prueba (sección 6.8).
+de los casos vulnerables de prueba (sección 6.8). En arreglos de fallos reales de proyectos no
+vistos, el modelo puntúa más la versión vulnerable en **{_fmt(real_test.get("fix_pairs", {}).get("accuracy"))}**
+de los pares, donde 0,5 es el azar (sección 6.9).
 
 ## 1. Problema y pregunta orientadora
 
@@ -588,10 +635,11 @@ de datos desarrollado mediante SEMMA permite identificar y clasificar posibles
 vulnerabilidades de seguridad en proyectos basados en arquitecturas de
 microservicios, conforme a OWASP Top 10:2025 y OWASP API Security Top 10:2023?*
 
-La respuesta se apoya en tres evidencias: métricas sobre una partición de prueba
-persistida, una ablación contra una línea base de reglas estáticas y una prueba
-funcional sobre un proyecto externo. Las tres se reportan por separado para no
-confundir rendimiento sobre el corpus con generalización a repositorios reales.
+La respuesta se apoya en cuatro evidencias: métricas sobre una partición de prueba
+persistida, métricas sobre código real de proyectos no vistos, una ablación contra una
+línea base de reglas estáticas y una prueba funcional sobre proyectos externos. Se
+reportan por separado para no confundir rendimiento sobre el corpus con generalización
+a repositorios reales.
 
 ## 2. Metodología SEMMA
 
@@ -617,6 +665,12 @@ detalle de la limpieza queda en `reports/dataset_quality.json`.
 
 {_split_table(assessment)}
 
+Los fragmentos curados son cortos y regulares. Para que el modelo vea código como el de un PR,
+`data/real_code.csv` añade {_int(sum(real_records.values()))} fragmentos de proyectos reales con su
+propia partición por proyecto: {_int(real_records.get("train"))} train / {_int(real_records.get("val"))} val /
+{_int(real_records.get("test"))} test. Son fragmentos de hasta 7 líneas: la misma zona antes y después de
+arreglar un fallo, y alertas de análisis marcadas como reales o falsas alarmas.
+
 ### 2.2 Explore
 
 `scripts/explore.py` genera `reports/exploration.json`, `reports/descriptive_stats.csv`
@@ -631,14 +685,17 @@ La representación combina TF-IDF de palabras (unigramas y bigramas con tokeniza
 que conserva operadores), TF-IDF de caracteres (3–5 gramos) y 24 variables
 numéricas: 22 señales estáticas más `line_count` y `has_http_endpoint`. El
 desbalance se trata con `class_weight="balanced"` (o `balanced_subsample` en
-Random Forest). Todo el pipeline de transformación se serializa dentro del bundle.
+Random Forest). Los comentarios se quitan antes de calcular las variables, y en las filas curadas
+de entrenamiento se cambian los nombres que delatan la etiqueta (`badSink`, `ok1`). Todo el
+pipeline de transformación se serializa dentro del bundle.
 
 ### 2.4 Model
 
-Se compararon cuatro algoritmos binarios y tres multietiqueta. La selección se
-hizo sobre el conjunto de **validación** por F1 macro (desempate por recall
-vulnerable o F1 micro), y los ganadores se reentrenaron con train + validación.
-Las 38 pruebas quedan en `reports/model_comparison.csv`.
+Se compararon cuatro algoritmos binarios y tres multietiqueta sobre el conjunto de
+**validación**, y los ganadores se reentrenaron con train + validación. El binario se elige
+por el promedio de F1 macro en el corpus curado, acierto en pares de arreglos reales y AUC
+sobre alertas reales; los multietiqueta, por F1 macro con desempate por F1 micro. Las 38
+pruebas quedan en `reports/model_comparison.csv`.
 
 {_comparison_table(assessment.get("comparison", {}), "binary")}
 
@@ -683,13 +740,14 @@ La confianza del modelo no se usa como severidad. Todos los hallazgos quedan com
 - **Juliet Test Suite 1.3:** 1.554 funciones C/C++ etiquetadas por CWE, con licencia CC0.
 - **Rust de Semgrep:** 26 filas etiquetadas; soporte de prueba insuficiente.
 - **Proyectos open source:** {_int(assessment.get("assumed_safe_training_records"))} fragmentos de código corriente
-  asumidos seguros, solo entrenamiento.
+  de {_int(assessment.get("threshold_selection", {}).get("ordinary_projects"))} proyectos, asumidos seguros, solo entrenamiento.
+- **Código real:** {_int(sum(real_records.values()))} fragmentos de CVEfixes, JsVul, GitHub Advisory
+  Database y alertas de Semgrep etiquetadas según si el arreglo las eliminó (`data/real_code.csv`).
 - **Ejemplos públicos FastAPI/Next.js:** 7 filas (SSTI, autorización y versiones vulnerables de Next.js).
 
 Procedencia, lenguaje, CWE, categorías y `split_group` se conservan para
-trazabilidad. La partición no comparte códigos entre train/val/test; el test sigue
-compartiendo proyectos de origen con el entrenamiento, por lo que la validación
-externa es obligatoria.
+trazabilidad. La partición curada no comparte códigos entre train/val/test, pero sí
+proyectos de origen; la de código real se hace por proyecto y no comparte ninguno.
 
 ## 5. Preprocesamiento y características
 
@@ -744,6 +802,10 @@ Categorías declaradas `no evaluada`: {", ".join(not_evaluated_api) or "ninguna"
 
 {_end_to_end_section(end_to_end, assessment, model_sha)}
 
+### 6.9 Código de proyectos reales
+
+{_real_code_section(real_test, real_records)}
+
 ## 7. Análisis de errores
 
 {_errors_section(errors)}
@@ -765,8 +827,12 @@ Categorías declaradas `no evaluada`: {", ".join(not_evaluated_api) or "ninguna"
   inventario o monitoreo requiere revisión dinámica o de arquitectura.
 - **Soporte desigual:** TypeScript y Configuration tienen pocos casos de prueba;
   sus métricas no deben presentarse como equivalencia con Java/Python.
-- **Independencia de proyecto:** la prueba comparte proyectos de origen con el
-  entrenamiento; la generalización se apoya en la validación externa.
+- **Independencia de proyecto:** la prueba curada comparte proyectos de origen con el
+  entrenamiento; la generalización se mide con código real de otros proyectos (sección 6.9)
+  y con la validación externa.
+- **Etiquetas del código real:** salen de los arreglos publicados, no de una revisión manual.
+  Los autores del conjunto de alertas estiman que cerca de una cuarta parte de las «reales»
+  son ruido.
 - **Datos:** la limpieza excluyó 19 grupos ambiguos; no se puede garantizar que el
   corpus público esté libre de otros errores de etiquetado.
 - **Severidad:** es una estimación didáctica por categoría, no CVSS; no se calcula
@@ -780,8 +846,10 @@ Categorías declaradas `no evaluada`: {", ".join(not_evaluated_api) or "ninguna"
 
 El modelo obtiene **{_fmt(binary.get("f1_macro"))} de F1 macro** en prueba y
 **{_fmt(ablation.get("binary", {}).get("delta_f1_macro"), 4)}** de diferencia frente a la
-línea base de reglas; la ablación sin las 24 variables estáticas queda documentada en
-`reports/ablation.json`. La herramienta integra el modelo serializado en una CLI que
+línea base de reglas; la ablación sin variables estáticas y sin código real queda documentada
+en `reports/ablation.json`. En código real de proyectos no vistos acierta bastante menos:
+ordena bien **{_fmt(real_test.get("fix_pairs", {}).get("accuracy"))}** de los pares de arreglos,
+donde 0,5 es el azar. La herramienta integra el modelo serializado en una CLI que
 analiza un proyecto desde su raíz, descubre servicios, localiza evidencia y genera
 reportes JSON/HTML auditables. La evidencia sostiene una respuesta afirmativa **con
 matices**: el enfoque es útil como triaje y priorización, no como confirmación
@@ -794,21 +862,21 @@ en producción.
 
 - Ampliar datos públicos de API Security (especialmente API1, API3, API4, API5 y API9).
 - Añadir validación dinámica en sandbox para pasar de candidatos a confirmaciones.
-- Mejorar la calibración y los umbrales por categoría; explorar embeddings de código.
-- Separar la evaluación por proyecto de origen y ampliar la validación externa.
+- Mejorar la calibración y los umbrales por categoría.
+- Sumar más arreglos reales (por ejemplo, MoreFixes) y ampliar la validación externa.
 - Incorporar más frameworks y lenguajes solo después de estabilizar la cobertura actual.
 
 ## 13. Reproducibilidad
 
 ```bash
-cd Laboratorio1DesarrolloSeguro/VULNMINER
+cd VULNMINER
 python -m pip install -e .
-python scripts/clean_dataset.py
 python scripts/explore.py
 python scripts/train.py --jobs 4
 python scripts/end_to_end.py --jobs 4
 python scripts/analyze_errors.py
-python scripts/ablation.py --train-no-signals
+python scripts/ablation.py --retrain
+python scripts/coverage_report.py
 python scripts/plots.py
 python scripts/build_report.py
 python -m unittest discover -s tests
@@ -842,6 +910,8 @@ VULNMINER/
 
 - OWASP Top 10:2025 y OWASP API Security Top 10:2023.
 - OWASP Benchmark Java/Python y `semgrep/semgrep-rules` (commits fijados en `docs/FUENTES.md`).
+- CVEfixes, JsVul, GitHub Advisory Database y alertas de Semgrep etiquetadas (versiones fijadas en
+  `docs/FUENTES.md`, sección 10).
 - Documento del laboratorio `Modelo_mineria_datos.pdf`.
 """
     output.parent.mkdir(parents=True, exist_ok=True)
