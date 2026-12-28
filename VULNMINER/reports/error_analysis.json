@@ -1,32 +1,32 @@
 {
   "summary": {
     "test_records": 1534,
-    "accuracy": 0.8852672750977836,
-    "precision_macro": 0.8845357655257224,
-    "recall_macro": 0.884824969232873,
-    "f1_macro": 0.8846742666557315,
-    "recall_vulnerable": 0.8907766990291263,
-    "total_errors": 176,
-    "false_positives": 86,
-    "false_negatives": 90,
-    "error_rate": 0.1147
+    "accuracy": 0.8272490221642764,
+    "precision_macro": 0.8268505079825834,
+    "recall_macro": 0.8252666484342951,
+    "f1_macro": 0.825900636892482,
+    "recall_vulnerable": 0.8519417475728155,
+    "total_errors": 265,
+    "false_positives": 143,
+    "false_negatives": 122,
+    "error_rate": 0.1728
   },
   "by_language": {
     "C": {
       "support": 173,
-      "f1_macro": 0.9809366391184573,
-      "false_positives": 2,
-      "false_negatives": 1,
-      "errors": 3,
-      "error_rate": 0.0173
+      "f1_macro": 0.9489675516224189,
+      "false_positives": 4,
+      "false_negatives": 4,
+      "errors": 8,
+      "error_rate": 0.0462
     },
     "C#": {
       "support": 17,
-      "f1_macro": 0.7166666666666667,
-      "false_positives": 3,
-      "false_negatives": 1,
-      "errors": 4,
-      "error_rate": 0.2353
+      "f1_macro": 0.8583333333333334,
+      "false_positives": 2,
+      "false_negatives": 0,
+      "errors": 2,
+      "error_rate": 0.1176
     },
     "C++": {
       "support": 54,
@@ -38,67 +38,67 @@
     },
     "Configuration": {
       "support": 30,
-      "f1_macro": 0.5927601809954751,
-      "false_positives": 5,
-      "false_negatives": 7,
+      "f1_macro": 0.569377990430622,
+      "false_positives": 7,
+      "false_negatives": 5,
       "errors": 12,
       "error_rate": 0.4
     },
     "Go": {
       "support": 70,
-      "f1_macro": 0.7485632183908046,
-      "false_positives": 9,
-      "false_negatives": 1,
-      "errors": 10,
-      "error_rate": 0.1429
+      "f1_macro": 0.6063924237940219,
+      "false_positives": 10,
+      "false_negatives": 9,
+      "errors": 19,
+      "error_rate": 0.2714
     },
     "Java": {
       "support": 497,
-      "f1_macro": 0.957729365879737,
-      "false_positives": 7,
-      "false_negatives": 14,
-      "errors": 21,
-      "error_rate": 0.0423
+      "f1_macro": 0.8950147866497676,
+      "false_positives": 32,
+      "false_negatives": 20,
+      "errors": 52,
+      "error_rate": 0.1046
     },
     "JavaScript": {
       "support": 105,
-      "f1_macro": 0.7198932926829269,
-      "false_positives": 15,
-      "false_negatives": 13,
-      "errors": 28,
-      "error_rate": 0.2667
+      "f1_macro": 0.6080964685615848,
+      "false_positives": 21,
+      "false_negatives": 18,
+      "errors": 39,
+      "error_rate": 0.3714
     },
     "Kotlin": {
       "support": 3,
-      "f1_macro": 0.6666666666666666,
+      "f1_macro": 1.0,
       "false_positives": 0,
-      "false_negatives": 1,
-      "errors": 1,
-      "error_rate": 0.3333
+      "false_negatives": 0,
+      "errors": 0,
+      "error_rate": 0.0
     },
     "PHP": {
       "support": 36,
-      "f1_macro": 0.75,
+      "f1_macro": 0.7242553191489361,
       "false_positives": 6,
-      "false_negatives": 2,
-      "errors": 8,
-      "error_rate": 0.2222
+      "false_negatives": 3,
+      "errors": 9,
+      "error_rate": 0.25
     },
     "Python": {
       "support": 406,
-      "f1_macro": 0.8544245717029177,
-      "false_positives": 22,
-      "false_negatives": 37,
-      "errors": 59,
-      "error_rate": 0.1453
+      "f1_macro": 0.7918101238004542,
+      "false_positives": 42,
+      "false_negatives": 42,
+      "errors": 84,
+      "error_rate": 0.2069
     },
     "Ruby": {
       "support": 86,
-      "f1_macro": 0.7669376693766938,
-      "false_positives": 13,
-      "false_negatives": 7,
-      "errors": 20,
-      "error_rate": 0.2326
+      "f1_macro": 0.6742424242424242,
+      "false_positives": 14,
+      "false_negatives": 14,
+      "errors": 28,
+      "error_rate": 0.3256
     },
     "Rust": {
       "support": 1,
@@ -110,19 +110,19 @@
     },
     "Scala": {
       "support": 12,
-      "f1_macro": 0.6571428571428571,
+      "f1_macro": 0.7333333333333334,
       "false_positives": 3,
-      "false_negatives": 1,
-      "errors": 4,
-      "error_rate": 0.3333
+      "false_negatives": 0,
+      "errors": 3,
+      "error_rate": 0.25
     },
     "Terraform": {
       "support": 41,
-      "f1_macro": 0.722972972972973,
-      "false_positives": 1,
-      "false_negatives": 3,
-      "errors": 4,
-      "error_rate": 0.0976
+      "f1_macro": 0.563165905631659,
+      "false_positives": 2,
+      "false_negatives": 5,
+      "errors": 7,
+      "error_rate": 0.1707
     },
     "TypeScript": {
       "support": 3,
@@ -136,176 +136,176 @@
   "by_provenance": {
     "Juliet Test Suite 1.3": {
       "support": 227,
-      "f1_macro": 0.9861102612739399,
-      "false_positives": 2,
-      "false_negatives": 1,
-      "errors": 3,
-      "error_rate": 0.0132
+      "f1_macro": 0.9628842380640942,
+      "false_positives": 4,
+      "false_negatives": 4,
+      "errors": 8,
+      "error_rate": 0.0352
     },
     "OWASP Benchmark Java 1.2": {
       "support": 409,
-      "f1_macro": 0.9926564323547895,
-      "false_positives": 2,
-      "false_negatives": 1,
-      "errors": 3,
-      "error_rate": 0.0073
+      "f1_macro": 0.9311447811447812,
+      "false_positives": 23,
+      "false_negatives": 5,
+      "errors": 28,
+      "error_rate": 0.0685
     },
     "OWASP Benchmark Python 0.1": {
       "support": 183,
-      "f1_macro": 0.9411348430262481,
-      "false_positives": 6,
-      "false_negatives": 4,
-      "errors": 10,
-      "error_rate": 0.0546
+      "f1_macro": 0.8458105788734591,
+      "false_positives": 20,
+      "false_negatives": 7,
+      "errors": 27,
+      "error_rate": 0.1475
     },
     "Semgrep Community Rules": {
       "support": 715,
-      "f1_macro": 0.7582417582417582,
-      "false_positives": 76,
-      "false_negatives": 84,
-      "errors": 160,
-      "error_rate": 0.2238
+      "f1_macro": 0.6952799297854744,
+      "false_positives": 96,
+      "false_negatives": 106,
+      "errors": 202,
+      "error_rate": 0.2825
     }
   },
   "top_cwe": [
     {
       "cwe": "CWE-79",
-      "errors": 31,
-      "false_positives": 13,
-      "false_negatives": 18
+      "errors": 43,
+      "false_positives": 18,
+      "false_negatives": 25
     },
     {
       "cwe": "CWE-89",
       "errors": 26,
-      "false_positives": 13,
-      "false_negatives": 13
-    },
-    {
-      "cwe": "CWE-327",
-      "errors": 12,
-      "false_positives": 8,
-      "false_negatives": 4
-    },
-    {
-      "cwe": "CWE-611",
-      "errors": 10,
-      "false_positives": 3,
-      "false_negatives": 7
-    },
-    {
-      "cwe": "CWE-94",
-      "errors": 8,
-      "false_positives": 5,
-      "false_negatives": 3
-    },
-    {
-      "cwe": "CWE-78",
-      "errors": 8,
-      "false_positives": 4,
-      "false_negatives": 4
-    },
-    {
-      "cwe": "CWE-522",
-      "errors": 7,
-      "false_positives": 4,
-      "false_negatives": 3
-    },
-    {
-      "cwe": "CWE-614",
-      "errors": 7,
-      "false_positives": 6,
-      "false_negatives": 1
-    },
-    {
-      "cwe": "CWE-502",
-      "errors": 6,
-      "false_positives": 2,
-      "false_negatives": 4
+      "false_positives": 14,
+      "false_negatives": 12
     },
     {
       "cwe": "CWE-22",
-      "errors": 6,
-      "false_positives": 4,
+      "errors": 19,
+      "false_positives": 15,
+      "false_negatives": 4
+    },
+    {
+      "cwe": "CWE-327",
+      "errors": 18,
+      "false_positives": 10,
+      "false_negatives": 8
+    },
+    {
+      "cwe": "CWE-611",
+      "errors": 14,
+      "false_positives": 6,
+      "false_negatives": 8
+    },
+    {
+      "cwe": "CWE-328",
+      "errors": 13,
+      "false_positives": 6,
+      "false_negatives": 7
+    },
+    {
+      "cwe": "CWE-601",
+      "errors": 12,
+      "false_positives": 3,
+      "false_negatives": 9
+    },
+    {
+      "cwe": "CWE-94",
+      "errors": 11,
+      "false_positives": 6,
+      "false_negatives": 5
+    },
+    {
+      "cwe": "CWE-614",
+      "errors": 11,
+      "false_positives": 9,
       "false_negatives": 2
+    },
+    {
+      "cwe": "CWE-78",
+      "errors": 10,
+      "false_positives": 7,
+      "false_negatives": 3
     }
   ],
   "examples": {
     "false_positives": [
       {
-        "source_id": "BenchmarkTest02248",
+        "source_id": "BenchmarkTest01745",
         "language": "Java",
         "provenance": "OWASP Benchmark Java 1.2",
-        "cwe": "CWE-614",
+        "cwe": "CWE-22",
         "prediction": "vulnerable",
-        "probability_vulnerable": 0.5089,
+        "probability_vulnerable": 0.5,
         "code": "import java.io.IOException;\nimport javax.servlet.ServletException;\nimport javax.servlet.annotation.WebServlet;\nimport javax.servlet.http.HttpServlet;\nimport javax.servlet.http.HttpServletRequest;\n..."
       },
       {
-        "source_id": "semgrep:javascript/jsonwebtoken/security/audit/jwt-decode-without-verify.js:L19",
-        "language": "JavaScript",
-        "provenance": "Semgrep Community Rules",
-        "cwe": "CWE-345",
-        "prediction": "vulnerable",
-        "probability_vulnerable": 0.513,
-        "code": "}\n}\n\nconst ok2 = (token, key) => {\n  const value = jwt.decode(token, key).param;\n..."
-      },
-      {
-        "source_id": "BenchmarkTest00349",
+        "source_id": "BenchmarkTest00416",
         "language": "Python",
         "provenance": "OWASP Benchmark Python 0.1",
-        "cwe": "CWE-502",
+        "cwe": "CWE-614",
         "prediction": "vulnerable",
-        "probability_vulnerable": 0.5148,
+        "probability_vulnerable": 0.5003,
         "code": "from flask import redirect, url_for, request, make_response, render_template\nfrom helpers.utils import escape_for_html\n\ndef init(app):\n\n..."
       },
       {
-        "source_id": "BenchmarkTest02581",
-        "language": "Java",
-        "provenance": "OWASP Benchmark Java 1.2",
-        "cwe": "CWE-79",
+        "source_id": "semgrep:ruby/lang/security/dangerous-open3-pipeline.rb:L4",
+        "language": "Ruby",
+        "provenance": "Semgrep Community Rules",
+        "cwe": "CWE-94",
         "prediction": "vulnerable",
-        "probability_vulnerable": 0.5155,
-        "code": "import java.io.IOException;\nimport javax.servlet.ServletException;\nimport javax.servlet.annotation.WebServlet;\nimport javax.servlet.http.HttpServlet;\nimport javax.servlet.http.HttpServletRequest;\n..."
+        "probability_vulnerable": 0.5037,
+        "code": "require 'open3'\n\nfname = \"/usr/share/man/man1/ruby.1.gz\"\np Open3.pipeline([\"zcat\", fname], \"nroff -man\", \"less\")\n\n..."
+      },
+      {
+        "source_id": "semgrep:problem-based-packs/insecure-transport/ruby-stdlib/net-telnet-request.rb:L33",
+        "language": "Ruby",
+        "provenance": "Semgrep Community Rules",
+        "cwe": "CWE-319",
+        "prediction": "vulnerable",
+        "probability_vulnerable": 0.5047,
+        "code": "p s.cmd(\"echo hello\")\nend\n\ndef ok1\n  Net::SSH.start(\"host\", \"user\", password: \"REDACTED\") do |ssh|\n..."
       }
     ],
     "false_negatives": [
       {
-        "source_id": "semgrep:terraform/lang/security/eks-public-endpoint-enabled.tf:L11",
-        "language": "Terraform",
-        "provenance": "Semgrep Community Rules",
-        "cwe": "CWE-200",
-        "prediction": "safe",
-        "probability_vulnerable": 0.4957,
-        "code": "}\n\n}\n\nresource \"aws_eks_cluster\" \"example\" {\n..."
-      },
-      {
-        "source_id": "semgrep:python/django/security/injection/code/user-exec.py:L42",
-        "language": "Python",
-        "provenance": "Semgrep Community Rules",
-        "cwe": "CWE-95",
-        "prediction": "safe",
-        "probability_vulnerable": 0.4906,
-        "code": "loop = asyncio.get_running_loop()\n    await loop.run_in_executor(None, exec, code)\n\nasync def run_exec_by_event_loop(request):\n    code = request.POST[\"code\"]\n..."
-      },
-      {
-        "source_id": "semgrep:ruby/lang/security/cookie-serialization.rb:L4",
+        "source_id": "semgrep:ruby/aws-lambda/security/tainted-deserialization.rb:L4",
         "language": "Ruby",
+        "provenance": "Semgrep Community Rules",
+        "cwe": "CWE-502",
+        "prediction": "safe",
+        "probability_vulnerable": 0.4978,
+        "code": "def handler(event:, context:)\n\tfoobar = event['smth']\n\n    obj1 = Marshal.load(foobar)\n\n..."
+      },
+      {
+        "source_id": "semgrep:javascript/puppeteer/security/audit/puppeteer-exposed-chrome-devtools.js:L13",
+        "language": "JavaScript",
         "provenance": "Semgrep Community Rules",
         "cwe": "CWE-94",
         "prediction": "safe",
-        "probability_vulnerable": 0.4826,
-        "code": "Rails.application.config.action_dispatch.cookies_serializer = :hybrid\n  Rails.application.config.action_dispatch.cookies_serializer = :marshal\nend\n\nclass Cookie_serialization\n..."
+        "probability_vulnerable": 0.497,
+        "code": "})();\n\n(async () => {\n  var port = 9222;\n  const browser = await puppeteer.launch({args:[`--remote-debugging-port=${port}`,'--somethin-else']});\n..."
       },
       {
-        "source_id": "semgrep:java/lang/security/audit/xxe/documentbuilderfactory-disallow-doctype-decl-false.java:L58",
-        "language": "Java",
+        "source_id": "semgrep:javascript/browser/security/dom-based-xss.js:L1",
+        "language": "JavaScript",
         "provenance": "Semgrep Community Rules",
-        "cwe": "CWE-611",
+        "cwe": "CWE-79",
         "prediction": "safe",
-        "probability_vulnerable": 0.4756,
-        "code": "class BadDocumentBuilderFactory{\n    public void BadXMLInputFactory() throws  ParserConfigurationException {\n        DocumentBuilderFactory dbf = DocumentBuilderFactory.newInstance();\n        dbf.setFeature(\"http://apache.org/xml/features/disallow-doctype-decl\", false);\n        //fix:documentbuilderfactory-disallow-doctype-decl-false\n..."
+        "probability_vulnerable": 0.4964,
+        "code": "document.write(\"<OPTION value=1>\"+document.location.href.substring(document.location.href.indexOf(\"default=\")+8)+\"</OPTION>\");"
+      },
+      {
+        "source_id": "BenchmarkTest00141",
+        "language": "Python",
+        "provenance": "OWASP Benchmark Python 0.1",
+        "cwe": "CWE-328",
+        "prediction": "safe",
+        "probability_vulnerable": 0.4954,
+        "code": "from flask import redirect, url_for, request, make_response, render_template\nfrom helpers.utils import escape_for_html\n\ndef init(app):\n\n..."
       }
     ]
   },
-  "interpretation": "Los falsos negativos concentran el riesgo operativo (vulnerabilidades no reportadas); los falsos positivos afectan la confianza y deben revisarse. La brecha entre OWASP Benchmark y Semgrep (0.98 vs 0.75 F1 macro en la ejecución de referencia) muestra que el rendimiento depende de la familia de datos; por eso se exige la validación externa."
+  "interpretation": "Los falsos negativos concentran el riesgo operativo (vulnerabilidades no reportadas); los falsos positivos afectan la confianza y deben revisarse. El F1 macro va de 0.70 en Semgrep Community Rules a 0.96 en Juliet Test Suite 1.3. El rendimiento depende de la familia de datos; por eso se mide también sobre código real y proyectos externos."
 }

@@ -49,6 +49,8 @@ def run(
     project = project.resolve()
     output_dir = reports / "external_validation" / name
     report = scan(project, model, {"owasp2025", "api2023"}, output_dir)
+    # Los reportes se publican: sin la ruta local de quien los generó.
+    report["project_root"] = project.name
     write_reports(report, output_dir, {"json", "html"})
     review = _load_review(review_csv)
     details = []
@@ -79,7 +81,7 @@ def run(
     model_metadata = report.get("model_metadata", {})
     payload = {
         "project": name,
-        "path": str(project),
+        "path": project.name,
         "commit": commit,
         "model_sha256": _sha256(Path(model)),
         "model_generated_at": model_metadata.get("generated_at"),

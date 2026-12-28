@@ -18,7 +18,7 @@ from joblib import Parallel, delayed
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
-from vulnminer.dataset import load_dataset
+from vulnminer.dataset import load_dataset, load_real_code
 from vulnminer.policy import DEFAULT_FAIL_ON, is_blocking
 from vulnminer.scanner import FILE_LEVEL_EXTENSIONS, IgnoreRules, analyze_code, iter_files, language
 from vulnminer.splitting import load_or_create_splits, split_frames
@@ -53,6 +53,13 @@ def evaluate(model: Path, items: list[tuple[str, str]], jobs: int) -> pd.DataFra
     return pd.DataFrame(rows, columns=["reported", "blocking"])
 
 
+def _as_files(rows: pd.DataFrame) -> list[tuple[str, str]]:
+    return [
+        (f"sample{EXTENSION.get(name, '.txt')}", code)
+        for name, code in zip(rows["language"], rows["code"], strict=True)
+    ]
+
+
 def _rates(result: pd.DataFrame, vulnerable: pd.Series) -> dict:
     return {
         "vulnerable": int(vulnerable.sum()),
@@ -70,6 +77,7 @@ def run(
     model: Path,
     dataset: Path,
     splits: Path,
+    real_code: Path,
     projects: list[tuple[str, Path]],
     labeled: list[tuple[str, Path]],
     output: Path,
@@ -77,12 +85,10 @@ def run(
 ) -> dict:
     data = load_dataset(dataset)
     _, _, test = split_frames(data, load_or_create_splits(data, splits))
-    items = [
-        (f"sample{EXTENSION.get(lang, '.txt')}", code)
-        for lang, code in zip(test["language"], test["code"], strict=True)
-    ]
-    result = evaluate(model, items, jobs)
+    result = evaluate(model, _as_files(test), jobs)
     vulnerable = test["label"] == "vulnerable"
+    real = load_real_code(real_code)
+    fixes = real[(real["split"] == "test") & (real["pair_id"] != "")].reset_index(drop=True)
     report: dict = {
         "model_sha256": hashlib.sha256(model.read_bytes()).hexdigest(),
         "policy": f"severity >= {DEFAULT_FAIL_ON}",
@@ -94,6 +100,9 @@ def run(
                 if len(index) >= 30
             },
         },
+        "real_fixes": _rates(
+            evaluate(model, _as_files(fixes), jobs), fixes["label"] == "vulnerable"
+        ),
         "projects": {},
         "labeled_sets": {},
     }
@@ -140,6 +149,7 @@ def main() -> int:
     parser.add_argument("--model", type=Path, default=ROOT / "models/vulnminer.joblib")
     parser.add_argument("--dataset", type=Path, default=ROOT / "data/vulnerabilities.csv")
     parser.add_argument("--splits", type=Path, default=ROOT / "data/splits.csv")
+    parser.add_argument("--real-code", type=Path, default=ROOT / "data/real_code.csv")
     parser.add_argument(
         "--project", type=_named_path, action="append", default=[],
         help="nombre=ruta de un proyecto sin etiquetar: cuenta los archivos señalados",
@@ -152,7 +162,8 @@ def main() -> int:
     parser.add_argument("--jobs", type=int, default=1)
     args = parser.parse_args()
     report = run(
-        args.model, args.dataset, args.splits, args.project, args.labeled, args.output, args.jobs
+        args.model, args.dataset, args.splits, args.real_code, args.project, args.labeled,
+        args.output, args.jobs,
     )
     print(json.dumps(report, indent=2, ensure_ascii=False))
     return 0

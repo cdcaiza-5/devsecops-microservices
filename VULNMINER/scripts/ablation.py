@@ -1,4 +1,4 @@
-"""Ablación: modelo entrenado frente a una línea base de señales estáticas."""
+"""Ablación: modelo frente a la línea base de señales y frente a sí mismo sin un ingrediente."""
 from __future__ import annotations
 
 import argparse
@@ -9,23 +9,24 @@ from pathlib import Path
 import joblib
 import numpy as np
 import pandas as pd
-from sklearn.feature_extraction.text import TfidfVectorizer
-from sklearn.linear_model import LogisticRegression
 from sklearn.metrics import (
     accuracy_score,
     f1_score,
     precision_score,
     recall_score,
 )
-from sklearn.pipeline import FeatureUnion, Pipeline
+from sklearn.pipeline import Pipeline
 from sklearn.preprocessing import MultiLabelBinarizer
 
 ROOT = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(ROOT / "src"))
+sys.path[:0] = [str(ROOT / "src"), str(ROOT / "scripts")]
+from real_code_metrics import evaluate_real_code
+from train import build_binary_estimator, learning_rows, vulnerable_scores
 from vulnminer.catalog import API_CWE, API_2023, OWASP_2025, OWASP_CWE
-from vulnminer.features import make_text_vectorizer
+from vulnminer.dataset import load_real_code
+from vulnminer.features import make_text_vectorizer, make_vectorizer
 from vulnminer.scanner import evidences_for
-from vulnminer.splitting import is_train_only, load_or_create_splits, split_frames
+from vulnminer.splitting import load_or_create_splits, split_frames
 
 
 def tags(value: object) -> list[str]:
@@ -105,18 +106,80 @@ def _markdown_table(rows: list[list[object]], headers: list[str]) -> str:
     return "\n".join(lines)
 
 
+def ingredients_table(results: dict[str, dict]) -> str:
+    names = {
+        "full_model": "Modelo completo",
+        "without_signal_features": "Sin señales estáticas",
+        "without_real_code": "Sin código real",
+    }
+    rows = [
+        [
+            names[name],
+            f"{result['f1_macro']:.4f}",
+            f"{result['real_code']['fix_pairs']['accuracy']:.4f}",
+            f"{result['real_code']['semgrep_alerts']['auc']:.4f}",
+        ]
+        for name, result in results.items()
+    ]
+    return _markdown_table(
+        rows,
+        ["Variante", "F1 macro (prueba curada)", "Pares de arreglos reales", "AUC en alertas reales"],
+    )
+
+
+def _ingredients_section(results: dict[str, dict]) -> list[str]:
+    if not results:
+        return []
+    return [
+        "## Qué aporta cada ingrediente\n",
+        "Mismo algoritmo e hiperparámetros, reentrenado sin un ingrediente cada vez. En código "
+        "real, 0,5 equivale al azar.\n",
+        ingredients_table(results) + "\n",
+    ]
+
+
+def _evaluate_variant(model, test: pd.DataFrame, real_test: pd.DataFrame) -> dict:
+    return {
+        **binary_metrics(test["label"].astype(str), model.predict(test["code"].astype(str))),
+        "real_code": evaluate_real_code(real_test, vulnerable_scores(model, real_test["code"])),
+    }
+
+
+def ablate_ingredients(
+    bundle: dict, curated: pd.DataFrame, real: pd.DataFrame, test: pd.DataFrame
+) -> dict[str, dict]:
+    """Repite el entrenamiento final quitando un solo ingrediente cada vez."""
+    real_learned, real_test = (
+        real[mask].reset_index(drop=True) for mask in (real["split"] != "test", real["split"] == "test")
+    )
+    variants = {
+        "without_signal_features": (make_text_vectorizer(), learning_rows(curated, real_learned)),
+        "without_real_code": (make_vectorizer(), learning_rows(curated, real_learned.iloc[:0])),
+    }
+    results = {"full_model": _evaluate_variant(bundle["binary_model"], test, real_test)}
+    for name, (features, rows) in variants.items():
+        classifier = build_binary_estimator(
+            bundle["selected_binary_model"], bundle["selected_binary_hyperparameters"]
+        )
+        model = Pipeline([("features", features), ("classifier", classifier)])
+        model.fit(rows["code"], rows["label"], classifier__sample_weight=rows["weight"])
+        results[name] = _evaluate_variant(model, test, real_test)
+    return results
+
+
 def run(
     dataset_path: Path = ROOT / "data/vulnerabilities.csv",
     splits_path: Path = ROOT / "data/splits.csv",
     model_path: Path = ROOT / "models/vulnminer.joblib",
     reports: Path = ROOT / "reports",
+    real_code_path: Path = ROOT / "data/real_code.csv",
     seed: int = 42,
-    train_no_signals: bool = False,
+    retrain: bool = False,
 ) -> dict[str, object]:
     bundle = joblib.load(model_path)
     data = pd.read_csv(dataset_path).fillna("")
     manifest = load_or_create_splits(data, splits_path, seed=seed)
-    train_frame, _, test_frame = split_frames(data, manifest)
+    train_frame, validation_frame, test_frame = split_frames(data, manifest)
     vulnerable = test_frame[test_frame["label"] == "vulnerable"].reset_index(drop=True)
 
     binary_model = bundle["binary_model"]
@@ -180,26 +243,12 @@ def run(
         )
         ablation[prefix] = entry
 
-    if train_no_signals:
-        estimator = LogisticRegression(
-            max_iter=1500,
-            class_weight="balanced",
-            C=float(
-                bundle.get("selected_binary_hyperparameters", {}).get("C", 4.0)
-            ),
-            random_state=seed,
-        )
-        pipeline = Pipeline(
-            [("features", make_text_vectorizer()), ("classifier", estimator)]
-        )
-        pipeline.fit(train_frame["code"].astype(str), train_frame["label"].astype(str))
-        predictions = pipeline.predict(test_frame["code"].astype(str))
-        ablation["binary_without_signal_features"] = binary_metrics(
-            test_frame["label"].astype(str), predictions
-        )
-        ablation["binary_without_signal_features"]["delta_f1_macro_vs_full_model"] = _delta(
-            ablation["binary_without_signal_features"]["f1_macro"],
-            binary["model"]["f1_macro"],
+    if retrain:
+        ablation["ingredients"] = ablate_ingredients(
+            bundle,
+            pd.concat([train_frame, validation_frame], ignore_index=True),
+            load_real_code(real_code_path),
+            test_frame,
         )
 
     reports.mkdir(parents=True, exist_ok=True)
@@ -243,6 +292,7 @@ def run(
             "categorías mapeadas desde el CWE, mientras que el modelo puede recuperar patrones que "
             "la tabla no cubre y cometer errores propios. Un delta positivo no demuestra por sí solo "
             "generalización; por eso se complementa con la validación externa.\n",
+            *_ingredients_section(ablation.get("ingredients", {})),
             "Los valores completos y las métricas por categoría están en `reports/ablation.json`.\n",
         ]
     )
@@ -256,18 +306,22 @@ def main() -> int:
     parser.add_argument("--splits", type=Path, default=ROOT / "data/splits.csv")
     parser.add_argument("--model", type=Path, default=ROOT / "models/vulnminer.joblib")
     parser.add_argument("--reports", type=Path, default=ROOT / "reports")
+    parser.add_argument("--real-code", type=Path, default=ROOT / "data/real_code.csv")
     parser.add_argument("--seed", type=int, default=42)
-    parser.add_argument("--train-no-signals", action="store_true")
+    parser.add_argument(
+        "--retrain", action="store_true", help="Reentrena sin señales estáticas y sin código real"
+    )
     args = parser.parse_args()
     report = run(
         args.dataset,
         args.splits,
         args.model,
         args.reports,
+        args.real_code,
         args.seed,
-        args.train_no_signals,
+        args.retrain,
     )
-    print(json.dumps({k: report[k] for k in report if k in {"binary", "owasp", "api"}}, indent=2, ensure_ascii=False))
+    print(json.dumps(report, indent=2, ensure_ascii=False))
     return 0
 
 
