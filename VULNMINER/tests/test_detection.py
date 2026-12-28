@@ -18,7 +18,7 @@ from vulnminer.controls import SUFFIXES, unused_controls
 from vulnminer.dataset import load_dataset
 from vulnminer.policy import SEVERITY_LEVELS
 from vulnminer.rules import CONTROL_RULES, RULES, rule_matches
-from vulnminer.scanner import _html_document, analyze_code, scan
+from vulnminer.scanner import _html_document, analyze_code, evidences_for, scan
 from vulnminer.splitting import SAFE_PROJECTS_PROVENANCE, load_or_create_splits
 
 VULNERABLE = {
@@ -221,6 +221,28 @@ UNDETECTED = {
     "read_owner/laravel",
     "webhook_signature/express",
 }
+
+
+class EvidenceTests(unittest.TestCase):
+    def test_lookalike_calls_are_not_evidence(self):
+        for code in (
+            "const list = document.querySelector('select');",
+            "return client.fetch(Post.class, name);",
+            "return this.requests.post(route, payload);",
+            "async def resilient_fetch(url):",
+        ):
+            with self.subTest(code=code):
+                self.assertEqual(evidences_for(code), [])
+
+    def test_real_queries_and_requests_are_evidence(self):
+        for code, cwe in (
+            ("db.query('SELECT * FROM users WHERE id=' + id)", 89),
+            ("await fetch(req.query.target)", 918),
+            ("window.fetch(url)", 918),
+            ("requests.get(url)", 918),
+        ):
+            with self.subTest(code=code):
+                self.assertEqual([found for *_, found in evidences_for(code)], [cwe])
 
 
 class RuleTests(unittest.TestCase):

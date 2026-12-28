@@ -9,7 +9,7 @@ from sklearn.pipeline import FeatureUnion, Pipeline
 from sklearn.preprocessing import FunctionTransformer
 
 SIGNALS = {
-    "sql_sink": r"(?i)(execute|query|rawQuery|createQuery)\s*\(?.{0,100}(select|insert|update|delete)",
+    "sql_sink": r"(?i)(execute|query(?!Selector)|rawQuery|createQuery)\s*\(?.{0,100}(select|insert|update|delete)",
     "sql_parameterized": r"(?i)(prepareStatement|execute\([^)]*\?|execute\([^)]*,\s*\(|text\([^)]*:[a-z_])",
     "html_sink": r"(?i)(innerHTML|outerHTML|document\.write|\.html\s*\(|res\.send\s*\().{0,100}(req|request|input|param|user)",
     "safe_text_sink": r"(?i)(textContent|innerText|escape\(|sanitize\()",
@@ -21,7 +21,7 @@ SIGNALS = {
     "safe_crypto": r"(?i)\b(argon2|bcrypt|scrypt|sha-?256|sha-?512|aes/gcm)\b",
     "unsafe_deserialization": r"(?i)(pickle\.loads|ObjectInputStream|yaml\.load\s*\(|readObject\s*\()",
     "debug_enabled": r"(?i)(debug\s*=\s*true|DEBUG\s*:\s*true|exposure\.include\s*=\s*\*|include\s*:\s*['\"]\*['\"]|management\.endpoints|include-stacktrace|allow_credentials\s*:\s*true|allowallorigins|origin\s*:\s*['\"]\*['\"]|privileged\s*:\s*true|user\s+root\b)",
-    "external_request": r"(?i)(requests\.(get|post|request)|fetch\s*\(|openConnection\s*\(|axios\.(get|post)|urllib\.request)",
+    "external_request": r"(?i)((?<![.\w])(requests\.(get|post|request)|((window|globalThis|self)\.)?fetch\s*\()|openConnection\s*\(|axios\.(get|post)|urllib\.request)",
     "insecure_tls": r"(?i)(verify\s*=\s*false|rejectunauthorized\s*:\s*false|insecure_skip_verify|trustallcerts)",
     "hardcoded_secret": r"(?i)(password|secret|api_?key|jwt_?secret|token)\s*[:=]\s*['\"][^'\"]{6,}['\"]",
     "owner_check": r"(?i)(owner_?id|findByOwner|current_user\.id|request\.user\.id|req\.user\.id|@CurrentUser|principal\.getName|authorize|isAuthorized)",
@@ -47,6 +47,54 @@ _HTTP_ENDPOINT_RE = re.compile(
 )
 
 
+_BLOCK_COMMENTS = {"/*": "*/", "<!--": "-->"}
+_TOKEN_RE = re.compile(
+    r"""(?mx)
+    (?P<text>
+        \"\"\"[\s\S]*?\"\"\" | \'\'\'[\s\S]*?\'\'\'
+      | "[^"\\\n]*(?:\\[\s\S][^"\\\n]*)*" | '[^'\\\n]*(?:\\[\s\S][^'\\\n]*)*'
+      | `[^`\\]*(?:\\[\s\S][^`\\]*)*`
+      | \\[\s\S]
+    )
+    | (?P<block> /\* | <!-- )
+    | (?<![:\w/])//[^\n]*
+    | ^[ \t]*\#(?=[\s!\#])[^\n]* | (?<=\s)\#(?=\s)[^\n]*
+    | ^[ \t]*\*+/ | ^[ \t]*\*(?=\s)[^\n]*
+    """
+)
+_LINE_END_RE = re.compile(r"(?m)$")
+
+
+def strip_comments(code: str) -> str:
+    """Quita los comentarios sin saber el lenguaje; conserva cadenas y saltos de línea.
+
+    Un comentario sin cierre se quita solo hasta el fin de su línea: un `/*` suelto no puede
+    ocultarle al modelo el resto del archivo.
+    """
+    last_close = {close: code.rfind(close) for close in _BLOCK_COMMENTS.values()}
+    kept: list[str] = []
+    position = 0
+    while token := _TOKEN_RE.search(code, position):
+        kept.append(code[position : token.start()])
+        position = token.end()
+        if token["text"]:
+            kept.append(token["text"])
+        elif token["block"]:
+            close = _BLOCK_COMMENTS[token["block"]]
+            if last_close[close] >= position:
+                end = code.index(close, position) + len(close)
+            else:
+                end = _LINE_END_RE.search(code, position).start()
+            kept.append("\n" * code.count("\n", position, end))
+            position = end
+    kept.append(code[position:])
+    return "".join(kept)
+
+
+def _strip_all_comments(texts) -> list[str]:
+    return [strip_comments(str(text)) for text in texts]
+
+
 def pattern_features(texts):
     output = []
     for text in texts:
@@ -61,15 +109,22 @@ def pattern_features(texts):
 TOKEN_PATTERN = r"(?u)\b\w+\b|==|!=|<=|>=|&&|\|\||[{}()\[\];=+\-*/<>.'\"]"
 
 
-def make_text_vectorizer() -> FeatureUnion:
-    """Solo señales textuales; se usa en la ablación para aislar las variables estáticas."""
-    return FeatureUnion([
+def _text_features() -> list:
+    return [
         ("word", TfidfVectorizer(lowercase=True, token_pattern=TOKEN_PATTERN, ngram_range=(1, 2), min_df=2, max_features=60000, sublinear_tf=True)),
         ("char", TfidfVectorizer(analyzer="char", lowercase=True, ngram_range=(3, 5), min_df=2, max_features=50000, sublinear_tf=True)),
-    ])
+    ]
 
 
-def make_vectorizer() -> FeatureUnion:
-    parts = list(make_text_vectorizer().transformer_list)
-    parts.append(("signals", Pipeline([("flags", FunctionTransformer(pattern_features, validate=False)), ("dict", DictVectorizer())])))
-    return FeatureUnion(parts)
+def _without_comments(features: list) -> Pipeline:
+    return Pipeline([("comments", FunctionTransformer(_strip_all_comments)), ("features", FeatureUnion(features))])
+
+
+def make_text_vectorizer() -> Pipeline:
+    """Solo señales textuales; se usa en la ablación para aislar las variables estáticas."""
+    return _without_comments(_text_features())
+
+
+def make_vectorizer() -> Pipeline:
+    signals = Pipeline([("flags", FunctionTransformer(pattern_features)), ("dict", DictVectorizer())])
+    return _without_comments([*_text_features(), ("signals", signals)])
