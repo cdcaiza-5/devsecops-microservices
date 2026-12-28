@@ -7,6 +7,8 @@ from pathlib import Path
 
 import pandas as pd
 
+from .catalog import API_CWE, OWASP_CWE
+
 SCHEMA = [
     "record_id",
     "code",
@@ -25,6 +27,18 @@ SCHEMA = [
 CATEGORY_COLUMNS = ("owasp_categories", "api_categories")
 BLANK_LINES_RE = re.compile(r"\n{3,}")
 
+REAL_CODE_SCHEMA = [
+    "record_id",
+    "pair_id",
+    "split",
+    "label",
+    "language",
+    "cwe",
+    "provenance",
+    "source_id",
+    "code",
+]
+
 
 def canonical_code(value: object) -> str:
     """Normaliza saltos y espacios finales sin alterar el contenido del fragmento."""
@@ -38,6 +52,15 @@ def load_dataset(path: Path) -> pd.DataFrame:
     data = pd.read_csv(path).fillna("")
     if "framework" not in data.columns:
         data["framework"] = ""
+    return data
+
+
+def load_real_code(path: Path) -> pd.DataFrame:
+    """Código de proyectos reales, con su proyecto y las categorías que corresponden a su CWE."""
+    data = pd.read_csv(path, dtype={"cwe": int}).fillna("")
+    data["project"] = data["source_id"].str.split("@").str[0]
+    for column, mapping in zip(CATEGORY_COLUMNS, (OWASP_CWE, API_CWE)):
+        data[column] = [";".join(mapping.get(cwe, ())) for cwe in data["cwe"]]
     return data
 
 
