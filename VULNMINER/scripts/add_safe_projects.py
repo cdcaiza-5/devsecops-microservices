@@ -21,6 +21,7 @@ import pandas as pd
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 from vulnminer.dataset import canonical_code, clean_dataset, load_dataset
+from vulnminer.features import strip_comments
 from vulnminer.rules import rule_matches
 from vulnminer.scanner import evidences_for, language
 from vulnminer.splitting import (
@@ -30,23 +31,45 @@ from vulnminer.splitting import (
     write_split_manifest,
 )
 
-EXTENSIONS = {".py", ".java", ".js", ".ts", ".tsx"}
-SKIP_PARTS = {"test", "tests", "e2e", "node_modules", "dist", "build", "alembic"}
-SKIP_NAME_RE = re.compile(r"(\.d\.ts|\.gen\.ts|\.(spec|test|e2e-spec)\.[jt]sx?|Tests?\.java)$")
-HEADER_RE = re.compile(r"\A\s*/\*.*?\*/\s*", re.DOTALL)
+EXTENSIONS = {
+    ".py", ".java", ".js", ".jsx", ".ts", ".tsx", ".php", ".rb", ".go", ".cs", ".kt",
+}
+SKIP_PARTS = {
+    "test", "tests", "__tests__", "spec", "e2e", "node_modules", "dist", "build", "alembic",
+}
+SKIP_NAME_RE = re.compile(
+    r"(\.d\.ts|\.gen\.ts|\.(spec|test|e2e-spec)\.[jt]sx?|Tests?\.(java|php|cs|kt)|_test\.(go|rb))$"
+)
 WINDOW = 60
 MIN_LINES = 5
+MIN_CHARS = 10
+MAX_LINE_LENGTH = 400
 
 
 def _digest(value: str) -> str:
     return hashlib.sha256(value.encode("utf-8")).hexdigest()
 
 
-def project_rows(name: str, root: Path, limit: int, per_directory: int) -> list[dict]:
+def _is_ordinary_code(chunk: str, whole_file: bool) -> bool:
+    """Descarta código minificado y restos sueltos; un archivo diminuto entero sí cuenta."""
+    lines = [line for line in chunk.split("\n") if line.strip()]
+    if not lines or max(map(len, lines)) > MAX_LINE_LENGTH:
+        return False
+    return len(lines) >= MIN_LINES or (whole_file and len("".join(chunk.split())) >= MIN_CHARS)
+
+
+def project_rows(
+    name: str, root: Path, limit: int, per_directory: int, folders: tuple[str, ...] = ()
+) -> list[dict]:
     """Muestra determinista de ventanas de código, sin concentrarse en una sola carpeta."""
     rows: list[dict] = []
     directories: Counter[Path] = Counter()
-    files = [path for path in root.rglob("*") if path.is_file() and path.suffix in EXTENSIONS]
+    files = [
+        path
+        for folder in folders or (".",)
+        for path in (root / folder).rglob("*")
+        if path.is_file() and path.suffix in EXTENSIONS
+    ]
     for path in sorted(files, key=lambda item: _digest(item.relative_to(root).as_posix())):
         relative = path.relative_to(root)
         if len(rows) >= limit:
@@ -57,15 +80,14 @@ def project_rows(name: str, root: Path, limit: int, per_directory: int) -> list[
             or directories[relative.parent] >= per_directory
         ):
             continue
-        # La cabecera de licencia identificaría al proyecto, no a un código seguro.
-        code = HEADER_RE.sub("", path.read_text(encoding="utf-8", errors="replace"))
+        code = strip_comments(path.read_text(encoding="utf-8", errors="replace"))
         if evidences_for(code, path) or rule_matches(code):
             continue
-        lines = canonical_code(code).split("\n")
+        lines = code.splitlines()
         added = False
         for start in range(0, len(lines), WINDOW):
             chunk = canonical_code("\n".join(lines[start : start + WINDOW]))
-            if chunk.count("\n") + 1 < MIN_LINES or len(rows) >= limit:
+            if len(rows) >= limit or not _is_ordinary_code(chunk, len(lines) <= WINDOW):
                 continue
             source = f"{name}:{relative.as_posix()}:L{start + 1}"
             rows.append(
@@ -91,7 +113,8 @@ def project_rows(name: str, root: Path, limit: int, per_directory: int) -> list[
 
 def run(
     dataset: Path,
-    projects: list[tuple[str, str, Path]],
+    projects: Path,
+    sources: Path,
     output: Path,
     splits: Path,
     report_path: Path,
@@ -103,10 +126,17 @@ def run(
     existing = existing[existing["provenance"] != SAFE_PROJECTS_PROVENANCE]
     added: list[dict] = []
     detail = []
-    for name, commit, root in projects:
-        rows = project_rows(name, root, limit, per_directory)
+    for project in pd.read_csv(projects).fillna("").itertuples():
+        root = sources / project.project
+        if not root.is_dir():
+            raise SystemExit(f"Falta {root}: descargue {project.project} en {project.commit}")
+        rows = project_rows(
+            project.project, root, limit, per_directory, tuple(project.folders.split())
+        )
         added.extend(rows)
-        detail.append({"project": name, "commit": commit, "records": len(rows)})
+        detail.append(
+            {"project": project.project, "commit": project.commit, "records": len(rows)}
+        )
     combined = pd.concat(
         [existing, pd.DataFrame(added)[list(existing.columns)]], ignore_index=True
     )
@@ -130,17 +160,12 @@ def run(
     return report
 
 
-def _project(value: str) -> tuple[str, str, Path]:
-    try:
-        name, commit, path = value.split("=", 2)
-    except ValueError as exc:
-        raise argparse.ArgumentTypeError("use nombre=commit=ruta") from exc
-    return name, commit, Path(path)
-
-
 def main() -> int:
     parser = argparse.ArgumentParser(description="Añade código open source como ejemplos seguros")
-    parser.add_argument("--project", type=_project, action="append", required=True)
+    parser.add_argument(
+        "--sources", type=Path, required=True, help="Carpeta con cada proyecto en dueño/nombre"
+    )
+    parser.add_argument("--projects", type=Path, default=ROOT / "data/safe_projects.csv")
     parser.add_argument("--dataset", type=Path, default=ROOT / "data/vulnerabilities.csv")
     parser.add_argument("--output", type=Path, default=ROOT / "data/vulnerabilities.csv")
     parser.add_argument("--splits", type=Path, default=ROOT / "data/splits.csv")
@@ -149,7 +174,7 @@ def main() -> int:
     parser.add_argument("--per-directory", type=int, default=4, help="Archivos por carpeta")
     args = parser.parse_args()
     report = run(
-        args.dataset, args.project, args.output, args.splits, args.report,
+        args.dataset, args.projects, args.sources, args.output, args.splits, args.report,
         args.limit, args.per_directory,
     )
     print(json.dumps(report, indent=2, ensure_ascii=False))
