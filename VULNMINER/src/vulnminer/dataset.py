@@ -39,6 +39,31 @@ REAL_CODE_SCHEMA = [
     "code",
 ]
 
+# Las suites de prueba anuncian la respuesta en sus nombres y textos: `badSink`, `ok1`, "safe".
+_CLUE_NAME_RE = re.compile(
+    r"(?:^|_|\d|(?<=[a-z])(?=[A-Z])|(?<=[A-Z])(?=[A-Z][a-z]))"
+    r"(?i:unsafe|safe|insecure|vulnerable|vuln|good|bad|okay|ok|nok|evil|flaw|fixed|fix"
+    r"|noncompliant|compliant|violation|positive|negative|fail(?:ed|ure)?|pass(?:ed)?)"
+    r"(?=$|_|\d|[A-Z])"
+    r"|^(?:ok|good|bad|safe|unsafe|vuln)[a-z]{0,3}\d*$"
+)
+_DEFINED_NAME_RE = re.compile(
+    r"(?:\b(?:def|class|function|func|fun|fn|module|interface|struct|type|const|let|var|val|void"
+    r"|int|char|bool|boolean|String|static|object|package|namespace)\s+\*?"
+    r"|\b(?:resource|data)\s+\"[^\"]+\"\s+\")([A-Za-z_$][\w$]*)"
+    r"|(?<![\w$.])([A-Za-z_$][\w$]*)\s*(?::=|=(?![=>~]))"
+    r"|(?<![\w$.])([A-Za-z_$][\w$]*)\s*\([^()\n]*\)\s*\{"
+)
+_CLUE_TEXT_RE = re.compile(
+    r"(['\"])(?:[^'\"\n]*(?i:(?<![a-z])this[_ ]should|(?:never|always)[_ ]happen"
+    r"|\b(?:alsosafe|safe|bad|good|ok)\b)[^'\"\n]*"
+    r"|(?i:moresafe|[ab][ _]value|key[ab](?:-\d+)?))\1"
+)
+_SUITE_HELPER_RE = re.compile(
+    r"\b(?:getTheParameter|getTheValue|get_form_parameter|get_safe_value|cryptoAlg[12]"
+    r"|hashAlg[12]|BenchmarkTest\d+|benchmark(?:Java|Python)?|CWE\d+\w*)\b"
+)
+
 
 def canonical_code(value: object) -> str:
     """Normaliza saltos y espacios finales sin alterar el contenido del fragmento."""
@@ -62,6 +87,24 @@ def load_real_code(path: Path) -> pd.DataFrame:
     for column, mapping in zip(CATEGORY_COLUMNS, (OWASP_CWE, API_CWE)):
         data[column] = [";".join(mapping.get(cwe, ())) for cwe in data["cwe"]]
     return data
+
+
+def remove_label_clues(code: str) -> str:
+    """Quita de una fila de entrenamiento los nombres y textos que delatan su etiqueta.
+
+    Sin esto el modelo aprende que `bad()` es vulnerable y `good()` seguro, algo que ningún
+    proyecto real escribe.
+    """
+    renamed: dict[str, str] = {}
+    for match in _DEFINED_NAME_RE.finditer(code):
+        name = next(filter(None, match.groups()))
+        if _CLUE_NAME_RE.search(name):
+            renamed.setdefault(name, f"item{len(renamed) + 1}")
+    if renamed:
+        names = "|".join(map(re.escape, sorted(renamed, key=len, reverse=True)))
+        code = re.sub(rf"(?<![\w$])({names})(?![\w$])", lambda match: renamed[match[1]], code)
+    code = _CLUE_TEXT_RE.sub(r"\1text\1", code)
+    return _SUITE_HELPER_RE.sub("helper", code)
 
 
 def _unique_tags(values) -> str:

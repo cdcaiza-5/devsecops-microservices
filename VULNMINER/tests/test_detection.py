@@ -5,6 +5,7 @@ import subprocess
 import sys
 import tempfile
 import unittest
+from types import SimpleNamespace
 
 import joblib
 import numpy as np
@@ -205,6 +206,16 @@ HOSTILE = (
     "def f(user):\n return " + "a+" * 1_500 + "a\n",
     "def f(user):\n return " + "-" * 1_500 + "a\n",
 )
+# (nombre, código, si el archivo entero tiene algo que puntuar).
+WHOLE_FILES = [
+    ("__init__.py", "from .orders import *\nfrom .users import (\n    find,\n)\n__all__ = ['find']\n", False),
+    ("index.ts", "export * from './orders';\nexport {\n  find,\n} from './users';\n", False),
+    ("nota.js", "// pendiente\n/* de escribir */\n", False),
+    ("list.blade.php", "<li>{{ $order->id }}</li>\n", False),
+    ("run.py", "import os; os.system(command)\n", True),
+    ("px.ts", "export default function px(value) { return `${value}px`; }\n", True),
+    ("load.js", "module.exports = require(name);\n", True),
+]
 PAIRS = ROOT / "tests/fixtures/missing_checks"
 # Lo que falta está fuera de la función (middleware, decorador) o exige seguir el flujo de datos.
 UNDETECTED = {
@@ -349,30 +360,52 @@ class AnalyzeCodeTests(unittest.TestCase):
         findings = analyze_code(self.bundle, code, Path("cors.js"), {"api2023"})
         self.assertTrue(all(not item["owasp"] for item in findings))
 
-    def test_file_level_findings_follow_the_bundle_threshold_and_stay_low(self):
-        data = load_dataset(ROOT / "data/vulnerabilities.csv")
-        code = next(
-            code
-            for code in data.loc[
-                (data["label"] == "vulnerable") & (data["language"] == "Python"), "code"
-            ]
-            if analyze_code({**self.bundle, "file_threshold": 0.0}, code, Path("a.py"))
-            and not analyze_code({**self.bundle, "file_threshold": 1.01}, code, Path("a.py"))
-        )
-        findings = analyze_code({**self.bundle, "file_threshold": 0.0}, code, Path("a.py"))
-        self.assertEqual([(item["line"], item["severity"]) for item in findings], [(None, "low")])
-        # Un archivo de configuración no se puntúa completo.
-        self.assertEqual(
-            analyze_code({**self.bundle, "file_threshold": 0.0}, code, Path("a.yml")), []
-        )
+    def scan_with(self, score, code: str, name: str) -> list[dict]:
+        """Analiza con un modelo cuyo puntaje es la función `score` del texto."""
 
-    def test_shipped_model_brings_its_file_threshold(self):
-        assessment = json.loads((ROOT / "reports/assessment.json").read_text(encoding="utf-8"))
-        self.assertEqual(self.bundle["file_threshold"], assessment["file_threshold"])
-        selection = assessment["file_threshold_selection"]
-        self.assertLessEqual(
-            selection["false_positive_rate"], selection["max_false_positive_rate"]
-        )
+        class ScriptedModel:
+            named_steps = {"classifier": SimpleNamespace(classes_=["safe", "vulnerable"])}
+
+            def predict_proba(self, texts):
+                return np.array([[1 - score(text), score(text)] for text in texts])
+
+        bundle = {
+            **self.bundle, "binary_model": ScriptedModel(),
+            "warning_threshold": 0.5, "blocking_threshold": 0.7,
+            "owasp_threshold": 0.0, "api_threshold": 0.0,
+        }
+        return analyze_code(bundle, code, Path(name))
+
+    def scan_with_scores(self, code: str, name: str, *, file: float, line: float) -> list[dict]:
+        """El modelo da un puntaje fijo al archivo completo y otro a cualquier ventana."""
+        return self.scan_with(lambda text: file if text == code else line, code, name)
+
+    def test_model_warns_from_one_threshold_and_blocks_from_the_other(self):
+        code = "\n".join(f"total_{number} = {number}" for number in range(12))
+        for score, expected in ((0.4, []), (0.6, ["low"]), (0.8, ["high"])):
+            with self.subTest(score=score):
+                findings = self.scan_with_scores(code, "a.py", file=score, line=0.0)
+                self.assertEqual([item["severity"] for item in findings], expected)
+
+    def test_whole_file_findings_point_at_the_line_that_weighs_the_most(self):
+        code = "\n".join([*(f"total_{number} = {number}" for number in range(20)), "launch(command)", "end()"])
+        [finding] = self.scan_with(lambda text: 0.8 if "launch" in text else 0.1, code, "a.py")
+        self.assertEqual((finding["line"], finding["severity"]), (21, "high"))
+
+    def test_only_code_with_logic_is_scored_whole(self):
+        for name, code, scored in WHOLE_FILES:
+            with self.subTest(name=name):
+                self.assertEqual(bool(self.scan_with_scores(code, name, file=0.8, line=0.0)), scored)
+        self.assertEqual(self.scan_with_scores("total = 1\n", "a.yml", file=0.8, line=0.0), [])
+
+    def test_whole_file_can_block_when_its_lines_only_warn(self):
+        code = "\n".join(["value = 1"] * 10 + ["data = hashlib.md5(text)"] + ["value = 2"] * 10)
+        severities = [
+            item["severity"] for item in self.scan_with_scores(code, "a.py", file=0.8, line=0.6)
+        ]
+        self.assertEqual(sorted(severities), ["high", "low"])
+        only_warnings = self.scan_with_scores(code, "a.py", file=0.6, line=0.6)
+        self.assertEqual([(item["line"], item["severity"]) for item in only_warnings], [(11, "low")])
 
 
 class ReportTests(unittest.TestCase):
@@ -392,16 +425,6 @@ class ReportTests(unittest.TestCase):
 class TrainingTests(unittest.TestCase):
     def test_calibration_shuffles_because_the_corpus_is_sorted_by_source(self):
         self.assertTrue(train.CALIBRATION_FOLDS.shuffle)
-
-    def test_file_threshold_is_the_lowest_within_the_false_positive_limit(self):
-        labels = ["safe"] * 20 + ["vulnerable"] * 2
-        # Uno de 20 seguros (5 %) queda por encima de 0,60; dos (10 %) por encima de 0,55.
-        chosen = train.select_file_threshold(
-            labels, np.array([0.9, 0.595] + [0.1] * 18 + [0.7, 0.2])
-        )
-        self.assertEqual(chosen["threshold"], 0.6)
-        self.assertEqual(chosen["false_positive_rate"], 0.05)
-        self.assertEqual(chosen["recall_vulnerable"], 0.5)
 
 
 class SafeProjectTests(unittest.TestCase):

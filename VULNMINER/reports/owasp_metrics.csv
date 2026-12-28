@@ -1,21 +1,21 @@
 standard,category,name,status,train_public_support,test_public_support,precision,recall,f1
-OWASP Top 10:2025,A01:2025,Broken Access Control,evaluada,713,113,0.8017,0.8584,0.8291
-OWASP Top 10:2025,A02:2025,Security Misconfiguration,evaluada,232,36,0.8235,0.7778,0.8
+OWASP Top 10:2025,A01:2025,Broken Access Control,evaluada,713,113,0.8393,0.8319,0.8356
+OWASP Top 10:2025,A02:2025,Security Misconfiguration,evaluada,232,36,0.9032,0.7778,0.8358
 OWASP Top 10:2025,A03:2025,Software Supply Chain Failures,no evaluada,30,0,,,
-OWASP Top 10:2025,A04:2025,Cryptographic Failures,evaluada,1078,172,0.9326,0.9651,0.9486
-OWASP Top 10:2025,A05:2025,Injection,evaluada,1979,350,0.9359,0.96,0.9478
+OWASP Top 10:2025,A04:2025,Cryptographic Failures,evaluada,1078,172,0.9244,0.9244,0.9244
+OWASP Top 10:2025,A05:2025,Injection,evaluada,1979,350,0.9456,0.9429,0.9442
 OWASP Top 10:2025,A06:2025,Insecure Design,no evaluada,0,0,,,
-OWASP Top 10:2025,A07:2025,Authentication Failures,evaluada,265,41,0.7736,1.0,0.8723
-OWASP Top 10:2025,A08:2025,Software or Data Integrity Failures,evaluada,210,33,0.8214,0.697,0.7541
+OWASP Top 10:2025,A07:2025,Authentication Failures,evaluada,265,41,0.7692,0.9756,0.8602
+OWASP Top 10:2025,A08:2025,Software or Data Integrity Failures,evaluada,210,33,0.7429,0.7879,0.7647
 OWASP Top 10:2025,A09:2025,Security Logging and Alerting Failures,no evaluada,12,3,,,
 OWASP Top 10:2025,A10:2025,Mishandling of Exceptional Conditions,no evaluada,10,0,,,
 OWASP API Security Top 10:2023,API1:2023,Broken Object Level Authorization,no evaluada,10,0,,,
-OWASP API Security Top 10:2023,API2:2023,Broken Authentication,evaluada,271,42,0.8077,1.0,0.8936
+OWASP API Security Top 10:2023,API2:2023,Broken Authentication,evaluada,271,42,0.7778,1.0,0.875
 OWASP API Security Top 10:2023,API3:2023,Broken Object Property Level Authorization,no evaluada,75,12,,,
 OWASP API Security Top 10:2023,API4:2023,Unrestricted Resource Consumption,no evaluada,41,0,,,
 OWASP API Security Top 10:2023,API5:2023,Broken Function Level Authorization,no evaluada,8,0,,,
 OWASP API Security Top 10:2023,API6:2023,Unrestricted Access to Sensitive Business Flows,no evaluada,0,0,,,
-OWASP API Security Top 10:2023,API7:2023,Server Side Request Forgery,evaluada,172,18,0.6923,0.5,0.5806
-OWASP API Security Top 10:2023,API8:2023,Security Misconfiguration,evaluada,245,43,0.9024,0.8605,0.881
+OWASP API Security Top 10:2023,API7:2023,Server Side Request Forgery,evaluada,172,18,0.8235,0.7778,0.8
+OWASP API Security Top 10:2023,API8:2023,Security Misconfiguration,evaluada,245,43,1.0,0.7907,0.8831
 OWASP API Security Top 10:2023,API9:2023,Improper Inventory Management,no evaluada,0,0,,,
-OWASP API Security Top 10:2023,API10:2023,Unsafe Consumption of APIs,evaluada,65,8,0.5385,0.875,0.6667
+OWASP API Security Top 10:2023,API10:2023,Unsafe Consumption of APIs,evaluada,65,8,0.4167,0.625,0.5

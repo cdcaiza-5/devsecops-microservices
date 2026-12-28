@@ -1,20 +1,25 @@
-"""Código de proyectos reales: lectura sin comentarios e importación."""
+"""Código de proyectos reales: importación, limpieza, métricas y umbrales."""
 from pathlib import Path
+import hashlib
 import json
 import subprocess
 import sys
 import tempfile
 import unittest
 
+import joblib
+import numpy as np
 import pandas as pd
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path[:0] = [str(ROOT / "src"), str(ROOT / "scripts")]
 
 import add_real_code
+import train
 from add_real_code import Fix, assign_splits, fix_units, split_units
 from add_safe_projects import project_rows
-from vulnminer.dataset import load_dataset, load_real_code
+from real_code_metrics import fix_pairs, pair_accuracy
+from vulnminer.dataset import load_dataset, load_real_code, remove_label_clues
 from vulnminer.features import make_vectorizer, strip_comments
 from vulnminer.splitting import SAFE_PROJECTS_PROVENANCE
 
@@ -85,6 +90,20 @@ class StripCommentsTests(unittest.TestCase):
         commented = "def find(name):  # vulnerable: inyección\n    return query(name)\n"
         difference = vectorizer.transform([code]) - vectorizer.transform([commented])
         self.assertAlmostEqual(abs(difference).max(), 0.0)
+
+
+class LabelClueTests(unittest.TestCase):
+    def test_names_and_texts_that_reveal_the_label_are_neutral(self):
+        self.assertEqual(
+            remove_label_clues("def bad_sink(x):\n    return bad_sink(x)"),
+            "def item1(x):\n    return item1(x)",
+        )
+        self.assertEqual(remove_label_clues('value = "safe"'), 'value = "text"')
+        self.assertEqual(remove_label_clues("BenchmarkTest00042.run()"), "helper.run()")
+
+    def test_ordinary_code_stays_the_same(self):
+        for code in ("password = read()\ntokens = 1", "const link = isSafe(url);"):
+            self.assertEqual(remove_label_clues(code), code)
 
 
 class RealCodeImportTests(unittest.TestCase):
@@ -186,6 +205,53 @@ class SafeProjectImportTests(unittest.TestCase):
         sources = data.loc[data["provenance"] == SAFE_PROJECTS_PROVENANCE, "source_id"]
         listed = pd.read_csv(ROOT / "data/safe_projects.csv")["project"]
         self.assertEqual(set(sources.str.split(":").str[0]), set(listed))
+
+
+class RealCodeMetricTests(unittest.TestCase):
+    def test_code_size_alone_is_worth_half(self):
+        rows = pd.DataFrame(
+            [
+                {"pair_id": pair, "label": label, "project": "p", "code": "x" * size}
+                for pair, before, after in (("a", 5, 9), ("b", 5, 8), ("c", 5, 7), ("d", 6, 2))
+                for label, size in (("vulnerable", before), ("safe", after))
+            ]
+        )
+        shorter_is_worse = -rows["code"].str.len().to_numpy()
+        self.assertEqual(pair_accuracy(fix_pairs(rows, shorter_is_worse)), 0.5)
+        perfect = (rows["label"] == "vulnerable").to_numpy(float)
+        self.assertEqual(pair_accuracy(fix_pairs(rows, perfect)), 1.0)
+
+
+class ThresholdTests(unittest.TestCase):
+    def test_thresholds_leave_the_admitted_share_of_ordinary_code_above(self):
+        scores = np.linspace(0, 1, 1001)
+        chosen = train.thresholds_for(scores)
+        for name, rate in train.MAX_FALSE_ALARM_RATE.items():
+            self.assertAlmostEqual((scores > chosen[name]["threshold"]).mean(), rate, places=2)
+
+    def test_real_and_false_alerts_weigh_the_same(self):
+        curated = pd.DataFrame({"provenance": ["Semgrep Community Rules"], "label": ["safe"], "code": ["a"]})
+        real = pd.DataFrame(
+            {
+                "provenance": [add_real_code.OWN_ALERTS] * 4,
+                "label": ["vulnerable", "safe", "safe", "safe"],
+                "code": ["b", "c", "d", "e"],
+            }
+        )
+        weights = train.learning_rows(curated, real).groupby(["provenance", "label"])["weight"].sum()
+        self.assertEqual(weights["Semgrep Community Rules", "safe"], 1.0)
+        self.assertEqual(
+            weights[add_real_code.OWN_ALERTS, "vulnerable"], weights[add_real_code.OWN_ALERTS, "safe"]
+        )
+
+    def test_shipped_model_matches_its_report_and_data(self):
+        bundle = joblib.load(ROOT / "models/vulnminer.joblib")
+        assessment = json.loads((ROOT / "reports/assessment.json").read_text(encoding="utf-8"))
+        for key in ("warning_threshold", "blocking_threshold"):
+            self.assertEqual(bundle[key], assessment[key])
+        self.assertLess(bundle["warning_threshold"], bundle["blocking_threshold"])
+        data = (ROOT / "data/real_code.csv").read_bytes()
+        self.assertEqual(bundle["real_code_sha256"], hashlib.sha256(data).hexdigest())
 
 
 if __name__ == "__main__":
