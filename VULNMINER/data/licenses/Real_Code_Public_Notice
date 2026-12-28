@@ -1,0 +1,18 @@
+data/real_code.csv contains excerpts of up to seven lines from public
+repositories, taken before and after a published security fix. Comments were
+removed, and e-mail addresses and key-like strings were masked. Each excerpt
+keeps the license of its project; the `source_id` column gives the repository,
+the commit and the file.
+
+The excerpts were selected with these public collections:
+
+- CVEfixes 1.0.8 (G. Bhandari, A. Naseer, L. Moonen), CC BY 4.0
+  https://github.com/secureIT-project/CVEfixes
+  Parquet edition: https://huggingface.co/datasets/hitoshura25/cvefixes
+- JsVul (T. Viszkok, P. Hegedus), CC BY 4.0
+  https://zenodo.org/records/18195839
+- GitHub Advisory Database, CC BY 4.0
+  https://github.com/github/advisory-database
+- Real static-analysis alerts from GitHub advisory fix commits (M. Terro),
+  CC BY 4.0
+  https://huggingface.co/datasets/moayadterro/ghsa-semgrep-alerts-2023-2025

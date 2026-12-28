@@ -1,0 +1,198 @@
+{
+  "model_sha256": "00bc363fc0ca946510e94f73483a28778d89e8c5ad4ecabb6a9a4ab7edb888d6",
+  "policy": "severity >= medium",
+  "test_partition": {
+    "vulnerable": 824,
+    "safe": 710,
+    "reported_recall": 0.7379,
+    "reported_false_positive_rate": 0.2324,
+    "blocking_recall": 0.4794,
+    "blocking_false_positive_rate": 0.1254,
+    "by_language": {
+      "C": {
+        "vulnerable": 60,
+        "safe": 113,
+        "reported_recall": 0.9,
+        "reported_false_positive_rate": 0.0442,
+        "blocking_recall": 0.0333,
+        "blocking_false_positive_rate": 0.0
+      },
+      "C++": {
+        "vulnerable": 28,
+        "safe": 26,
+        "reported_recall": 0.8929,
+        "reported_false_positive_rate": 0.0,
+        "blocking_recall": 0.0714,
+        "blocking_false_positive_rate": 0.0
+      },
+      "Configuration": {
+        "vulnerable": 18,
+        "safe": 12,
+        "reported_recall": 0.1111,
+        "reported_false_positive_rate": 0.0833,
+        "blocking_recall": 0.0556,
+        "blocking_false_positive_rate": 0.0
+      },
+      "Go": {
+        "vulnerable": 54,
+        "safe": 16,
+        "reported_recall": 0.7778,
+        "reported_false_positive_rate": 0.6875,
+        "blocking_recall": 0.6111,
+        "blocking_false_positive_rate": 0.5
+      },
+      "Java": {
+        "vulnerable": 257,
+        "safe": 240,
+        "reported_recall": 0.8599,
+        "reported_false_positive_rate": 0.2375,
+        "blocking_recall": 0.7471,
+        "blocking_false_positive_rate": 0.2042
+      },
+      "JavaScript": {
+        "vulnerable": 63,
+        "safe": 42,
+        "reported_recall": 0.6667,
+        "reported_false_positive_rate": 0.4048,
+        "blocking_recall": 0.4286,
+        "blocking_false_positive_rate": 0.1429
+      },
+      "PHP": {
+        "vulnerable": 22,
+        "safe": 14,
+        "reported_recall": 0.7727,
+        "reported_false_positive_rate": 0.4286,
+        "blocking_recall": 0.6818,
+        "blocking_false_positive_rate": 0.3571
+      },
+      "Python": {
+        "vulnerable": 219,
+        "safe": 187,
+        "reported_recall": 0.7443,
+        "reported_false_positive_rate": 0.2781,
+        "blocking_recall": 0.4475,
+        "blocking_false_positive_rate": 0.0695
+      },
+      "Ruby": {
+        "vulnerable": 42,
+        "safe": 44,
+        "reported_recall": 0.5714,
+        "reported_false_positive_rate": 0.25,
+        "blocking_recall": 0.2619,
+        "blocking_false_positive_rate": 0.1364
+      },
+      "Terraform": {
+        "vulnerable": 38,
+        "safe": 3,
+        "reported_recall": 0.0,
+        "reported_false_positive_rate": 0.0,
+        "blocking_recall": 0.0,
+        "blocking_false_positive_rate": 0.0
+      }
+    }
+  },
+  "real_fixes": {
+    "vulnerable": 2178,
+    "safe": 2178,
+    "reported_recall": 0.3402,
+    "reported_false_positive_rate": 0.2218,
+    "blocking_recall": 0.1006,
+    "blocking_false_positive_rate": 0.0505
+  },
+  "projects": {
+    "SecureShop (este repositorio)": {
+      "files": 210,
+      "reported": 1,
+      "blocking": 0
+    },
+    "Spring PetClinic Microservices": {
+      "files": 175,
+      "reported": 1,
+      "blocking": 0
+    },
+    "RealWorld (seis frameworks)": {
+      "files": 490,
+      "reported": 12,
+      "blocking": 4
+    },
+    "nestjs-boilerplate": {
+      "files": 228,
+      "reported": 4,
+      "blocking": 1
+    },
+    "node-express-boilerplate": {
+      "files": 62,
+      "reported": 4,
+      "blocking": 0
+    },
+    "BookStack": {
+      "files": 1288,
+      "reported": 25,
+      "blocking": 7
+    },
+    "Halo": {
+      "files": 1982,
+      "reported": 22,
+      "blocking": 4
+    },
+    "Immich": {
+      "files": 873,
+      "reported": 28,
+      "blocking": 10
+    },
+    "Mealie": {
+      "files": 711,
+      "reported": 20,
+      "blocking": 8
+    },
+    "Apollo": {
+      "files": 675,
+      "reported": 6,
+      "blocking": 4
+    },
+    "Firefly III": {
+      "files": 1939,
+      "reported": 21,
+      "blocking": 9
+    },
+    "Ghostfolio": {
+      "files": 1004,
+      "reported": 9,
+      "blocking": 1
+    },
+    "Paperless-ngx": {
+      "files": 529,
+      "reported": 24,
+      "blocking": 5
+    }
+  },
+  "labeled_sets": {
+    "Ing. Cudco, PR #37": {
+      "samples": 1000,
+      "reported": 859,
+      "blocking": 655,
+      "reported_by_category": {
+        "API7:2023": 42,
+        "A05:2025": 50,
+        "API4:2023": 39,
+        "A09:2025": 40,
+        "API6:2023": 36,
+        "A02:2025": 45,
+        "A10:2025": 41,
+        "A01:2025": 50,
+        "API10:2023": 34,
+        "API1:2023": 50,
+        "API9:2023": 41,
+        "A03:2025": 40,
+        "A08:2025": 45,
+        "API5:2023": 48,
+        "A07:2025": 46,
+        "API3:2023": 46,
+        "A06:2025": 32,
+        "A04:2025": 46,
+        "API2:2023": 44,
+        "API8:2023": 44
+      }
+    }
+  }
+}

@@ -46,6 +46,16 @@ def _examples(errors: pd.DataFrame, error_type: str) -> list[dict[str, object]]:
     return examples
 
 
+def _provenance_gap(by_provenance: dict[str, dict]) -> str:
+    supported = {name: entry for name, entry in by_provenance.items() if entry["support"] >= 30}
+    ordered = sorted(supported, key=lambda name: supported[name]["f1_macro"])
+    worst, best = ordered[0], ordered[-1]
+    return (
+        f"El F1 macro va de {supported[worst]['f1_macro']:.2f} en {worst} a "
+        f"{supported[best]['f1_macro']:.2f} en {best}."
+    )
+
+
 def analyze(
     assessment_path: Path = ROOT / "reports/assessment.json",
     errors_path: Path = ROOT / "reports/classification_errors.csv",
@@ -144,9 +154,8 @@ def analyze(
         "interpretation": (
             "Los falsos negativos concentran el riesgo operativo (vulnerabilidades no "
             "reportadas); los falsos positivos afectan la confianza y deben revisarse. "
-            "La brecha entre OWASP Benchmark y Semgrep (0.98 vs 0.75 F1 macro en la "
-            "ejecución de referencia) muestra que el rendimiento depende de la familia "
-            "de datos; por eso se exige la validación externa."
+            f"{_provenance_gap(by_provenance)} El rendimiento depende de la familia de datos; "
+            "por eso se mide también sobre código real y proyectos externos."
         ),
     }
 

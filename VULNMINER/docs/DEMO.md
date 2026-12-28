@@ -27,15 +27,17 @@ PYTHONPATH=../../src ../../.venv/bin/python -m vulnminer scan . \
 La demostración debe evidenciar al menos **5 categorías de OWASP Top 10:2025** y
 **4 de OWASP API Security 2023**. El fixture está diseñado para producir:
 
-| Archivo | Evidencia | OWASP 2025 | API 2023 |
-|---|---|---|---|
-| `api-gateway/src/proxy.js:3` | `fetch(req.query.target)` | A01 | API7 |
-| `product-service/Dockerfile:2` | `USER root` | A02 | API8 |
-| `order-service/app/main.py:8` | `requests.get(..., verify=False)` | A04 | API10 |
-| `product-service/src/main/java/com/example/LegacyDao.java:10` | concatenación SQL | A05 | — |
-| `auth-service/src/auth.js:5` | secreto JWT embebido | A07 | API2 |
-| `user-service/app.py:18` | `pickle.loads` | A08 | — |
-| `user-service/app.py:5` | `DEBUG = True` | A02 | API8 |
+| Archivo | Evidencia | OWASP 2025 | API 2023 | Bloquea |
+|---|---|---|---|---|
+| `api-gateway/src/proxy.js:3` | `fetch(req.query.target)` | A01 | API7 | sí |
+| `product-service/Dockerfile:2` | `USER root` | — | API8 | sí |
+| `order-service/app/main.py:8` | `requests.get(..., verify=False)` | A04 | API10 | sí |
+| `product-service/src/main/java/com/example/LegacyDao.java:10` | concatenación SQL | A05 | — | sí |
+| `auth-service/src/auth.js:5` | secreto JWT embebido | A07 | API2 | no |
+| `user-service/app.py:18` | `pickle.loads` | A08 | — | sí |
+| `user-service/app.py:5` | `DEBUG = True` | A02 | — | sí |
+
+El secreto JWT queda como aviso: su puntaje (0,67) no llega al umbral de bloqueo (0,79).
 
 Además, `api-gateway/src/proxy.js:9` (asignación masiva) queda como hallazgo
 `unclassified_review_required`: el modelo no tiene evidencia suficiente para

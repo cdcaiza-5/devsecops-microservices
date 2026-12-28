@@ -1,0 +1,74 @@
+{
+  "records": 33007,
+  "fix_pairs": 10241,
+  "projects": 3588,
+  "projects_by_split": {
+    "test": 958,
+    "train": 2163,
+    "val": 467
+  },
+  "by_split": {
+    "test": {
+      "Alertas Semgrep etiquetadas": {
+        "safe": 3425,
+        "vulnerable": 250
+      },
+      "Alertas propias": {
+        "safe": 207,
+        "vulnerable": 68
+      },
+      "CVEfixes 1.0.8": {
+        "vulnerable": 2178,
+        "safe": 2178
+      }
+    },
+    "train": {
+      "Alertas Semgrep etiquetadas": {
+        "safe": 5149,
+        "vulnerable": 440
+      },
+      "Alertas propias": {
+        "safe": 409,
+        "vulnerable": 172
+      },
+      "CVEfixes 1.0.8": {
+        "vulnerable": 3749,
+        "safe": 3749
+      },
+      "GitHub Advisory Database": {
+        "vulnerable": 2195,
+        "safe": 2195
+      },
+      "JsVul": {
+        "safe": 1107,
+        "vulnerable": 1107
+      }
+    },
+    "val": {
+      "Alertas Semgrep etiquetadas": {
+        "safe": 2171,
+        "vulnerable": 127
+      },
+      "Alertas propias": {
+        "safe": 68,
+        "vulnerable": 39
+      },
+      "CVEfixes 1.0.8": {
+        "safe": 1012,
+        "vulnerable": 1012
+      }
+    }
+  },
+  "by_language": {
+    "PHP": 7839,
+    "JavaScript": 7442,
+    "Python": 6014,
+    "TypeScript": 4335,
+    "Java": 3642,
+    "Go": 2292,
+    "Ruby": 1134,
+    "C#": 190,
+    "Kotlin": 64,
+    "Scala": 55
+  }
+}

@@ -74,12 +74,12 @@ class DatasetTests(unittest.TestCase):
         self.assertEqual(summary["total"], len(data))
         self.assertEqual(summary["codes_in_multiple_splits"], 0)
         self.assertEqual(set(manifest["split"]), {"train", "val", "test"})
-        self.assertGreater(summary["proportions"]["train"], 0.65)
-        self.assertLess(summary["proportions"]["train"], 0.75)
-        self.assertGreater(summary["proportions"]["val"], 0.10)
-        self.assertLess(summary["proportions"]["val"], 0.20)
-        self.assertGreater(summary["proportions"]["test"], 0.10)
-        self.assertLess(summary["proportions"]["test"], 0.20)
+        # Las filas que solo entrenan no cuentan para el reparto 70/15/15.
+        divided = summary["total"] - summary["train_only_records"]
+        expected = {"train": 0.70, "val": 0.15, "test": 0.15}
+        for split, share in expected.items():
+            extra = summary["train_only_records"] if split == "train" else 0
+            self.assertAlmostEqual((summary["counts"][split] - extra) / divided, share, delta=0.05)
 
     def test_split_manifest_keeps_synthetic_and_teacher_rows_in_train(self):
         data = load_dataset(ROOT / "data/vulnerabilities.csv")

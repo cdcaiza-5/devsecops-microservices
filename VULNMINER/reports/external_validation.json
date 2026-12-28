@@ -1,42 +1,23 @@
 {
   "project": "spring-petclinic",
-  "path": "/home/eluce/Projects/uni/SoftwareSeguro/Proyecto1/Laboratorio1DesarrolloSeguro/VULNMINER/.scratch-src/spring",
+  "path": "petclinic-microservices",
   "commit": "388d37d5d3cce226533390f700ccbfde332b4abe",
-  "model_sha256": "499d2629ab6f8fcb1be43a4710d98c01226939c72a54c61684ce5abf92e20c7e",
-  "model_generated_at": "2026-11-30T22:30:34.908180+00:00",
-  "model_dataset_sha256": "e610c6e12de775eaeecb0697c42b3a664e519e48107e12d5e5f37937bd5e13b2",
-  "command": "vulnminer scan spring --standards owasp2025,api2023 --format json,html --output ./reportes",
+  "model_sha256": "00bc363fc0ca946510e94f73483a28778d89e8c5ad4ecabb6a9a4ab7edb888d6",
+  "model_generated_at": "2026-12-28T01:13:06.239190+00:00",
+  "model_dataset_sha256": "874db91d66aaea7f8b5e9bd31eaab1ff2cead9e51c5372a5ce5e0cdfab73b5aa",
+  "command": "vulnminer scan petclinic-microservices --standards owasp2025,api2023 --format json,html --output ./reportes",
   "files_analyzed": 175,
-  "findings": 3,
+  "findings": 1,
   "microservices": 10,
   "categories_demonstrated": {
-    "owasp_top10_2025": {
-      "A01:2025": 1
-    },
-    "owasp_api_2023": {
-      "API7:2023": 1
-    }
+    "owasp_top10_2025": {},
+    "owasp_api_2023": {}
   },
   "true_positives": 0,
-  "false_positives": 3,
+  "false_positives": 1,
   "uncertain": 0,
   "notes": "Revisión manual registrada en el CSV de revisión.",
   "details": [
-    {
-      "id": "AB86C042147F",
-      "microservice": "(raíz)",
-      "file": "charts/petclinic/templates/grafana-deployment.yaml",
-      "line": 20,
-      "problem": "Referencia de dependencia o artefacto observada",
-      "cwe": "CWE-829",
-      "owasp": [],
-      "api": [],
-      "confidence": 0.5672,
-      "severity": "low",
-      "status": "unclassified_review_required",
-      "verdict": "fp",
-      "review_notes": "Sin evidencia de destino controlado; configuración/plantilla no explotable en el contexto"
-    },
     {
       "id": "1C040778920D",
       "microservice": "(raíz)",
@@ -46,28 +27,9 @@
       "cwe": "CWE-829",
       "owasp": [],
       "api": [],
-      "confidence": 0.9124,
+      "confidence": 0.9207,
       "severity": "low",
       "status": "unclassified_review_required",
-      "verdict": "fp",
-      "review_notes": "Sin evidencia de destino controlado; configuración/plantilla no explotable en el contexto"
-    },
-    {
-      "id": "2115EC36C516",
-      "microservice": "spring-petclinic-api-gateway",
-      "file": "spring-petclinic-api-gateway/src/main/resources/static/scripts/api/client.js",
-      "line": 69,
-      "problem": "Posible falsificación de solicitudes del lado del servidor (SSRF). Posible control de acceso insuficiente sobre un recurso o una función.",
-      "cwe": "CWE-918",
-      "owasp": [
-        "A01:2025"
-      ],
-      "api": [
-        "API7:2023"
-      ],
-      "confidence": 0.6899,
-      "severity": "high",
-      "status": "requires_manual_review",
       "verdict": "fp",
       "review_notes": "Sin evidencia de destino controlado; configuración/plantilla no explotable en el contexto"
     }

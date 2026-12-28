@@ -1,6 +1,14 @@
 framework,language,split,label,records
+,C#,train,safe,194
+,Go,train,safe,200
+,Java,train,safe,427
+,JavaScript,train,safe,112
 ,JavaScript,train,vulnerable,5
+,PHP,train,safe,229
+,Python,train,safe,712
 ,Python,train,vulnerable,5
+,Ruby,train,safe,190
+,TypeScript,train,safe,1122
 Angular,TypeScript,train,safe,3
 Angular,TypeScript,train,vulnerable,5
 Bash,Bash,train,safe,8

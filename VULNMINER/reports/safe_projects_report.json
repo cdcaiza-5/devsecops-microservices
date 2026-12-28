@@ -1,0 +1,121 @@
+{
+  "projects": [
+    {
+      "project": "nestjs/nest",
+      "commit": "ae947f4d266fce1cc198a70fb145b73a69748d55",
+      "records": 200
+    },
+    {
+      "project": "fastapi/full-stack-fastapi-template",
+      "commit": "7578e890e346fad139e34ce8900fd6b72ef7ccb1",
+      "records": 111
+    },
+    {
+      "project": "fastapi/fastapi",
+      "commit": "0ec2409769f0e71e6e25d930ef9bd58bce56dd5c",
+      "records": 200
+    },
+    {
+      "project": "spring-projects/spring-data-examples",
+      "commit": "7747029e6157cb780862826b6ae87c88d7a4df3c",
+      "records": 179
+    },
+    {
+      "project": "expressjs/express",
+      "commit": "43fca52d28a422c8be48fd489cbd4f2d6152bab6",
+      "records": 56
+    },
+    {
+      "project": "symfony/demo",
+      "commit": "2057831c670e25acfd093d3bf07ed4646f0f37fd",
+      "records": 80
+    },
+    {
+      "project": "jhipster/jhipster-sample-app",
+      "commit": "cd6f935f6733d51b7051d1f50d418263ebc0dcd2",
+      "records": 200
+    },
+    {
+      "project": "rubygems/rubygems.org",
+      "commit": "44ea8e9a44e72d98790e63ab2b453308bd3317cd",
+      "records": 200
+    },
+    {
+      "project": "healthchecks/healthchecks",
+      "commit": "64b55edec09d8703ae534108733a2879dc47ef1d",
+      "records": 200
+    },
+    {
+      "project": "macrozheng/mall",
+      "commit": "dcaa93b3150352e5044708d7211b5bed0af4509f",
+      "records": 187
+    },
+    {
+      "project": "go-admin-team/go-admin",
+      "commit": "b68a5dcc56b51f073227d0ed09a1e171d12fa815",
+      "records": 200
+    },
+    {
+      "project": "hoppscotch/hoppscotch",
+      "commit": "f690151d3f262c97305f87ddf141c6c39699b21e",
+      "records": 200
+    },
+    {
+      "project": "django-oscar/django-oscar",
+      "commit": "b2231ba8e6a8c3161515ccf4ec9e59ffc0439da5",
+      "records": 200
+    },
+    {
+      "project": "verdaccio/verdaccio",
+      "commit": "0e9cdeac9039f7c4596eaabe84cbb6a4bd4834c0",
+      "records": 200
+    },
+    {
+      "project": "koel/koel",
+      "commit": "a6543064ac9a0595f7740706ad35d85e06155e98",
+      "records": 200
+    },
+    {
+      "project": "dotnet/eShop",
+      "commit": "f75cb1d7f56b6a65dbe0eb578a3e8317a542d6bd",
+      "records": 200
+    },
+    {
+      "project": "keystonejs/keystone",
+      "commit": "72a585a2590c966450f2f3e74cbdbf4d013d8afd",
+      "records": 200
+    },
+    {
+      "project": "polarsource/polar",
+      "commit": "343e5fdb32e40db28535a4468d2008e50b1608bb",
+      "records": 200
+    }
+  ],
+  "added_records": 3186,
+  "added_by_language": {
+    "TypeScript": 1122,
+    "Python": 712,
+    "Java": 427,
+    "PHP": 229,
+    "Go": 200,
+    "C#": 194,
+    "Ruby": 190,
+    "JavaScript": 112
+  },
+  "output_records": 14085,
+  "splits": {
+    "total": 14085,
+    "counts": {
+      "train": 10886,
+      "val": 1665,
+      "test": 1534
+    },
+    "proportions": {
+      "train": 0.7729,
+      "val": 0.1182,
+      "test": 0.1089
+    },
+    "codes_in_multiple_splits": 0,
+    "train_only_records": 3211
+  }
+}

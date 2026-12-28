@@ -4,8 +4,9 @@ cd "$(dirname "$0")/.."
 
 python scripts/explore.py
 python scripts/train.py
+python scripts/end_to_end.py
 python scripts/analyze_errors.py
-python scripts/ablation.py --train-no-signals
+python scripts/ablation.py --retrain
 python scripts/coverage_report.py
 python scripts/plots.py
 python scripts/build_report.py

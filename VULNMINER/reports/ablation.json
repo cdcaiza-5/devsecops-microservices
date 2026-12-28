@@ -3,25 +3,25 @@
   "test_vulnerable_records": 824,
   "binary": {
     "model": {
-      "accuracy": 0.8826597131681877,
-      "precision_macro": 0.8836516048054509,
-      "recall_macro": 0.8803517708190893,
-      "f1_macro": 0.8815572061707615,
-      "precision_vulnerable": 0.8752913752913752,
-      "recall_vulnerable": 0.9114077669902912,
-      "f1_vulnerable": 0.8929845422116528
+      "accuracy": 0.8272490221642764,
+      "precision_macro": 0.8268505079825834,
+      "recall_macro": 0.8252666484342951,
+      "f1_macro": 0.825900636892482,
+      "precision_vulnerable": 0.8307692307692308,
+      "recall_vulnerable": 0.8519417475728155,
+      "f1_vulnerable": 0.8412222887956861
     },
     "signal_baseline": {
-      "accuracy": 0.5084745762711864,
-      "precision_macro": 0.5697280534351146,
-      "recall_macro": 0.5349736770135376,
-      "f1_macro": 0.4536335122061824,
-      "precision_vulnerable": 0.65625,
-      "recall_vulnerable": 0.1783980582524272,
-      "f1_vulnerable": 0.28053435114503816
+      "accuracy": 0.5123859191655802,
+      "precision_macro": 0.5753234195785543,
+      "recall_macro": 0.5386144537125667,
+      "f1_macro": 0.45946119101771477,
+      "precision_vulnerable": 0.6652173913043479,
+      "recall_vulnerable": 0.18567961165048544,
+      "f1_vulnerable": 0.2903225806451613
     },
-    "delta_f1_macro": 0.4279,
-    "delta_recall_vulnerable": 0.733
+    "delta_f1_macro": 0.3664,
+    "delta_recall_vulnerable": 0.6663
   },
   "owasp": {
     "standard": "OWASP Top 10:2025",
@@ -33,58 +33,58 @@
       "A07:2025",
       "A08:2025"
     ],
-    "threshold": 0.45,
+    "threshold": 0.35,
     "model": {
-      "precision_micro": 0.8985695708712613,
-      "recall_micro": 0.9275167785234899,
-      "f1_micro": 0.9128137384412153,
-      "f1_macro_active": 0.8576512628429839,
-      "exact_match": 0.8810679611650486,
+      "precision_micro": 0.9014647137150466,
+      "recall_micro": 0.9087248322147651,
+      "f1_micro": 0.9050802139037433,
+      "f1_macro_active": 0.8608203334048632,
+      "exact_match": 0.8762135922330098,
       "per_category": {
         "A01:2025": {
-          "precision": 0.8114754098360656,
-          "recall": 0.8761061946902655,
-          "f1": 0.8425531914893617,
+          "precision": 0.8392857142857143,
+          "recall": 0.831858407079646,
+          "f1": 0.8355555555555556,
           "support": 113
         },
         "A02:2025": {
-          "precision": 0.7777777777777778,
+          "precision": 0.9032258064516129,
           "recall": 0.7777777777777778,
-          "f1": 0.7777777777777778,
+          "f1": 0.835820895522388,
           "support": 36
         },
         "A04:2025": {
-          "precision": 0.9375,
-          "recall": 0.9593023255813954,
-          "f1": 0.9482758620689655,
+          "precision": 0.9244186046511628,
+          "recall": 0.9244186046511628,
+          "f1": 0.9244186046511628,
           "support": 172
         },
         "A05:2025": {
-          "precision": 0.9490084985835694,
-          "recall": 0.9571428571428572,
-          "f1": 0.9530583214793741,
+          "precision": 0.9455587392550143,
+          "recall": 0.9428571428571428,
+          "f1": 0.944206008583691,
           "support": 350
         },
         "A07:2025": {
-          "precision": 0.7959183673469388,
-          "recall": 0.9512195121951219,
-          "f1": 0.8666666666666667,
+          "precision": 0.7692307692307693,
+          "recall": 0.975609756097561,
+          "f1": 0.8602150537634409,
           "support": 41
         },
         "A08:2025": {
-          "precision": 0.7575757575757576,
-          "recall": 0.7575757575757576,
-          "f1": 0.7575757575757576,
+          "precision": 0.7428571428571429,
+          "recall": 0.7878787878787878,
+          "f1": 0.7647058823529411,
           "support": 33
         }
       }
     },
     "signal_baseline": {
-      "precision_micro": 0.8481012658227848,
-      "recall_micro": 0.17986577181208055,
-      "f1_micro": 0.2967884828349945,
-      "f1_macro_active": 0.3127009078274081,
-      "exact_match": 0.24150485436893204,
+      "precision_micro": 0.8536585365853658,
+      "recall_micro": 0.18791946308724833,
+      "f1_micro": 0.30803080308030806,
+      "f1_macro_active": 0.3302842241226443,
+      "exact_match": 0.2487864077669903,
       "per_category": {
         "A01:2025": {
           "precision": 0.5,
@@ -111,9 +111,9 @@
           "support": 350
         },
         "A07:2025": {
-          "precision": 0.9230769230769231,
-          "recall": 0.5853658536585366,
-          "f1": 0.7164179104477612,
+          "precision": 0.9375,
+          "recall": 0.7317073170731707,
+          "f1": 0.821917808219178,
           "support": 41
         },
         "A08:2025": {
@@ -124,8 +124,8 @@
         }
       }
     },
-    "delta_f1_micro": 0.616,
-    "delta_f1_macro_active": 0.545
+    "delta_f1_micro": 0.597,
+    "delta_f1_macro_active": 0.5305
   },
   "api": {
     "standard": "OWASP API Security 2023",
@@ -135,46 +135,46 @@
       "API7:2023",
       "API8:2023"
     ],
-    "threshold": 0.45,
+    "threshold": 0.3,
     "model": {
-      "precision_micro": 0.8017241379310345,
-      "recall_micro": 0.8378378378378378,
-      "f1_micro": 0.8193832599118943,
-      "f1_macro_active": 0.7521108276021337,
-      "exact_match": 0.9526699029126213,
+      "precision_micro": 0.811965811965812,
+      "recall_micro": 0.8558558558558559,
+      "f1_micro": 0.8333333333333334,
+      "f1_macro_active": 0.7645292207792207,
+      "exact_match": 0.9587378640776699,
       "per_category": {
         "API10:2023": {
-          "precision": 0.5384615384615384,
-          "recall": 0.875,
-          "f1": 0.6666666666666666,
+          "precision": 0.4166666666666667,
+          "recall": 0.625,
+          "f1": 0.5,
           "support": 8
         },
         "API2:2023": {
-          "precision": 0.8,
-          "recall": 0.9523809523809523,
-          "f1": 0.8695652173913043,
+          "precision": 0.7777777777777778,
+          "recall": 1.0,
+          "f1": 0.875,
           "support": 42
         },
         "API7:2023": {
-          "precision": 0.6923076923076923,
-          "recall": 0.5,
-          "f1": 0.5806451612903226,
+          "precision": 0.8235294117647058,
+          "recall": 0.7777777777777778,
+          "f1": 0.8,
           "support": 18
         },
         "API8:2023": {
-          "precision": 0.925,
-          "recall": 0.8604651162790697,
-          "f1": 0.891566265060241,
+          "precision": 1.0,
+          "recall": 0.7906976744186046,
+          "f1": 0.8831168831168831,
           "support": 43
         }
       }
     },
     "signal_baseline": {
-      "precision_micro": 0.7878787878787878,
-      "recall_micro": 0.23423423423423423,
-      "f1_micro": 0.3611111111111111,
-      "f1_macro_active": 0.20932082978118785,
-      "exact_match": 0.8883495145631068,
+      "precision_micro": 0.8205128205128205,
+      "recall_micro": 0.2882882882882883,
+      "f1_micro": 0.4266666666666667,
+      "f1_macro_active": 0.23555294424859644,
+      "exact_match": 0.8956310679611651,
       "per_category": {
         "API10:2023": {
           "precision": 0.0,
@@ -183,9 +183,9 @@
           "support": 8
         },
         "API2:2023": {
-          "precision": 0.9230769230769231,
-          "recall": 0.5714285714285714,
-          "f1": 0.7058823529411765,
+          "precision": 0.9375,
+          "recall": 0.7142857142857143,
+          "f1": 0.8108108108108109,
           "support": 42
         },
         "API7:2023": {
@@ -202,17 +202,129 @@
         }
       }
     },
-    "delta_f1_micro": 0.4583,
-    "delta_f1_macro_active": 0.5428
+    "delta_f1_micro": 0.4067,
+    "delta_f1_macro_active": 0.529
   },
-  "binary_without_signal_features": {
-    "accuracy": 0.8389830508474576,
-    "precision_macro": 0.8384105631062636,
-    "recall_macro": 0.8374555585942842,
-    "f1_macro": 0.8378717918107066,
-    "precision_vulnerable": 0.8446833930704899,
-    "recall_vulnerable": 0.8580097087378641,
-    "f1_vulnerable": 0.8512944009632751,
-    "delta_f1_macro_vs_full_model": -0.0437
+  "ingredients": {
+    "full_model": {
+      "accuracy": 0.8272490221642764,
+      "precision_macro": 0.8268505079825834,
+      "recall_macro": 0.8252666484342951,
+      "f1_macro": 0.825900636892482,
+      "precision_vulnerable": 0.8307692307692308,
+      "recall_vulnerable": 0.8519417475728155,
+      "f1_vulnerable": 0.8412222887956861,
+      "real_code": {
+        "fix_pairs": {
+          "pairs": 2178,
+          "projects": 526,
+          "accuracy": 0.6321,
+          "ci95": [
+            0.6064,
+            0.6594
+          ]
+        },
+        "semgrep_alerts": {
+          "real": 250,
+          "false": 3425,
+          "projects": 518,
+          "auc": 0.6914,
+          "ci95": [
+            0.6105,
+            0.7705
+          ]
+        },
+        "own_alerts": {
+          "real": 68,
+          "false": 207,
+          "projects": 110,
+          "auc": 0.5898,
+          "ci95": [
+            0.4115,
+            0.7549
+          ]
+        }
+      }
+    },
+    "without_signal_features": {
+      "accuracy": 0.8109517601043025,
+      "precision_macro": 0.8121110895049725,
+      "recall_macro": 0.8072712976890468,
+      "f1_macro": 0.8086567693162638,
+      "precision_vulnerable": 0.8041002277904328,
+      "recall_vulnerable": 0.8567961165048543,
+      "f1_vulnerable": 0.8296122209165687,
+      "real_code": {
+        "fix_pairs": {
+          "pairs": 2178,
+          "projects": 526,
+          "accuracy": 0.6281,
+          "ci95": [
+            0.5996,
+            0.6539
+          ]
+        },
+        "semgrep_alerts": {
+          "real": 250,
+          "false": 3425,
+          "projects": 518,
+          "auc": 0.6943,
+          "ci95": [
+            0.615,
+            0.7709
+          ]
+        },
+        "own_alerts": {
+          "real": 68,
+          "false": 207,
+          "projects": 110,
+          "auc": 0.5855,
+          "ci95": [
+            0.4227,
+            0.739
+          ]
+        }
+      }
+    },
+    "without_real_code": {
+      "accuracy": 0.8389830508474576,
+      "precision_macro": 0.8434145227450396,
+      "recall_macro": 0.8341429645836183,
+      "f1_macro": 0.8363384188626907,
+      "precision_vulnerable": 0.8187845303867404,
+      "recall_vulnerable": 0.8992718446601942,
+      "f1_vulnerable": 0.8571428571428571,
+      "real_code": {
+        "fix_pairs": {
+          "pairs": 2178,
+          "projects": 526,
+          "accuracy": 0.5244,
+          "ci95": [
+            0.4964,
+            0.5547
+          ]
+        },
+        "semgrep_alerts": {
+          "real": 250,
+          "false": 3425,
+          "projects": 518,
+          "auc": 0.4371,
+          "ci95": [
+            0.3853,
+            0.4953
+          ]
+        },
+        "own_alerts": {
+          "real": 68,
+          "false": 207,
+          "projects": 110,
+          "auc": 0.4957,
+          "ci95": [
+            0.3774,
+            0.6247
+          ]
+        }
+      }
+    }
   }
 }

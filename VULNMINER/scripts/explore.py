@@ -18,6 +18,7 @@ import pandas as pd
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 from vulnminer.catalog import API_2023, OWASP_2025
+from vulnminer.splitting import is_train_only
 from vulnminer.features import pattern_features
 
 TOKEN_RE = re.compile(r"\w+")
@@ -260,7 +261,7 @@ def explore(
     reports.mkdir(parents=True, exist_ok=True)
     synthetic_mask = data["synthetic"].astype(str).str.lower().isin(["true", "1"])
     teacher_mask = data["provenance"] == "Dataset profesor (muestra deduplicada)"
-    public = data[~synthetic_mask & ~teacher_mask]
+    public = data[~is_train_only(data)]
     public_vulnerable = public[public["label"] == "vulnerable"]
 
     public_owasp = _counts(public_vulnerable["owasp_categories"])
@@ -328,6 +329,7 @@ def explore(
         "public_records": int(len(public)),
         "teacher_records": int(teacher_mask.sum()),
         "synthetic_records": int(synthetic_mask.sum()),
+        "train_only_records": int(is_train_only(data).sum()),
         "duplicates_exact": quality["duplicates_exact"],
         "duplicates_code": quality["duplicates_code"],
         "label_conflict_groups": quality["label_conflict_groups"],

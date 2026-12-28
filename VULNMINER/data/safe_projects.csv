@@ -1,0 +1,19 @@
+project,commit,license,folders
+nestjs/nest,ae947f4d266fce1cc198a70fb145b73a69748d55,MIT,sample
+fastapi/full-stack-fastapi-template,7578e890e346fad139e34ce8900fd6b72ef7ccb1,MIT,
+fastapi/fastapi,0ec2409769f0e71e6e25d930ef9bd58bce56dd5c,MIT,docs_src
+spring-projects/spring-data-examples,7747029e6157cb780862826b6ae87c88d7a4df3c,Apache-2.0,jpa web rest
+expressjs/express,43fca52d28a422c8be48fd489cbd4f2d6152bab6,MIT,examples lib
+symfony/demo,2057831c670e25acfd093d3bf07ed4646f0f37fd,MIT,
+jhipster/jhipster-sample-app,cd6f935f6733d51b7051d1f50d418263ebc0dcd2,Apache-2.0,
+rubygems/rubygems.org,44ea8e9a44e72d98790e63ab2b453308bd3317cd,MIT,
+healthchecks/healthchecks,64b55edec09d8703ae534108733a2879dc47ef1d,BSD-3-Clause,
+macrozheng/mall,dcaa93b3150352e5044708d7211b5bed0af4509f,Apache-2.0,
+go-admin-team/go-admin,b68a5dcc56b51f073227d0ed09a1e171d12fa815,MIT,
+hoppscotch/hoppscotch,f690151d3f262c97305f87ddf141c6c39699b21e,MIT,
+django-oscar/django-oscar,b2231ba8e6a8c3161515ccf4ec9e59ffc0439da5,BSD-3-Clause,
+verdaccio/verdaccio,0e9cdeac9039f7c4596eaabe84cbb6a4bd4834c0,MIT,
+koel/koel,a6543064ac9a0595f7740706ad35d85e06155e98,MIT,
+dotnet/eShop,f75cb1d7f56b6a65dbe0eb578a3e8317a542d6bd,MIT,
+keystonejs/keystone,72a585a2590c966450f2f3e74cbdbf4d013d8afd,MIT,
+polarsource/polar,343e5fdb32e40db28535a4468d2008e50b1608bb,Apache-2.0,

@@ -11,6 +11,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 import joblib
+from joblib import Parallel, delayed
 import numpy as np
 import pandas as pd
 import sklearn
@@ -25,14 +26,17 @@ from sklearn.metrics import (
     precision_score,
     recall_score,
 )
+from sklearn.model_selection import GroupKFold, StratifiedKFold
 from sklearn.multiclass import OneVsRestClassifier
 from sklearn.naive_bayes import ComplementNB
 from sklearn.pipeline import Pipeline
 from sklearn.preprocessing import MultiLabelBinarizer
 from sklearn.svm import LinearSVC
+from sklearn.utils.class_weight import compute_sample_weight
 
 ROOT = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(ROOT / "src"))
+sys.path[:0] = [str(ROOT / "src"), str(ROOT / "scripts")]
+from real_code_metrics import ALERT_PROVENANCES, evaluate_real_code
 from vulnminer.catalog import (
     API_2023,
     EXCLUDED_CATEGORIES,
@@ -40,9 +44,12 @@ from vulnminer.catalog import (
     MIN_EVALUATED_TRAIN_SUPPORT,
     OWASP_2025,
 )
+from vulnminer.dataset import load_real_code, remove_label_clues
 from vulnminer.features import make_vectorizer
 from vulnminer.splitting import (
+    SAFE_PROJECTS_PROVENANCE,
     SEED,
+    SPLITS,
     is_train_only,
     load_or_create_splits,
     split_frames,
@@ -51,6 +58,11 @@ from vulnminer.splitting import (
 
 DEFAULT_THRESHOLD = 0.40
 THRESHOLD_GRID = (0.30, 0.35, 0.40, 0.45, 0.50, 0.55)
+# El corpus está ordenado por fuente: sin mezclar, una fuente entera cae en un solo pliegue y
+# descalibra el SVM (F1 macro de validación 0,59 en lugar de 0,85).
+CALIBRATION_FOLDS = StratifiedKFold(n_splits=3, shuffle=True, random_state=SEED)
+# Código corriente que se admite señalar por error: cuánto con un aviso y cuánto con un bloqueo.
+MAX_FALSE_ALARM_RATE = {"warning": 0.05, "blocking": 0.01}
 
 
 def tags(value: str) -> list[str]:
@@ -113,16 +125,21 @@ def bootstrap_f1_ci(
     y_true, y_pred, iterations: int = 1000, seed: int = 42
 ) -> list[float]:
     """Intervalo percentil 95% de F1 macro por remuestreo de filas."""
-    true = np.asarray(y_true)
-    predicted = np.asarray(y_pred)
+    true = np.asarray(y_true) == "vulnerable"
+    predicted = np.asarray(y_pred) == "vulnerable"
     if len(true) < 2:
         return [0.0, 0.0]
     rng = np.random.default_rng(seed)
     values: list[float] = []
     for _ in range(iterations):
         indices = rng.integers(0, len(true), len(true))
+        # Igual que f1_score(average="macro"), a partir de los conteos, mucho más rápido.
+        sample_true, sample_predicted = true[indices], predicted[indices]
+        errors = int((sample_true != sample_predicted).sum())
+        hits = int((sample_true & sample_predicted).sum())
+        correct = (hits, len(true) - errors - hits)
         values.append(
-            float(f1_score(true[indices], predicted[indices], average="macro", zero_division=0))
+            float(np.mean([2 * n / (2 * n + errors) for n in correct if n + errors]))
         )
     return [
         round(float(np.percentile(values, 2.5)), 4),
@@ -179,7 +196,7 @@ def build_binary_estimator(algorithm: str, params: dict):
                 random_state=SEED,
             ),
             method="sigmoid",
-            cv=3,
+            cv=CALIBRATION_FOLDS,
         )
     if algorithm == "random_forest":
         return RandomForestClassifier(
@@ -212,7 +229,7 @@ def build_multilabel_estimator(algorithm: str, params: dict):
                 random_state=SEED,
             ),
             method="sigmoid",
-            cv=3,
+            cv=CALIBRATION_FOLDS,
         )
     elif algorithm == "ovr_complement_nb":
         base = ComplementNB(alpha=params["alpha"])
@@ -221,7 +238,60 @@ def build_multilabel_estimator(algorithm: str, params: dict):
     return OneVsRestClassifier(base, n_jobs=1)
 
 
-def tune_binary_models(X_train, y_train, X_val, y_val) -> tuple[dict, list[dict]]:
+def _relative(path: Path) -> str:
+    """Ruta desde la raíz de VULNMINER, para no publicar carpetas locales."""
+    path = path.resolve()
+    return str(path.relative_to(ROOT)) if path.is_relative_to(ROOT) else path.name
+
+
+def learning_rows(curated: pd.DataFrame, real: pd.DataFrame) -> pd.DataFrame:
+    """Filas de las que aprende el modelo: las curadas, sin pistas de etiqueta, y las reales.
+
+    Las falsas alarmas son muchas más que las alertas reales; dentro de cada fuente ambas pesan
+    lo mismo.
+    """
+    curated = curated.assign(code=curated["code"].astype(str).map(remove_label_clues))
+    rows = pd.concat([curated, real], ignore_index=True)
+    rows["weight"] = 1.0
+    alerts = rows[rows["provenance"].isin(ALERT_PROVENANCES)]
+    for _, source in alerts.groupby("provenance"):
+        rows.loc[source.index, "weight"] = compute_sample_weight("balanced", source["label"])
+    return rows
+
+
+def vulnerable_scores(classifier, X) -> np.ndarray:
+    return classifier.predict_proba(X)[:, list(classifier.classes_).index("vulnerable")]
+
+
+def _binary_trial(
+    algo: str, params: dict, X_train, rows: pd.DataFrame, X_val, y_val, X_real, real: pd.DataFrame
+) -> dict:
+    print(f"[tune:binary] {algo} {params}", file=sys.stderr, flush=True)
+    clf = build_binary_estimator(algo, params)
+    clf.fit(X_train, rows["label"], sample_weight=rows["weight"])
+    metrics = eval_binary(y_val, clf.predict(X_val))
+    metrics["real_code"] = evaluate_real_code(real, vulnerable_scores(clf, X_real), intervals=False)
+    metrics["selection_score"] = float(
+        np.mean(
+            [
+                metrics["f1_macro"],
+                metrics["real_code"]["fix_pairs"]["accuracy"],
+                metrics["real_code"]["semgrep_alerts"]["auc"],
+            ]
+        )
+    )
+    return {
+        "task": "binary",
+        "algorithm": algo,
+        "hyperparameters": params,
+        "threshold": 0.50,
+        "metrics": metrics,
+    }
+
+
+def tune_binary_models(
+    X_train, rows: pd.DataFrame, X_val, y_val, X_real, real: pd.DataFrame, jobs: int = 1
+) -> tuple[dict, list[dict]]:
     grid = [
         ("logistic_regression", {"C": c}) for c in (0.25, 0.5, 1.0, 2.0, 4.0)
     ] + [
@@ -234,35 +304,50 @@ def tune_binary_models(X_train, y_train, X_val, y_val) -> tuple[dict, list[dict]
     ]
 
     best_per_algo: dict[str, dict] = {}
-    all_trials: list[dict] = []
+    # Parallel conserva el orden de la rejilla: el resultado no depende de `jobs`.
+    all_trials: list[dict] = Parallel(n_jobs=jobs)(
+        delayed(_binary_trial)(algo, params, X_train, rows, X_val, y_val, X_real, real)
+        for algo, params in grid
+    )
 
-    for algo, params in grid:
-        print(f"[tune:binary] {algo} {params}", file=sys.stderr, flush=True)
-        clf = build_binary_estimator(algo, params)
-        clf.fit(X_train, y_train)
-        pred = clf.predict(X_val)
-        scores = eval_binary(y_val, pred)
-        trial = {
-            "task": "binary",
-            "algorithm": algo,
-            "hyperparameters": params,
-            "threshold": 0.50,
-            "metrics": scores,
-        }
-        all_trials.append(trial)
+    for trial in all_trials:
+        algo, score = trial["algorithm"], trial["metrics"]["selection_score"]
         prev = best_per_algo.get(algo)
-        key = (scores["f1_macro"], scores["recall_vulnerable"])
-        if prev is None or key > (
-            prev["metrics"]["f1_macro"],
-            prev["metrics"]["recall_vulnerable"],
-        ):
+        if prev is None or score > prev["metrics"]["selection_score"]:
             best_per_algo[algo] = trial
 
     return best_per_algo, all_trials
 
 
+def _multilabel_trial(
+    task_name: str, algo: str, params: dict, X_train, y_train, X_val, y_val, classes: list[str]
+) -> dict:
+    print(f"[tune:{task_name}] {algo} {params}", file=sys.stderr, flush=True)
+    clf = build_multilabel_estimator(algo, params)
+    clf.fit(X_train, y_train)
+    probas = clf.predict_proba(X_val)
+    best_thr = DEFAULT_THRESHOLD
+    best_scores = None
+    for thr in THRESHOLD_GRID:
+        scores = multi_eval(y_val, (probas >= thr).astype(int), classes)
+        key = (scores["f1_macro_active"], scores["f1_micro"])
+        if best_scores is None or key > (
+            best_scores["f1_macro_active"],
+            best_scores["f1_micro"],
+        ):
+            best_thr = thr
+            best_scores = scores
+    return {
+        "task": task_name,
+        "algorithm": algo,
+        "hyperparameters": params,
+        "threshold": best_thr,
+        "metrics": best_scores,
+    }
+
+
 def tune_multilabel_models(
-    task_name: str, X_train, y_train, X_val, y_val, classes: list[str]
+    task_name: str, X_train, y_train, X_val, y_val, classes: list[str], jobs: int = 1
 ) -> tuple[dict, list[dict]]:
     grid = [
         ("ovr_logistic_regression", {"C": c}) for c in (0.5, 1.0, 2.0, 4.0)
@@ -273,33 +358,15 @@ def tune_multilabel_models(
     ]
 
     best_per_algo: dict[str, dict] = {}
-    all_trials: list[dict] = []
+    all_trials: list[dict] = Parallel(n_jobs=jobs)(
+        delayed(_multilabel_trial)(
+            task_name, algo, params, X_train, y_train, X_val, y_val, classes
+        )
+        for algo, params in grid
+    )
 
-    for algo, params in grid:
-        print(f"[tune:{task_name}] {algo} {params}", file=sys.stderr, flush=True)
-        clf = build_multilabel_estimator(algo, params)
-        clf.fit(X_train, y_train)
-        probas = clf.predict_proba(X_val)
-        best_thr = DEFAULT_THRESHOLD
-        best_scores = None
-        for thr in THRESHOLD_GRID:
-            pred = (probas >= thr).astype(int)
-            scores = multi_eval(y_val, pred, classes)
-            key = (scores["f1_macro_active"], scores["f1_micro"])
-            if best_scores is None or key > (
-                best_scores["f1_macro_active"],
-                best_scores["f1_micro"],
-            ):
-                best_thr = thr
-                best_scores = scores
-        trial = {
-            "task": task_name,
-            "algorithm": algo,
-            "hyperparameters": params,
-            "threshold": best_thr,
-            "metrics": best_scores,
-        }
-        all_trials.append(trial)
+    for trial in all_trials:
+        algo, best_scores = trial["algorithm"], trial["metrics"]
         prev = best_per_algo.get(algo)
         key = (best_scores["f1_macro_active"], best_scores["f1_micro"])
         if prev is None or key > (
@@ -309,6 +376,47 @@ def tune_multilabel_models(
             best_per_algo[algo] = trial
 
     return best_per_algo, all_trials
+
+
+def _scores_for_unseen_projects(algo: str, params: dict, X, rows: pd.DataFrame, held) -> np.ndarray:
+    learned = np.setdiff1d(np.arange(len(rows)), held)
+    clf = build_binary_estimator(algo, params)
+    clf.fit(
+        X[learned], rows["label"].iloc[learned], sample_weight=rows["weight"].iloc[learned]
+    )
+    return vulnerable_scores(clf, X[held])
+
+
+def select_thresholds(algo: str, params: dict, X, rows: pd.DataFrame, jobs: int = 1) -> dict:
+    """Umbrales de aviso y de bloqueo según cómo puntúa código corriente que el modelo no vio.
+
+    Cada fragmento lo puntúa un modelo entrenado sin ningún archivo de su proyecto.
+    """
+    ordinary = np.flatnonzero(rows["provenance"] == SAFE_PROJECTS_PROVENANCE)
+    projects = rows["source_id"].iloc[ordinary].str.split(":").str[0].to_numpy()
+    folds = GroupKFold(n_splits=5).split(ordinary, groups=projects)
+    scores = np.concatenate(
+        Parallel(n_jobs=jobs)(
+            delayed(_scores_for_unseen_projects)(algo, params, X, rows, ordinary[held])
+            for _, held in folds
+        )
+    )
+    return {
+        "ordinary_fragments": len(ordinary),
+        "ordinary_projects": len(set(projects)),
+        **thresholds_for(scores),
+    }
+
+
+def thresholds_for(scores: np.ndarray) -> dict:
+    """Puntaje que solo supera la proporción admitida de fragmentos corrientes."""
+    return {
+        name: {
+            "max_false_alarm_rate": rate,
+            "threshold": round(float(np.quantile(scores, 1 - rate)), 4),
+        }
+        for name, rate in MAX_FALSE_ALARM_RATE.items()
+    }
 
 
 def _category_status(
@@ -369,7 +477,9 @@ def train(
     output: Path = ROOT / "models",
     reports: Path = ROOT / "reports",
     splits: Path = ROOT / "data/splits.csv",
+    real_code: Path = ROOT / "data/real_code.csv",
     seed: int = SEED,
+    jobs: int = 1,
 ) -> dict:
     dataset = Path(dataset)
     output = Path(output)
@@ -386,24 +496,26 @@ def train(
         [public_train, public_validation, public_test], ignore_index=True
     )
     teacher = extra[extra["provenance"] == "Dataset profesor (muestra deduplicada)"]
+    safe_projects = extra[extra["provenance"] == SAFE_PROJECTS_PROVENANCE]
     synthetic = extra[extra["synthetic"].astype(str).str.lower().isin(["true", "1"])]
+    real = load_real_code(real_code)
+    real_train, real_validation, real_test = (
+        real[real["split"] == split].reset_index(drop=True) for split in SPLITS
+    )
 
     # 1. Ajuste y comparación de clasificadores binarios sobre el conjunto de validación.
+    tuning_rows = learning_rows(train_frame, real_train)
     val_vec = make_vectorizer()
-    X_tr_bin = val_vec.fit_transform(train_frame["code"].astype(str))
+    X_tr_bin = val_vec.fit_transform(tuning_rows["code"])
     X_val_bin = val_vec.transform(public_validation["code"].astype(str))
-    y_tr_bin = train_frame["label"].astype(str).to_numpy()
+    X_real_val = val_vec.transform(real_validation["code"])
     y_val_bin = public_validation["label"].astype(str).to_numpy()
 
     binary_best_by_algo, binary_trials = tune_binary_models(
-        X_tr_bin, y_tr_bin, X_val_bin, y_val_bin
+        X_tr_bin, tuning_rows, X_val_bin, y_val_bin, X_real_val, real_validation, jobs
     )
     chosen_binary = max(
-        binary_best_by_algo.values(),
-        key=lambda item: (
-            item["metrics"]["f1_macro"],
-            item["metrics"]["recall_vulnerable"],
-        ),
+        binary_best_by_algo.values(), key=lambda item: item["metrics"]["selection_score"]
     )
 
     # 2. Determinar categorías evaluadas vs no evaluadas con soporte público real.
@@ -422,7 +534,7 @@ def train(
     api_mlb = MultiLabelBinarizer(classes=evaluated_api).fit([[]])
 
     # 3. Ajuste y comparación de clasificadores multietiqueta (OWASP 2025 y API 2023) en validación.
-    vuln_tr_sub = train_frame[train_frame["label"] == "vulnerable"].reset_index(drop=True)
+    vuln_tr_sub = tuning_rows[tuning_rows["label"] == "vulnerable"].reset_index(drop=True)
     vuln_val_sub = public_validation[public_validation["label"] == "vulnerable"].reset_index(drop=True)
 
     multi_val_vec = make_vectorizer()
@@ -443,7 +555,7 @@ def train(
     )
 
     owasp_best_by_algo, owasp_trials = tune_multilabel_models(
-        "owasp_2025", X_tr_multi, y_owasp_tr_sub, X_val_multi, y_owasp_val_sub, evaluated_owasp
+        "owasp_2025", X_tr_multi, y_owasp_tr_sub, X_val_multi, y_owasp_val_sub, evaluated_owasp, jobs
     )
     chosen_owasp = max(
         owasp_best_by_algo.values(),
@@ -454,7 +566,7 @@ def train(
     )
 
     api_best_by_algo, api_trials = tune_multilabel_models(
-        "api_2023", X_tr_multi, y_api_tr_sub, X_val_multi, y_api_val_sub, evaluated_api
+        "api_2023", X_tr_multi, y_api_tr_sub, X_val_multi, y_api_val_sub, evaluated_api, jobs
     )
     chosen_api = max(
         api_best_by_algo.values(),
@@ -465,30 +577,20 @@ def train(
     )
 
     # 4. Reentrenamiento final con train + validation y evaluación en test independiente.
-    final_frame = pd.concat([final_public_train, extra], ignore_index=True)
-    binary_model = Pipeline(
-        [
-            ("features", make_vectorizer()),
-            (
-                "classifier",
-                build_binary_estimator(
-                    chosen_binary["algorithm"], chosen_binary["hyperparameters"]
-                ),
-            ),
-        ]
+    final_frame = learning_rows(
+        pd.concat([final_public_train, extra], ignore_index=True),
+        pd.concat([real_train, real_validation], ignore_index=True),
     )
-    binary_model.fit(final_frame["code"].astype(str), final_frame["label"].astype(str))
+    final_vec = make_vectorizer()
+    X_final = final_vec.fit_transform(final_frame["code"])
+    binary_choice = (chosen_binary["algorithm"], chosen_binary["hyperparameters"])
+    thresholds = select_thresholds(*binary_choice, X_final, final_frame, jobs)
+    classifier = build_binary_estimator(*binary_choice)
+    classifier.fit(X_final, final_frame["label"], sample_weight=final_frame["weight"])
+    binary_model = Pipeline([("features", final_vec), ("classifier", classifier)])
     binary_train_pred = binary_model.predict(final_public_train["code"].astype(str))
     binary_pred = binary_model.predict(public_test["code"].astype(str))
-    if hasattr(binary_model.named_steps["classifier"], "predict_proba"):
-        vulnerable_col = list(binary_model.named_steps["classifier"].classes_).index(
-            "vulnerable"
-        )
-        vulnerable_prob = binary_model.predict_proba(
-            public_test["code"].astype(str)
-        )[:, vulnerable_col]
-    else:
-        vulnerable_prob = (binary_pred == "vulnerable").astype(float)
+    vulnerable_prob = vulnerable_scores(binary_model, public_test["code"].astype(str))
 
     all_public_test = public_test.reset_index(drop=True)
     binary_by_lang = {}
@@ -568,6 +670,21 @@ def train(
     owasp_eval = multi_eval(owasp_test_y, owasp_pred, evaluated_owasp)
     api_eval = multi_eval(api_test_y, api_pred, evaluated_api)
 
+    real_vulnerable = real_test[real_test["label"] == "vulnerable"]
+    real_categories = {
+        standard: multi_eval(
+            binarizer.transform(
+                [[t for t in tags(x) if t in classes] for x in real_vulnerable[column]]
+            ),
+            (model.predict_proba(real_vulnerable["code"]) >= threshold).astype(int),
+            classes,
+        )
+        for standard, column, model, binarizer, classes, threshold in (
+            ("owasp", "owasp_categories", owasp_model, owasp_mlb, evaluated_owasp, owasp_thr),
+            ("api", "api_categories", api_model, api_mlb, evaluated_api, api_thr),
+        )
+    }
+
     metrics = {
         "dataset": str(dataset.relative_to(ROOT))
         if dataset.is_relative_to(ROOT)
@@ -591,6 +708,10 @@ def train(
         },
         "synthetic_training_records": int(len(synthetic)),
         "teacher_training_records": int(len(teacher)),
+        "assumed_safe_training_records": int(len(safe_projects)),
+        "real_code_records": {
+            split: int(count) for split, count in real["split"].value_counts().items()
+        },
         "train_public_records": int(len(public_train)),
         "validation_public_records": int(len(public_validation)),
         "test_public_records": int(len(public_test)),
@@ -603,15 +724,19 @@ def train(
             "particiones. Muestras sintéticas y del docente solo en entrenamiento."
         ),
         "splits": split_summary,
-        "split_manifest": str(splits),
+        "split_manifest": _relative(splits),
         "dataset_sha256": file_sha256(dataset),
         "splits_sha256": file_sha256(splits),
+        "real_code_sha256": file_sha256(real_code),
         "generated_at": datetime.now(timezone.utc).isoformat(),
         "git_commit": git_commit(),
         "excluded_categories": EXCLUDED_CATEGORIES,
         "seed": seed,
         "selection_criteria": {
-            "binary": "Mayor F1 macro en validación con desempate por recall de la clase vulnerable.",
+            "binary": (
+                "Mayor promedio, en validación, de F1 macro sobre el corpus curado, acierto en "
+                "pares antes/después de arreglos reales y AUC sobre alertas de proyectos reales."
+            ),
             "multilabel": "Mayor F1 macro en categorías activas de validación con desempate por F1 micro (ajustando hiperparámetros y umbral).",
         },
         "comparison": {
@@ -656,6 +781,13 @@ def train(
         "category_threshold": owasp_thr,
         "owasp_threshold": owasp_thr,
         "api_threshold": api_thr,
+        "warning_threshold": thresholds["warning"]["threshold"],
+        "blocking_threshold": thresholds["blocking"]["threshold"],
+        "threshold_selection": thresholds,
+        "real_code_test": {
+            **evaluate_real_code(real_test, vulnerable_scores(binary_model, real_test["code"])),
+            "categories": real_categories,
+        },
         "evaluated_owasp": evaluated_owasp,
         "not_evaluated_owasp": not_evaluated_owasp,
         "evaluated_api": evaluated_api,
@@ -697,6 +829,8 @@ def train(
         "category_threshold": owasp_thr,
         "owasp_threshold": owasp_thr,
         "api_threshold": api_thr,
+        "warning_threshold": thresholds["warning"]["threshold"],
+        "blocking_threshold": thresholds["blocking"]["threshold"],
         "selected_binary_model": chosen_binary["algorithm"],
         "selected_binary_hyperparameters": chosen_binary["hyperparameters"],
         "selected_owasp_model": chosen_owasp["algorithm"],
@@ -705,11 +839,14 @@ def train(
         "selected_api_hyperparameters": chosen_api["hyperparameters"],
         "training_provenance": (
             "OWASP Benchmark Java 1.2 + OWASP Benchmark Python 0.1 + "
-            "Semgrep Community Rules + teacher sample + controlled config pairs"
+            "Semgrep Community Rules + teacher sample + controlled config pairs + "
+            "open source projects (assumed safe) + security fixes and labeled alerts from "
+            "real projects (CVEfixes, JsVul, GitHub Advisory Database, Semgrep alerts)"
         ),
         "sklearn_version": sklearn.__version__,
         "dataset_sha256": file_sha256(dataset),
         "splits_sha256": file_sha256(splits),
+        "real_code_sha256": file_sha256(real_code),
         "generated_at": datetime.now(timezone.utc).isoformat(),
         "seed": seed,
         "excluded_categories": EXCLUDED_CATEGORIES,
@@ -735,6 +872,9 @@ def train(
                 "val_recall_macro": round(m["recall_macro"], 4),
                 "val_f1_macro": round(m["f1_macro"], 4),
                 "val_secondary_metric": round(m["recall_vulnerable"], 4),
+                "val_real_fix_pairs": m["real_code"]["fix_pairs"]["accuracy"],
+                "val_real_alerts_auc": m["real_code"]["semgrep_alerts"]["auc"],
+                "val_selection_score": round(m["selection_score"], 4),
                 "selected": trial is chosen_binary,
             }
         )
@@ -815,9 +955,13 @@ def main() -> int:
     parser.add_argument("--models", type=Path, default=ROOT / "models")
     parser.add_argument("--reports", type=Path, default=ROOT / "reports")
     parser.add_argument("--splits", type=Path, default=ROOT / "data/splits.csv")
+    parser.add_argument("--real-code", type=Path, default=ROOT / "data/real_code.csv")
     parser.add_argument("--seed", type=int, default=SEED)
+    parser.add_argument("--jobs", type=int, default=1, help="Ajustes en paralelo")
     args = parser.parse_args()
-    train(args.dataset, args.models, args.reports, args.splits, args.seed)
+    train(
+        args.dataset, args.models, args.reports, args.splits, args.real_code, args.seed, args.jobs
+    )
     return 0
 
 

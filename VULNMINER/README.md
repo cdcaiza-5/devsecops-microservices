@@ -96,21 +96,28 @@ los tres reportes en el artefacto `vulnminer-report`; el pipeline se describe en
 
 ## Dataset, entrenamiento y evaluación
 
-El corpus depurado y ampliado tiene **10.899 registros** (5.749 vulnerables,
-5.150 seguros) en **17 lenguajes** (incluidos C, C++, Rust y Configuration) y
-frameworks inferidos; la partición está en [`data/splits.csv`](data/splits.csv).
-Las fuentes, la limpieza y las ampliaciones están en
-[`docs/FUENTES.md`](docs/FUENTES.md), y el estado de validación en
-[`docs/COVERAGE.md`](docs/COVERAGE.md) y
+El modelo aprende de dos conjuntos:
+
+- **Corpus curado:** 14.085 registros (5.749 vulnerables, 8.336 seguros) en **17 lenguajes**
+  (incluidos C, C++, Rust y Configuration) y frameworks inferidos; la partición está en
+  [`data/splits.csv`](data/splits.csv).
+- **Código real:** 33.007 fragmentos de 3.588 proyectos, sacados de arreglos de seguridad
+  publicados y de alertas marcadas como reales o falsas
+  ([`data/real_code.csv`](data/real_code.csv)). Se reparte por proyecto: ninguno de los de
+  prueba aparece en el entrenamiento.
+
+Las fuentes, la limpieza y las ampliaciones están en [`docs/FUENTES.md`](docs/FUENTES.md), y el
+estado de validación en [`docs/COVERAGE.md`](docs/COVERAGE.md) y
 [`docs/VALIDATION_POLICY.md`](docs/VALIDATION_POLICY.md).
 
 ```bash
 # Opcional, solo si se reconstruye el dataset desde las fuentes:
 # python scripts/clean_dataset.py
 python scripts/explore.py
-python scripts/train.py
+python scripts/train.py --jobs 4
+python scripts/end_to_end.py --jobs 4
 python scripts/analyze_errors.py
-python scripts/ablation.py --train-no-signals
+python scripts/ablation.py --retrain
 python scripts/coverage_report.py
 python scripts/plots.py
 python scripts/build_report.py
@@ -123,20 +130,38 @@ O todo el pipeline:
 bash scripts/run_all.sh
 ```
 
-El entrenamiento completo ejecuta 38 pruebas de validación. En la prueba comparativa
-tardó **436 s en Colab high-RAM CPU** y **700 s en el equipo local de 8 núcleos**;
-se adoptó el modelo de Colab. En Google Colab siga
+El entrenamiento completo ejecuta 38 pruebas de validación y tarda unos **15 minutos** en un
+equipo de 8 núcleos con `--jobs 4`. El número de trabajos no cambia el resultado; cada uno
+usa cerca de 1,5 GB de memoria. En Google Colab siga
 [`docs/COLAB.md`](docs/COLAB.md); no se necesita GPU.
 
 ### Resultados de la ejecución de referencia
 
 | Tarea | Resultado en prueba |
 |---|---|
-| Clasificación binaria | Accuracy 0,8827 · F1 macro 0,8816 · recall vulnerable 0,9114 |
-| OWASP Top 10:2025 | 6 categorías evaluadas · F1 micro 0,9128 · F1 macro activo 0,8577 |
-| OWASP API Security 2023 | 4 categorías evaluadas · F1 micro 0,8194 · F1 macro activo 0,7521 |
-| Ablación binaria | +0,4279 de F1 macro frente a la línea base de señales |
-| Ablación sin variables estáticas | −0,0437 de F1 macro frente al modelo completo |
+| **Escáner completo** | Señala el 74 % de los casos vulnerables (bloquea el 48 %) y el 23 % de los seguros (bloquea el 13 %) |
+| **Proyectos corrientes** | Bloquea el 0,5 % de los archivos de cuatro proyectos nuevos (antes, el 2,6 %) |
+| **Arreglos reales** (azar: 50 %) | En el 63 % de los pares puntúa más la versión vulnerable (antes, el 54 %) |
+| **Alertas reales** (azar: 0,5) | Las separa de las falsas con AUC 0,69 (antes, 0,41) |
+| Clasificación binaria (solo el modelo) | Accuracy 0,8272 · F1 macro 0,8259 · recall vulnerable 0,8519 |
+| OWASP Top 10:2025 | 6 categorías evaluadas · F1 micro 0,9051 · F1 macro activo 0,8608 |
+| OWASP API Security 2023 | 4 categorías evaluadas · F1 micro 0,8333 · F1 macro activo 0,7645 |
+| Ablación binaria | +0,3664 de F1 macro frente a la línea base de señales |
+| Ablación sin código real | Los pares bien ordenados bajan del 63 % al 52 % |
+
+Las filas en negrita son las que importan en un PR. Las demás miden el modelo sobre fragmentos
+parecidos a los de entrenamiento, así que su resultado es más alto que en código nuevo. El
+modelo anterior tenía más F1 en esa prueba (0,88), pero lo lograba en parte con nombres que
+delatan la respuesta, y en proyectos reales estaba casi al azar.
+
+Un hallazgo bloquea si el modelo pasa el umbral de bloqueo o si lo señala una regla directa de
+severidad media o alta; el resto son avisos. En arreglos reales el escáner solo bloquea el
+10 % de las versiones vulnerables, así que no sustituye la revisión humana. El detalle está en
+[`docs/SEMMA.md`](docs/SEMMA.md) y [`reports/end_to_end.json`](reports/end_to_end.json).
+
+También señala funciones que reciben un usuario, una credencial o una firma y no lo usan
+(IDOR, login sin contraseña, webhook sin verificar). Qué cubre y qué no está en
+[`docs/ARQUITECTURA.md`](docs/ARQUITECTURA.md#controles-ausentes).
 
 `API3:2023` se declara `no evaluada` porque su F1 fue 0,13 en validación y 0,12 en
 prueba; no se presenta una categoría cercana al azar. Los detalles están en
@@ -146,10 +171,11 @@ prueba; no se presenta una categoría cercana al azar. Los detalles están en
 [`reports/ablation.md`](reports/ablation.md).
 
 La validación externa está en [`docs/VALIDACION_EXTERNA.md`](docs/VALIDACION_EXTERNA.md):
-Spring PetClinic (control seguro) produjo 3 falsos positivos; en OWASP crAPI se
-revisó una muestra de 12 de 87 candidatos (6 TP y 6 FP), con 75 pendientes. El JSON
-lleva el hash del modelo. La herramienta es útil como triaje, no como confirmación
-automática.
+Spring PetClinic (control seguro) produjo un solo aviso, falso positivo, y no bloquea nada. En
+OWASP crAPI (vulnerable a propósito) produjo 84 candidatos, todos revisados: 24 fallos reales, 54
+falsas alarmas y 6 dudosos. 46 de las falsas alarmas son el mismo caso, un `fetch` del cliente
+web a su propio servicio. El JSON lleva el hash del modelo. La herramienta es útil como triaje, no
+como confirmación automática.
 
 ## Demostración
 
@@ -164,8 +190,8 @@ tiene cinco servicios (Node/Express, Python/FastAPI y Java/Spring Boot) y demues
 VULNMINER/
   data/                 dataset, particiones y licencias
   models/               modelo serializado
-  scripts/              sample, explore, train, assess, ablación, reporte
-  src/vulnminer/        CLI, scanner, features, catálogo, particiones
+  scripts/              sample, explore, train, assess, extremo a extremo, ablación, reporte
+  src/vulnminer/        CLI, scanner, reglas, features, catálogo, particiones
   reports/              métricas, gráficos, análisis y reportes de demo
   notebooks/            recorrido SEMMA ejecutado
   tests/                pruebas de integridad y funcionales
@@ -195,18 +221,21 @@ python -m unittest discover -s tests -v
 
 Cubren catálogos, mínimos del dataset, integridad de la partición, cobertura de
 categorías y lenguajes, evidencia/CWE, descubrimiento de servicios con Compose,
-tecnologías, campos obligatorios del reporte, escaneo de archivos cambiados,
+tecnologías, reglas directas, controles ausentes, entradas hostiles, umbrales de aviso y de
+bloqueo, código real, campos obligatorios del reporte, escaneo de archivos cambiados,
 Markdown de PR, nuevas fuentes C/C++/Rust/FastAPI/Next.js y la demostración 5 + 4.
 
 ## Límites
 
 - Análisis textual por ventanas; no resuelve flujo de datos entre archivos o
   servicios.
-- Autorización por objeto/función, lógica de negocio, inventario y monitoreo
-  requieren revisión contextual o dinámica.
+- La falta de autorización solo se detecta si la función recibe al usuario y no lo usa. Lo
+  que depende de middleware, lógica de negocio, inventario o monitoreo requiere revisión
+  contextual o dinámica.
 - TypeScript y Configuration tienen menos soporte de prueba que Java/Python.
-- La prueba comparte proyectos de origen con el entrenamiento; la generalización
-  se apoya en la validación externa.
+- Las etiquetas del código real salen de los arreglos publicados, no de una revisión manual.
+- La prueba curada comparte proyectos de origen con el entrenamiento; la generalización se mide
+  con el código real de otros proyectos y con la validación externa.
 - La severidad es una estimación didáctica por categoría; no es CVSS.
 - El modelo se serializa con la versión de scikit-learn usada al entrenar. Si se
   mueve entre entornos, reentrene o fije la misma versión.

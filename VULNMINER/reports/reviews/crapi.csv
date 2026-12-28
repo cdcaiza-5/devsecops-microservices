@@ -1,13 +1,85 @@
 finding_id,verdict,notes
-692ABBB0D451,fp,Referencia de imagen/dependencia en Compose; no es una debilidad explotable
-F90705179BB3,fp,Import de agente; la señal de dependencia no respalda la categoría
+2A00D69B8BCF,uncertain,"Imprime un token en la consola de Postman; es una herramienta de desarrollo, no el servicio"
+E27CAD45FBA8,uncertain,"Imprime un token en la consola de Postman; es una herramienta de desarrollo, no el servicio"
+F859DC397F60,uncertain,Solo aplica si se ejecuta el archivo a mano; el contenedor arranca con uvicorn
+F90705179BB3,fp,Nombre de un modelo de lenguaje; no es una dependencia
 58AFAEA5957E,tp,httpx.Client(verify=False): verificación TLS deshabilitada
 4111BEB3C54C,tp,httpx.Client(verify=False): verificación TLS deshabilitada
 36B98939DD9E,tp,httpx.Client(verify=False): verificación TLS deshabilitada
+C7F562708CB6,tp,httpx.AsyncClient(verify=False): verificación TLS deshabilitada
 4B0742102EB3,tp,httpx.AsyncClient(verify=False): verificación TLS deshabilitada
-269D1EACB96D,tp,httpx.AsyncClient(verify=False): verificación TLS deshabilitada
-71531DA0DB9B,tp,Carga de JWK desde una URL JKU sin validar el origen (SSRF/JKU)
-053F3BEA121B,fp,Constante de mensaje; no es un secreto
+77CC1C9492D8,tp,httpx.AsyncClient(verify=False): verificación TLS deshabilitada
+E777EDEC5A46,tp,CORS abierto a cualquier origen en todas las respuestas
+CF40B8E5B402,tp,CORS abierto a cualquier origen en todas las respuestas
+30DB3F552805,fp,MD5 de un dato inventado para la demo; no protege nada
+594478CB1F62,tp,Carga de JWK desde una URL JKU sin validar el origen (SSRF/JKU)
+D8339588953D,fp,"El valor concatenado es un código que genera el servidor, no una entrada"
 B9317492380E,fp,fetch del service worker con URL fija del propio sitio
-530D9EA57BB0,fp,Endpoint de API; no es una credencial
-DB900FE03A2D,fp,Endpoint de API; no es una credencial
+025966F5AF02,uncertain,isAccessTokenValid siempre devuelve true pero solo en la interfaz; el servidor valida el JWT
+758FCBFED5DE,tp,Escribe el token de sesión en la consola del navegador
+8AF5C0FA2D0B,tp,Escribe el token de sesión en la consola del navegador
+64FD02A28F56,fp,fetch del navegador a un servicio propio con ruta fija; no hay SSRF
+EAC737EFC235,fp,fetch del navegador a un servicio propio con ruta fija; no hay SSRF
+B62133AE047F,fp,fetch del navegador a un servicio propio con ruta fija; no hay SSRF
+A28D3F2D74AD,fp,fetch del navegador a un servicio propio con ruta fija; no hay SSRF
+C851BEB413D7,fp,fetch del navegador a un servicio propio con ruta fija; no hay SSRF
+024F6510F13E,fp,fetch del navegador a un servicio propio con ruta fija; no hay SSRF
+69A3C1BCCB2C,fp,fetch del navegador a un servicio propio con ruta fija; no hay SSRF
+43E0B8F75116,fp,fetch del navegador a un servicio propio con ruta fija; no hay SSRF
+2DE18C7FB752,fp,fetch del navegador a un servicio propio con ruta fija; no hay SSRF
+EDB33D85AE20,fp,fetch del navegador a un servicio propio con ruta fija; no hay SSRF
+92CCB78388E1,fp,fetch del navegador a un servicio propio con ruta fija; no hay SSRF
+7149A58697BE,fp,fetch del navegador a un servicio propio con ruta fija; no hay SSRF
+5E18C32F994D,fp,fetch del navegador a un servicio propio con ruta fija; no hay SSRF
+BF7AF8DC08D7,fp,fetch del navegador a un servicio propio con ruta fija; no hay SSRF
+3C8F2EAC8016,fp,fetch del navegador a un servicio propio con ruta fija; no hay SSRF
+2802B4D059BB,fp,fetch del navegador a un servicio propio con ruta fija; no hay SSRF
+D5FBEB8C1C11,fp,fetch del navegador a un servicio propio con ruta fija; no hay SSRF
+A3388DA90CFC,fp,fetch del navegador a un servicio propio con ruta fija; no hay SSRF
+6D7DDBDE314A,fp,fetch del navegador a un servicio propio con ruta fija; no hay SSRF
+DD23506EBC3B,fp,fetch del navegador a un servicio propio con ruta fija; no hay SSRF
+4FD33FD64A11,fp,fetch del navegador a un servicio propio con ruta fija; no hay SSRF
+83139E4177CA,fp,fetch del navegador a un servicio propio con ruta fija; no hay SSRF
+29EA1B00CC01,fp,fetch del navegador a un servicio propio con ruta fija; no hay SSRF
+94F6885B7A42,fp,fetch del navegador a un servicio propio con ruta fija; no hay SSRF
+F57682C46984,fp,fetch del navegador a un servicio propio con ruta fija; no hay SSRF
+E9A924BFC464,fp,fetch del navegador a un servicio propio con ruta fija; no hay SSRF
+E4FFCFFA080A,fp,fetch del navegador a un servicio propio con ruta fija; no hay SSRF
+6CDC93D2E363,fp,fetch del navegador a un servicio propio con ruta fija; no hay SSRF
+DE51C76E48B4,fp,fetch del navegador a un servicio propio con ruta fija; no hay SSRF
+162CF64A694B,fp,fetch del navegador a un servicio propio con ruta fija; no hay SSRF
+B333C8DB7F1A,fp,fetch del navegador a un servicio propio con ruta fija; no hay SSRF
+761024A4E343,fp,fetch del navegador a un servicio propio con ruta fija; no hay SSRF
+38D28387B0EB,fp,fetch del navegador a un servicio propio con ruta fija; no hay SSRF
+C25DF3A36203,fp,fetch del navegador a un servicio propio con ruta fija; no hay SSRF
+DB78E7482104,fp,fetch del navegador a un servicio propio con ruta fija; no hay SSRF
+AEFF5385E219,fp,fetch del navegador a un servicio propio con ruta fija; no hay SSRF
+A2FBAA31BAEC,fp,fetch del navegador a un servicio propio con ruta fija; no hay SSRF
+EEC428F7B87E,fp,fetch del navegador a un servicio propio con ruta fija; no hay SSRF
+D177D8D932C0,fp,fetch del navegador a un servicio propio con ruta fija; no hay SSRF
+8AA82E3DF14C,fp,fetch del navegador a un servicio propio con ruta fija; no hay SSRF
+C5C031216707,fp,fetch del navegador a un servicio propio con ruta fija; no hay SSRF
+520BCEA43C54,fp,fetch del navegador a un servicio propio con ruta fija; no hay SSRF
+C3F98494EE30,fp,fetch del navegador a un servicio propio con ruta fija; no hay SSRF
+7F4ECC79B575,fp,fetch del navegador a un servicio propio con ruta fija; no hay SSRF
+74151756C634,fp,fetch del navegador a un servicio propio con ruta fija; no hay SSRF
+0771C2421396,fp,"Consulta SQL constante, sin datos externos"
+3332DED347CB,tp,requests.get(verify=False): verificación TLS deshabilitada
+7B71C3826785,fp,"Consulta SQL constante, sin datos externos"
+E9D90E63125D,uncertain,Lista de mecánicos para cualquier usuario con sesión; puede ser intencional
+194F038666EE,tp,GetReportView.get busca el informe por report_id sin comprobar a quién pertenece (BOLA)
+C13A7BA80E8B,tp,Devuelve los comentarios de cualquier service_request_id sin comprobar al usuario (BOLA)
+A9514627B322,tp,Cambia el estado de cualquier service_request_id sin comprobar al usuario (BOLA)
+C4E367B297F1,tp,Devuelve cualquier service_request_id sin comprobar al usuario (BOLA)
+96BB8CEFDBAB,tp,El nombre se valida antes de decodificarlo y luego se une a la ruta: permite leer archivos fuera de reports
+7F5743C37ED1,fp,El usuario no interviene en la operación; el problema de esa función es otro (SSRF)
+85527FB28B82,tp,requests.get a la URL que envía el cliente en mechanic_api (SSRF)
+FAC897EF5E9A,tp,requests.get(verify=False): verificación TLS deshabilitada
+D034867518B7,tp,Cualquier usuario con sesión crea productos; no se comprueba el rol
+FF740AC6E995,tp,OrderControlView.get reemplaza al usuario recibido por el dueño del pedido; cualquiera lee pedidos ajenos (BOLA)
+012AFFA2C6CF,tp,requests.post(verify=False): verificación TLS deshabilitada
+18B36654D5F3,fp,Consulta SQL constante en una prueba
+54E3EA376F9E,tp,Vista «admin» que lista a todos los usuarios sin comprobar el rol
+A553D361977A,uncertain,DEBUG solo se activa con LOG_LEVEL=DEBUG; depende del despliegue
+3AF0274FAF84,tp,requests.post(verify=False): verificación TLS deshabilitada
+634B1BE1E312,fp,Función de registro; no hay control de acceso que falte

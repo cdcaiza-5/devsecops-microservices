@@ -61,9 +61,9 @@ lo incorpora automáticamente.
 - **Falsos positivos léxicos:** palabras de comentarios, textos localizados o
   documentación que coinciden con un patrón. El scanner omite archivos
   `messages*.properties`, pero pueden existir otros casos.
-- **Fallback a nivel de archivo:** si no se aísla una señal, el modelo puede
-  reportar un archivo completo sin línea. Estos hallazgos se marcan como
-  `unclassified_review_required` y severidad baja; aun así deben revisarse.
+- **Hallazgos de archivo completo:** cuando ninguna línea delata el fallo, el modelo puntúa el
+  archivo entero y puede bloquear. La línea que indica es la que más pesa en el puntaje, no
+  siempre la del fallo: hay que leer el archivo.
 - **Sobre-asignación multietiqueta:** el modelo puede predecir más de una
   categoría. El filtro CWE–OWASP limita las categorías sin relación documentada,
   pero la revisión manual sigue siendo necesaria.
@@ -77,13 +77,14 @@ ejecutar el comando anterior. No se debe afirmar generalización sin este result
 
 ## Resultados de la ejecución de referencia
 
-| Proyecto | Commit | Archivos | Candidatos | Revisados | TP | FP | Pendientes |
-|---|---|---:|---:|---:|---:|---:|---:|
-| Spring PetClinic Microservices | `388d37d5d3cce226533390f700ccbfde332b4abe` | 175 | 3 | 3 | 0 | 3 | 0 |
-| OWASP crAPI | `b5fc307f3e5f875809b095b771108ef342a33724` | 424 | 87 | 12 | 6 | 6 | 75 |
+| Proyecto | Commit | Archivos | Candidatos | TP | FP | Dudosos |
+|---|---|---:|---:|---:|---:|---:|
+| Spring PetClinic Microservices | `388d37d5d3cce226533390f700ccbfde332b4abe` | 175 | 1 | 0 | 1 | 0 |
+| OWASP crAPI | `b5fc307f3e5f875809b095b771108ef342a33724` | 424 | 84 | 24 | 54 | 6 |
 
-Modelo evaluado: `sha256 499d2629ab6f8fcb1be43a4710d98c01226939c72a54c61684ce5abf92e20c7e`
-(generado `2026-11-30T22:30:34Z`).
+Todos los candidatos están revisados. Modelo evaluado:
+`sha256 00bc363fc0ca946510e94f73483a28778d89e8c5ad4ecabb6a9a4ab7edb888d6`
+(generado `2026-12-28T01:13:06Z`).
 
 Los repositorios usados son
 [spring-petclinic-microservices](https://github.com/spring-petclinic/spring-petclinic-microservices)
@@ -98,33 +99,79 @@ están en `reports/reviews/`.
 
 ### Spring PetClinic (control seguro)
 
-El proyecto es Java/Spring Boot y no está pensado como aplicación vulnerable. El
-escaneo produjo tres candidatos: dos referencias de dependencias en Helm/Kubernetes
-(CWE-829, sin categoría OWASP asignada) y un `fetch(url)` en el cliente web del API
-gateway (A01/API7). La revisión marcó los tres como falsos positivos: las
-plantillas no son código explotable en ese contexto y la URL la construye el
-cliente. El resultado es útil como control de ruido: no debe inventar decenas de
-hallazgos en un proyecto sin vulnerabilidades evidentes.
+El proyecto es Java/Spring Boot y no está pensado como aplicación vulnerable. El escaneo produjo
+un solo aviso, que no bloquea: una referencia de imagen en una prueba de Helm (CWE-829, sin
+categoría OWASP), ya revisada como falso positivo. La versión anterior producía cinco
+candidatos y uno bloqueaba.
 
 ### OWASP crAPI (proyecto deliberadamente vulnerable)
 
-crAPI es una API intencionalmente vulnerable. El escaneo produjo 87 candidatos. Se
-revisó una muestra de 12, elegida para cubrir las señales más frecuentes:
+crAPI es una API intencionalmente vulnerable. El escaneo produjo 84 candidatos y se revisaron
+todos. «Antes» es la versión previa a este cambio, con los mismos criterios de revisión:
 
-- **Verdaderos positivos (6):** cinco usos de `httpx` con `verify=False` en el
-  servicio de chatbot (A04/API10) y la carga de un JWK desde una URL JKU no
-  validada en `JwtProvider` (A01/API7).
-- **Falsos positivos (6):** referencias de dependencias en Compose, un import de
-  agente, una constante de mensaje y endpoints/constantes de la web (A07/API2 y
-  A01/API7). La causa es la coincidencia léxica de `token`, `password`, `fetch` o
-  `http` sin contexto de secreto o de flujo de datos.
+| Resultado | Antes | Ahora |
+|---|---:|---:|
+| Fallos reales que bloquean | 22 | 19 |
+| Fallos reales con aviso | 2 | 5 |
+| Falsas alarmas que bloquean | 51 | 41 |
+| Falsas alarmas con aviso | 4 | 13 |
+| Dudosos | 6 | 6 |
 
-La muestra no permite calcular la precisión global de los 87 candidatos; los 75
-restantes quedan pendientes. Sí muestra dos lecciones: (1) el modelo recupera
-debilidades reales cuando la evidencia es localizada; (2) las señales estáticas
-siguen produciendo falsos positivos en constantes, endpoints y archivos de
-configuración, por lo que el hallazgo debe presentarse como candidato y no como
-confirmación.
+- **Verdaderos positivos (24):** diez conexiones que no verifican el certificado TLS
+  (A04/API10); siete funciones sin control de acceso (A01/API1), como leer pedidos o informes
+  ajenos y crear productos; dos SSRF (A01/API7), en `contact_mechanic` y en la carga de la clave
+  desde el encabezado JKU; dos respuestas con CORS abierto (A02/API8); dos tokens de sesión
+  escritos en la consola del navegador (A09); y una lectura de archivos fuera de su carpeta
+  (A01).
+- **Falsos positivos (54):** 39 de los 41 que bloquean son el mismo caso, un `fetch` del
+  cliente web a su propio servicio, que no es SSRF porque sale del navegador.
+- **Dudosos (6):** dependen del despliegue o de la intención, como `debug=True` en un archivo que
+  en producción arranca con otro comando.
+
+Aquí el cambio quita ruido, pero también bloquea tres fallos reales menos: los dos SSRF ahora solo
+avisan y ya no se señala una contraseña escrita en un ConfigMap de Kubernetes. A cambio, avisa de la
+lectura de archivos, que antes no veía. Las reglas `tls_verification_disabled` y `debug_enabled`
+se ampliaron después de ver este proyecto, así que en esos casos crAPI ya no es una medida
+independiente.
+
+### Reglas de control ausente en proyectos corrientes
+
+Seis proyectos mantenidos que no se usaron para escribir las reglas: BookStack
+(`173fd868bc41`), Halo (`90e67e1c83b7`), Mealie (`52fa3ab9b9fa`), Immich (`9fb8ce76f51f`),
+nestjs-boilerplate (`9620f159eefe`) y node-express-boilerplate (`179ae84efec6`). Suman 8.587
+archivos y 571 funciones que reciben un usuario, una credencial o una firma. Se cuentan solo
+los hallazgos de las reglas nuevas:
+
+| Resultado | Primera pasada | Tras corregir |
+|---|---:|---:|
+| Bloquean, fuera de las pruebas | 8 | 1 |
+| Bloquean, en código de prueba | 3 | 3 |
+| Avisos bajos | 3 | 1 |
+
+La primera pasada es la medida independiente. Sus 8 falsos positivos estaban en cuatro archivos
+de BookStack; 7 eran funciones que siempre deniegan, que ya no se señalan. Los de pruebas no
+afectan a este repositorio, porque `.vulnminerignore` excluye esas carpetas.
+
+### Falsas alarmas en proyectos corrientes
+
+Un proyecto mantenido no debería tener muchos archivos bloqueados. Archivos que bloquean un PR
+antes y después de este cambio (`reports/end_to_end.json`). En los ocho primeros no se cuentan
+pruebas, documentación ni traducciones:
+
+| Proyectos | Archivos | Antes | Ahora |
+|---|---:|---:|---:|
+| Que nadie había mirado: Apollo, Firefly III, Ghostfolio y Paperless-ngx | 4.147 | 108 (2,6 %) | 19 (0,5 %) |
+| Usados para corregir el escáner: BookStack, Halo, Immich y Mealie | 4.854 | 358 (7,4 %) | 29 (0,6 %) |
+| Conocidos desde antes: PetClinic, RealWorld y dos plantillas de Node | 955 | 21 (2,2 %) | 5 (0,5 %) |
+| SecureShop, este repositorio | 210 | 4 (1,9 %) | 0 (0,0 %) |
+
+La primera fila es la medida independiente: se tomó antes de que nadie mirara esos proyectos, y las
+reglas ampliadas después no cambian la cifra. De los 19 bloqueos que quedan, ninguno viene de
+puntuar el archivo completo: salen de señales y reglas, por ejemplo MD5 para detectar archivos
+repetidos o HTML con textos fijos. No se auditó cada uno, así que alguno podría ser un fallo real.
+
+Commits de los cuatro primeros: Apollo `a8eeeb618a0d`, Firefly III `6534e3281474`, Ghostfolio
+`9da10c53518b` y Paperless-ngx `63f3258b67a5`.
 
 ### Uso en el informe y en la demostración
 
@@ -132,4 +179,4 @@ El informe técnico (`docs/INFORME_TECNICO.md`) incorpora esta tabla. En la
 demostración se debe explicar que el proyecto de control no sustituye a la
 validación sobre un proyecto vulnerable: ambos aportan evidencia distinta. No se
 debe afirmar que la herramienta "detecta todas las vulnerabilidades" ni que la
-muestra de crAPI equivale a una auditoría completa.
+revisión de crAPI equivale a una auditoría completa.
