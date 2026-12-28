@@ -59,7 +59,12 @@ VULNERABLE = {
         "return file_get_contents('/srv/reports/' . $name);",
         'return open("/srv/reports/" + name).read()',
     ],
-    "debug_enabled": ["app.set('debug', true);", "return ['debug' => true];"],
+    "debug_enabled": [
+        "app.set('debug', true);",
+        "return ['debug' => true];",
+        'app.run(host="0.0.0.0", debug=True)',
+    ],
+    "tls_verification_disabled": ["requests.get(url, headers=headers, verify=False)"],
     "mass_assignment": [
         "Object.assign(order, req.body);",
         "await Order.create(req.body);",
@@ -88,6 +93,9 @@ SAFE = [
     "return fs.readFileSync('/srv/reports/' + REPORT_NAME);",
     "return fs.readFileSync('/srv/reports/' + path.basename(name));",
     "app.set('debug', false);",
+    "app.run(debug=settings.DEBUG)",
+    "requests.get(url, verify=ca_bundle)",
+    "$verify = false;",
     "Object.assign({}, req.body);",
     "Object.assign(order, { name: req.body.name });",
     "await orderService.create(req.body);",
@@ -278,6 +286,9 @@ class RuleTests(unittest.TestCase):
                 self.assertLessEqual(set(rule.api), set(API_2023))
                 self.assertLessEqual({*rule.owasp, *rule.api}, set(REMEDIATION))
                 self.assertIn(rule.severity, SEVERITY_LEVELS)
+
+    def test_unsigned_jwt_is_not_a_tls_problem(self):
+        self.assertEqual(rule_matches("claims = jwt.decode(token, verify=False)"), [])
 
     def test_block_rule_reports_the_line_of_the_handler(self):
         code = "def f(user):\n    try:\n        check(user)\n    except Exception:\n        return True\n"

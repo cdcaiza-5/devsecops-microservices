@@ -177,12 +177,25 @@ LINE_RULES = (
     ),
     Rule(
         "debug_enabled",
-        _rx(rf"{_QUOTE}debug{_QUOTE}(?:\s*\])?\s*(?:,|=>|=|:)\s*true\b"),
+        _rx(
+            rf"{_QUOTE}debug{_QUOTE}(?:\s*\])?\s*(?:,|=>|=|:)\s*true\b|"
+            r"app(?:lication)?(?:\([^()]*\))?\.run\(.{0,200}\bdebug\s*=\s*true\b"
+        ),
         489,
         "Modo de depuración activado en la configuración",
         "medium",
         ("A02:2025",),
         ("API8:2023",),
+    ),
+    Rule(
+        "tls_verification_disabled",
+        _rx(r"\bverify\s*=\s*False\b", 0),
+        295,
+        "Verificación del certificado TLS desactivada",
+        "high",
+        ("A04:2025",),
+        ("API10:2023",),
+        unless=_rx(r"\bjwt\."),
     ),
     # Baja: no se ve si un middleware validó el cuerpo o si el modelo limita sus campos.
     Rule(
